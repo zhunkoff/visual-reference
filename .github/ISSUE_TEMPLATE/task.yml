@@ -1,0 +1,29 @@
+name: Technical task
+description: Plan a change to the site, build, documentation, or repository workflow.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Describe the problem and the expected outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Identify the affected components and any open decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List the observable results and the checks that verify them.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related issues and context
+      description: Link to relevant issues, decisions, or dependencies.

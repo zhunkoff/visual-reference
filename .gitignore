@@ -1,0 +1,12 @@
+.DS_Store
+/AGENTS.local.md
+
+/build/
+/dist/
+
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+/materials/**/*.log
+/materials/**/*.out

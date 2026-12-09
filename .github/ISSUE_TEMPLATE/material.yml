@@ -1,0 +1,43 @@
+name: New material
+description: Propose a bilingual infographic for the website and PDF download.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: Explain what readers should understand or be able to look up.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and outputs
+      description: >-
+        Describe the visual approach and the expected web page, SVG, and
+        standalone printable PDF in English and Russian. List open decisions.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources and attribution
+      description: >-
+        Link to sources for facts, data, and assets. Include licensing or
+        attribution details for third-party assets and note any sources still
+        to be confirmed.
+  - type: textarea
+    id: demand
+    attributes:
+      label: Roadmap and demand
+      description: >-
+        For a roadmap topic, record its section, demand metric, period, and
+        source.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: >-
+        List verifiable checks for factual accuracy, both languages, the
+        browser preview, and PDF print layout.
+    validations:
+      required: true
