@@ -1,0 +1,69 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+\else
+  \DocumentMetadata{lang=en}
+\fi
+
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{18312F}
+\definecolor{accent}{HTML}{176658}
+\definecolor{wash}{HTML}{E8F3EC}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\ifdefined\GuideRussian
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\guidetitle}{Треугольник 3-4-5}
+  \newcommand{\guideintro}{По теореме Пифагора квадрат гипотенузы равен сумме квадратов катетов. Если катеты равны 3 и 4 единицам, гипотенуза равна 5 единицам.}
+  \newcommand{\guidesource}{Евклид, «Начала», книга I, предложение 47}
+\else
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\guidetitle}{The 3-4-5 triangle}
+  \newcommand{\guideintro}{The Pythagorean theorem says the square of the hypotenuse equals the sum of the squares of the legs. Legs of 3 and 4 units give a hypotenuse of 5 units.}
+  \newcommand{\guidesource}{Euclid, Elements, Book I, Proposition 47}
+\fi
+
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\sffamily\large\color{accent}Visual Reference\par}
+\vspace{7mm}
+{\bfseries\fontsize{28}{34}\selectfont\guidetitle\par}
+\vspace{4mm}
+{\large\guideintro\par}
+
+\vfill
+\begin{center}
+  \begin{tikzpicture}[x=24mm,y=24mm,every node/.style={font=\sffamily\Large}]
+    \filldraw[fill=wash,draw=accent,line width=1.6pt]
+      (0,0) -- node[below=3mm] {4} (4,0)
+      -- node[above right=2mm] {5} (0,3)
+      -- node[left=3mm] {3} cycle;
+    \draw[accent,line width=1pt] (0.32,0) -- (0.32,0.32) -- (0,0.32);
+  \end{tikzpicture}
+
+  \vspace{8mm}
+  {\LARGE \(3^2 + 4^2 = 9 + 16 = 25 = 5^2\)\par}
+\end{center}
+\vfill
+
+\noindent\rule{\linewidth}{0.4pt}\par
+\small
+\href{https://mathcs.clarku.edu/~djoyce/elements/bookI/propI47.html}{\guidesource}\par
+\end{document}

@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""Build and validate the bilingual Visual Reference site."""
+
+import argparse
+from dataclasses import dataclass
+import fcntl
+from html import escape
+from html.parser import HTMLParser
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+DIST = ROOT / "dist"
+BRAND = "Visual Reference"
+CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
+LANGUAGES = {
+    "en": {
+        "name": "English",
+        "switcher": "Language",
+        "catalog": "Guides",
+        "pdf": "Download PDF (A4)",
+        "svg": "Open SVG",
+        "sources": "Sources",
+        "license_scope": "Guides, SVGs and PDFs are licensed under",
+    },
+    "ru": {
+        "name": "Русский",
+        "switcher": "Язык",
+        "catalog": "Справочники",
+        "pdf": "Скачать PDF (A4)",
+        "svg": "Открыть SVG",
+        "sources": "Источники",
+        "license_scope": "Материалы, SVG и PDF распространяются на условиях",
+    },
+}
+
+
+@dataclass(frozen=True)
+class Guide:
+    directory: Path
+    text: dict[str, dict[str, str]]
+    sources: list[dict[str, str]]
+
+    @property
+    def slug(self) -> str:
+        return self.directory.name
+
+    def route(self, language: str) -> str:
+        return f"{language}/{self.slug}/"
+
+    def filename(self, language: str, extension: str) -> str:
+        return f"{self.slug}.{language}.{extension}"
+
+
+def require_text(fields, key: str, path: Path) -> str:
+    value = fields.get(key) if isinstance(fields, dict) else None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{path}: missing or empty {key}")
+    return value
+
+
+def read_guides() -> list[Guide]:
+    guides = []
+    for path in sorted((ROOT / "materials").glob("*/guide.toml")):
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.parent.name):
+            raise ValueError(f"{path}: use a lowercase hyphenated directory name")
+        if not (path.parent / "guide.tex").is_file():
+            raise ValueError(f"{path}: guide.tex is missing")
+
+        with path.open("rb") as metadata:
+            data = tomllib.load(metadata)
+
+        translations = {}
+        for language in LANGUAGES:
+            fields = data.get(language)
+            translations[language] = {
+                key: require_text(fields, key, path) for key in ("title", "description", "alt")
+            }
+
+        sources = data.get("sources")
+        if not isinstance(sources, list) or not sources:
+            raise ValueError(f"{path}: add at least one [[sources]] entry")
+        for source in sources:
+            url = urlsplit(require_text(source, "url", path))
+            if url.scheme not in {"https", "http"} or not url.netloc:
+                raise ValueError(f"{path}: source URL must be an absolute HTTP(S) URL")
+            for language in LANGUAGES:
+                require_text(source, language, path)
+
+        guides.append(Guide(path.parent, translations, sources))
+
+    if not guides:
+        raise ValueError("No guides found under materials/*/guide.toml")
+    return guides
+
+
+def page(title: str, body: str, language: str, base: str, guide: Guide | None = None) -> str:
+    labels = LANGUAGES[language]
+    other = "ru" if language == "en" else "en"
+    other_path = guide.route(other) if guide else f"{other}/"
+    return f"""<!doctype html>
+<html lang="{language}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)} · {BRAND}</title>
+  <link rel="stylesheet" href="{base}/assets/site.css">
+</head>
+<body>
+  <header class="site-header frame">
+    <a class="brand" href="{base}/{language}/">{BRAND}</a>
+    <nav aria-label="{labels["switcher"]}">
+      <a href="{base}/{other_path}" lang="{other}" hreflang="{other}">{LANGUAGES[other]["name"]}</a>
+    </nav>
+  </header>
+  <main class="frame">
+{body}
+  </main>
+  <footer class="site-footer frame">
+    Sergey Zhunkov · {labels["license_scope"]} <a rel="license" href="{CC_BY_URL}">CC BY 4.0</a>.
+  </footer>
+</body>
+</html>
+"""
+
+
+def catalog_page(guides: list[Guide], language: str, base: str) -> str:
+    title = LANGUAGES[language]["catalog"]
+    cards = []
+    for guide in guides:
+        copy = guide.text[language]
+        route = f"{base}/{guide.route(language)}"
+        svg = guide.filename(language, "svg")
+        cards.append(f"""      <li class="guide-card">
+        <img src="{route}{svg}" alt="" loading="lazy">
+        <div>
+          <h2><a href="{route}">{escape(copy["title"])}</a></h2>
+          <p>{escape(copy["description"])}</p>
+        </div>
+      </li>""")
+    listing = "\n".join(cards)
+    body = f"""    <h1>{title}</h1>
+    <ul class="guide-list">
+{listing}
+    </ul>"""
+    return page(title, body, language, base)
+
+
+def guide_page(guide: Guide, language: str, base: str) -> str:
+    labels = LANGUAGES[language]
+    copy = guide.text[language]
+    route = f"{base}/{guide.route(language)}"
+    svg = route + guide.filename(language, "svg")
+    pdf = route + guide.filename(language, "pdf")
+    sources = "\n".join(
+        f'          <li><a href="{escape(source["url"])}">{escape(source[language])}</a></li>'
+        for source in guide.sources
+    )
+    body = f"""    <article class="guide">
+      <div class="guide-intro">
+        <a class="back" href="{base}/{language}/">{labels["catalog"]}</a>
+        <h1>{escape(copy["title"])}</h1>
+        <p>{escape(copy["description"])}</p>
+        <div class="actions">
+          <a class="download" href="{pdf}" download>{labels["pdf"]}</a>
+          <a href="{svg}">{labels["svg"]}</a>
+        </div>
+      </div>
+      <figure class="guide-preview">
+        <img src="{svg}" alt="{escape(copy["alt"])}">
+      </figure>
+      <div class="guide-details">
+        <h2>{labels["sources"]}</h2>
+        <ul class="sources">
+{sources}
+        </ul>
+      </div>
+    </article>"""
+    return page(copy["title"], body, language, base, guide)
+
+
+def command(args: list[str], **kwargs) -> str:
+    result = subprocess.run(
+        args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace", **kwargs,
+    )
+    if result.returncode:
+        raise ValueError(f"{args[0]} failed\n{result.stdout[-4000:].strip()}")
+    return result.stdout
+
+
+def build_artwork(guide: Guide, language: str, work: Path, destination: Path, env) -> None:
+    print(f"Building {guide.slug} ({language})", flush=True)
+    output = work / "tex" / guide.slug / language
+    output.mkdir(parents=True)
+    source = "guide.tex" if language == "en" else r"\def\GuideRussian{1}\input{guide.tex}"
+    command(
+        ["lualatex", "-halt-on-error", "-interaction=nonstopmode", "-no-shell-escape",
+         "-jobname=guide", f"-output-directory={output}", source],
+        cwd=guide.directory, env=env,
+    )
+    pdf = destination / guide.filename(language, "pdf")
+    shutil.copyfile(output / "guide.pdf", pdf)
+    command(["pdftocairo", "-svg", str(pdf), str(destination / guide.filename(language, "svg"))])
+
+
+def build(guides: list[Guide], base: str) -> None:
+    cache = BUILD / "texmf-cache"
+    cache.mkdir(exist_ok=True)
+    env = os.environ | {"TEXMFVAR": str(cache), "TEXMFCACHE": str(cache)}
+
+    with tempfile.TemporaryDirectory(prefix="site-", dir=BUILD) as directory:
+        work = Path(directory)
+        site = work / "dist"
+        (site / "assets").mkdir(parents=True)
+        shutil.copyfile(ROOT / "site" / "site.css", site / "assets" / "site.css")
+
+        for language in LANGUAGES:
+            catalog = site / language / "index.html"
+            catalog.parent.mkdir()
+            catalog.write_text(catalog_page(guides, language, base), encoding="utf-8")
+            for guide in guides:
+                destination = site / guide.route(language)
+                destination.mkdir()
+                build_artwork(guide, language, work, destination, env)
+                html = guide_page(guide, language, base)
+                (destination / "index.html").write_text(html, encoding="utf-8")
+        shutil.copyfile(site / "en" / "index.html", site / "index.html")
+        (site / ".nojekyll").touch()
+        validate(site, guides, base)
+
+        # Keep the previous output available if generating or replacing the site fails.
+        previous = work / "previous"
+        if DIST.is_symlink() or (DIST.exists() and not DIST.is_dir()):
+            raise ValueError("dist must be a directory")
+        if DIST.exists():
+            DIST.rename(previous)
+        try:
+            site.rename(DIST)
+        except BaseException:
+            if previous.exists():
+                previous.rename(DIST)
+            raise
+
+
+class PageLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.language = None
+        self.hrefs = set()
+        self.images = set()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "html":
+            self.language = attributes.get("lang")
+        if href := attributes.get("href"):
+            self.hrefs.add(href)
+        if src := attributes.get("src"):
+            self.images.add(src)
+
+
+def check_page(
+    site: Path, relative_path: str, language: str, base: str, hrefs: set[str], images: set[str],
+) -> None:
+    path = site / relative_path
+    links = PageLinks()
+    links.feed(path.read_text(encoding="utf-8"))
+    if links.language != language:
+        raise ValueError(f"{path}: expected lang={language}")
+    required = hrefs | {f"{base}/assets/site.css"}
+    missing = (required - links.hrefs) | (images - links.images)
+    if missing:
+        raise ValueError(f"{path}: missing links {', '.join(sorted(missing))}")
+
+    prefix = f"{base}/"
+    for link in sorted(links.hrefs | links.images):
+        url = urlsplit(link)
+        if url.scheme in {"http", "https"} and url.netloc:
+            continue
+        if url.scheme or url.netloc or not url.path.startswith(prefix):
+            raise ValueError(f"{path}: link outside the site base path: {link}")
+        target = site / url.path.removeprefix(prefix)
+        if url.path.endswith("/"):
+            target /= "index.html"
+        if not target.resolve().is_relative_to(site) or not target.is_file():
+            raise ValueError(f"{path}: broken link: {link}")
+
+
+def check_artwork(pdf: Path, svg: Path) -> None:
+    info = command(["pdfinfo", str(pdf)], env=os.environ | {"LC_ALL": "C"})
+    size = re.search(r"^Page size:\s*([\d.]+) x ([\d.]+) pts", info, re.MULTILINE)
+    short, long = sorted(map(float, size.groups())) if size else (0, 0)
+    a4 = abs(short - 595.28) < 0.5 and abs(long - 841.89) < 0.5
+    if not a4 or not re.search(r"^Pages:\s*1\s*$", info, re.MULTILINE):
+        raise ValueError(f"{pdf}: expected a single A4 page")
+    image = ElementTree.parse(svg).getroot()
+    if image.tag != "{http://www.w3.org/2000/svg}svg" or not len(image):
+        raise ValueError(f"{svg}: expected a nonempty SVG")
+
+
+def validate(site: Path, guides: list[Guide], base: str) -> None:
+    for language in LANGUAGES:
+        other = "ru" if language == "en" else "en"
+        catalog_links = {f"{base}/{other}/"}
+        catalog_previews = set()
+        for guide in guides:
+            route = guide.route(language)
+            pdf = route + guide.filename(language, "pdf")
+            svg = route + guide.filename(language, "svg")
+            catalog_links.add(f"{base}/{route}")
+            catalog_previews.add(f"{base}/{svg}")
+            check_page(
+                site, f"{route}index.html", language, base,
+                {f"{base}/{language}/", f"{base}/{guide.route(other)}", f"{base}/{pdf}", f"{base}/{svg}"},
+                {f"{base}/{svg}"},
+            )
+            check_artwork(site / pdf, site / svg)
+        check_page(site, f"{language}/index.html", language, base, catalog_links, catalog_previews)
+        if language == "en":
+            check_page(site, "index.html", language, base, catalog_links, catalog_previews)
+
+
+def check(guides: list[Guide], base: str) -> None:
+    validate(DIST, guides, base)
+    print(f"Checked {len(guides)} guide(s) in both languages under {base}/")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=("build", "check"))
+    args = parser.parse_args()
+    base = os.environ.get("BASE_PATH", "/visual-reference")
+    if not re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9._~-]*)*/?", base):
+        parser.error("BASE_PATH must be an absolute URL path, such as /visual-reference or /")
+    action = build if args.command == "build" else check
+    try:
+        BUILD.mkdir(exist_ok=True)
+        with (BUILD / "site.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            action(read_guides(), base.rstrip("/"))
+    except (OSError, ValueError, ElementTree.ParseError) as error:
+        parser.exit(1, f"{args.command}: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

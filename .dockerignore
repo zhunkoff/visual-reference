@@ -1,0 +1,6 @@
+.git
+AGENTS.local.md
+build/
+dist/
+**/.DS_Store
+**/__pycache__/
