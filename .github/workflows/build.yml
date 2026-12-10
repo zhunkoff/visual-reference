@@ -1,0 +1,21 @@
+name: Build and check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build the Docker image
+        run: docker build --tag visual-reference-build .
+      - name: Build and check the site
+        run: docker run --rm visual-reference-build just build check
