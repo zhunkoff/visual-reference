@@ -58,8 +58,8 @@ point. Create `materials/<slug>/` with a lowercase, hyphenated slug and add:
 
 Follow the example's `\DocumentMetadata` and `\hypersetup` settings to record the
 author and CC BY 4.0 URL in the PDF metadata. The guide page displays the
-license for the guide and downloads. Keep source citations and required
-third-party notices visible in the PDF.
+license for the guide and downloads. Reserve the printed footer for source
+citations and required third-party notices.
 
 The build adds the guide to both catalogs. Keep the sources in Git and leave
 the generated files in the ignored `build/` and `dist/` directories.
