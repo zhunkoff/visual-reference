@@ -1,0 +1,14 @@
+[en]
+title = "Moon phases"
+description = "As the Moon orbits Earth, we see more or less of its sunlit half. One cycle, from new moon to new moon, takes about 29.5 days."
+alt = "With the Sun at left and Earth at center, the Moon moves counterclockwise. Numbers on the orbit match eight disks in the Northern Hemisphere orientation: new moon, waxing crescent, first quarter, waxing gibbous, full moon, waning gibbous, last quarter, and waning crescent."
+
+[ru]
+title = "Фазы Луны"
+description = "По мере движения Луны вокруг Земли мы видим разную часть её освещённого полушария. От одного новолуния до следующего проходит около 29,5 суток."
+alt = "Солнце слева, Земля в центре, Луна движется против часовой стрелки. Номера на орбите соответствуют восьми дискам в ориентации для Северного полушария: новолуние, растущий серп, первая четверть, растущая выпуклая Луна, полнолуние, убывающая выпуклая Луна, последняя четверть и убывающий серп."
+
+[[sources]]
+url = "https://science.nasa.gov/moon/moon-phases/"
+en = "NASA Science, Moon Phases"
+ru = "NASA Science, «Фазы Луны»"

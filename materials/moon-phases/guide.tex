@@ -1,0 +1,162 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{18312F}
+\definecolor{accent}{HTML}{176658}
+\definecolor{orbit}{HTML}{6E8884}
+\definecolor{rule}{HTML}{CBD9D3}
+\definecolor{night}{HTML}{26363F}
+\definecolor{day}{HTML}{FFF1CA}
+\definecolor{sun}{HTML}{F1C36D}
+\definecolor{sunray}{HTML}{875918}
+\definecolor{earth}{HTML}{A9DAE0}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Moon phases}{Фазы Луны}}
+\newcommand{\guidesource}{\localized{NASA Science, Moon Phases}{NASA Science, «Фазы Луны»}}
+\newcommand{\sourceurl}{https://science.nasa.gov/moon/moon-phases/}
+\newcommand{\sectionlabel}[1]{{\sffamily\bfseries\large #1\par}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+% Number and name each phase once. Both diagrams use the same order and angle.
+\newcommand{\phases}{%
+  1/\localized{New moon}{Новолуние},
+  2/\localized{Waxing crescent}{Растущий серп},
+  3/\localized{First quarter}{Первая четверть},
+  4/\localized{Waxing gibbous}{Растущая\\выпуклая Луна},
+  5/\localized{Full moon}{Полнолуние},
+  6/\localized{Waning gibbous}{Убывающая\\выпуклая Луна},
+  7/\localized{Last quarter}{Последняя~четверть},
+  8/\localized{Waning crescent}{Убывающий серп}%
+}
+\newcommand{\phaseangle}[1]{45*(#1-1)}
+
+% The day side on the orbit always faces the Sun at left.
+\newcommand{\orbitmoon}{%
+  \fill[night] (0,0) circle[radius=0.25];
+  \fill[day] (0,0.25) arc[start angle=90,end angle=270,radius=0.25] -- cycle;
+  \draw[night] (0,0) circle[radius=0.25];
+}
+
+% On the apparent disk, the projected terminator has signed width r*cos(angle).
+% Draw the bright right-hand limb and mirror it for the waning phases.
+\newcommand{\phasedisk}[1]{%
+  \def\diskradius{0.9}
+  \fill[night] (0,0) circle[radius=\diskradius];
+  \ifnum#1=5\relax
+    \fill[day] (0,0) circle[radius=\diskradius];
+  \else
+    \ifnum#1>1\relax
+      \pgfmathsetmacro{\terminator}{\diskradius*cos(\phaseangle{#1})}
+      % Cubic control points for the two quarter-ellipse segments.
+      \pgfmathsetmacro{\controlx}{0.552285*\terminator}
+      \pgfmathsetmacro{\controly}{0.552285*\diskradius}
+      \pgfmathsetmacro{\facing}{#1<5 ? 1 : -1}
+      \begin{scope}[xscale=\facing]
+        \fill[day] (0,\diskradius) arc[start angle=90,end angle=-90,radius=\diskradius]
+          .. controls (\controlx,-\diskradius) and (\terminator,-\controly) .. (\terminator,0)
+          .. controls (\terminator,\controly) and (\controlx,\diskradius) .. (0,\diskradius) -- cycle;
+      \end{scope}
+    \fi
+  \fi
+  \draw[night,line width=0.65pt] (0,0) circle[radius=\diskradius];
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\sffamily\large\color{accent}Visual Reference\par}
+\vspace{3mm}
+{\bfseries\fontsize{32}{38}\selectfont\guidetitle\par}
+\vspace{3mm}
+{\large\localized
+  {As the Moon orbits Earth, we see more or less of its sunlit half. One cycle, from new moon to new moon, takes about 29.5 days.}
+  {По мере движения Луны вокруг Земли мы видим разную часть её освещённого полушария. От одного новолуния до следующего проходит около 29,5 суток.}\par}
+
+\vfill
+\sectionlabel{\localized{The Moon in orbit}{Луна на орбите}}
+\vspace{1mm}
+\localized{View from the north side of the orbit. Sizes and distances are schematic, and the diagram omits the orbit's tilt.}
+  {Вид на орбиту с северной стороны. Размеры и расстояния условны, наклон орбиты не показан.}\par
+\vspace{1mm}
+
+\noindent\makebox[\linewidth][c]{%
+  \begin{tikzpicture}[font=\sffamily,>=Stealth]
+    \def\orbitradius{3.65}
+    \draw[orbit,line width=0.6pt] (0,0) circle[radius=\orbitradius];
+    \foreach \angle in {22.5,112.5,202.5,292.5} {
+      \draw[orbit,line width=0.9pt,->] (\angle:\orbitradius)
+        arc[start angle=\angle,delta angle=8,radius=\orbitradius];
+    }
+
+    \filldraw[fill=sun,draw=sunray,line width=0.65pt] (-6.1,0) circle[radius=0.70];
+    \node[below] at (-6.1,-0.75) {\localized{Sun}{Солнце}};
+    \foreach \height in {-0.21,0,0.21} {
+      \draw[sunray,line width=0.75pt,->] (-5.25,\height) -- (-4.2,\height);
+    }
+    \node[sunray,font=\sffamily\small,align=center,above] at (-4.72,0.29)
+      {\localized{Sunlight}{Солнечный\\свет}};
+
+    \filldraw[fill=earth,draw=accent,line width=0.65pt] (0,0) circle[radius=0.57];
+    \node[below] at (0,-0.62) {\localized{Earth}{Земля}};
+    \foreach \number/\name in \phases {
+      \pgfmathsetmacro{\angle}{180+\phaseangle{\number}}
+      \begin{scope}[shift={(\angle:\orbitradius)}]
+        \orbitmoon
+      \end{scope}
+      \node[font=\sffamily\bfseries,text=accent] at (\angle:3.03) {\number};
+    }
+  \end{tikzpicture}%
+}\par
+
+\vfill
+\sectionlabel{\localized{The Moon seen from Earth}{Как Луна выглядит с Земли}}
+\vspace{1mm}
+\localized{Northern Hemisphere orientation, with lunar north up. The disk can appear rotated in the sky.}
+  {Ориентация для Северного полушария: север Луны вверху. На небе диск может выглядеть повёрнутым.}\par
+\vspace{3mm}
+
+\noindent\makebox[\linewidth][c]{%
+  \begin{tikzpicture}[font=\sffamily\small]
+    \foreach \number/\name in \phases {
+      \pgfmathsetmacro{\column}{mod(\number-1,4)*4.15}
+      \pgfmathsetmacro{\row}{-floor((\number-1)/4)*3.35}
+      \begin{scope}[shift={(\column,\row)}]
+        \phasedisk{\number}
+        \node[anchor=north,text=accent,font=\sffamily\bfseries\small] at (0,-1.02) {\number};
+        \node[anchor=north,align=center,inner sep=0pt] at (0,-1.55) {\name};
+      \end{scope}
+    }
+  \end{tikzpicture}%
+}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{0.5pt}\par}
+\vspace{1mm}
+{\sffamily\small
+\href{\sourceurl}{\guidesource}\par}
+\end{document}

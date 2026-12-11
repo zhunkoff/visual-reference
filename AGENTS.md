@@ -46,6 +46,6 @@ Read `AGENTS.local.md` at the repository root if it exists.
 - Original materials and their editable sources use
   [CC BY 4.0](LICENSE). Preserve attribution to **Sergey Zhunkov**.
 - Record the author and CC BY 4.0 license URL in each PDF's metadata. Identify
-  the license for the guide, SVG, and PDF on the download page. Use the printed
-  footer for source citations and required third-party notices.
+  the license for the guide, SVG, and PDF on the download page. Reserve the
+  printed footer for source citations and required third-party notices.
 - Original site code and build scripts use [MIT](LICENSE-MIT).
