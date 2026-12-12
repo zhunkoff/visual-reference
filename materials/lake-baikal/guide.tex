@@ -1,0 +1,180 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{18312F}
+\definecolor{accent}{HTML}{176658}
+\definecolor{muted}{HTML}{456660}
+\definecolor{rule}{HTML}{C8D9D3}
+\definecolor{land}{HTML}{F1F4EE}
+\definecolor{shore}{HTML}{437188}
+\definecolor{point}{HTML}{9C381D}
+\definecolor{otherlakes}{HTML}{658391}
+\definecolor{depth0}{HTML}{DCEFF7}
+\definecolor{depth250}{HTML}{ABD5E8}
+\definecolor{depth500}{HTML}{7ABAD9}
+\definecolor{depth750}{HTML}{4B9DCA}
+\definecolor{depth1000}{HTML}{2D79B1}
+\definecolor{depth1250}{HTML}{23578F}
+\definecolor{depth1500}{HTML}{172F5B}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Lake Baikal depths}{Глубины Байкала}}
+\newcommand{\baikaldepth}{1642}
+\newcommand{\depthnumber}[1]{%
+  \pgfmathprintnumber[fixed,precision=0,1000 sep={\,},min exponent for 1000 sep=3]{#1}%
+}
+\newcommand{\meter}{\localized{m}{м}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+\input{map-data.tex}
+\input{bathymetry.tex}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\sffamily\large\color{accent}Visual Reference\par}
+\vspace{2.5mm}
+{\bfseries\fontsize{32}{38}\selectfont\guidetitle\par}
+\vspace{2.5mm}
+{\large\raggedright\localized
+  {Lake Baikal has three deep basins. The color bands show depths estimated from contour lines.}
+  {На дне Байкала три глубокие котловины. Цветовые зоны рассчитаны по линиям равной глубины.}\par}
+
+\vfill
+\noindent\makebox[\linewidth][c]{%
+  \begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    city/.style={circle,fill=ink,inner sep=0pt,minimum size=3pt},
+    inset label/.style={font=\sffamily\footnotesize,text=muted},
+    basin label/.style={font=\sffamily\small,anchor=west,align=left,text=depth1500}
+  ]
+    \fill[land] (0,0) rectangle (17,15.65);
+    \draw[rule,line width=0.6pt] (0,0) rectangle (17,15.65);
+    \begin{scope}[shift={(-1.05,0.10)},scale=1.38]
+      \mapCoordinates
+      \path[fill=depth0,even odd rule] \baikalShoreline;
+      \baikalDepthZones
+      \draw[shore,line width=0.62pt,line join=round] \baikalShoreline;
+    \end{scope}
+
+    \node[city] at (irkutsk) {};
+    \node[left=2pt,font=\sffamily\small] at (irkutsk) {\localized{Irkutsk}{Иркутск}};
+    \node[city] at (ulan-ude) {};
+    \node[right=2pt,font=\sffamily\small] at (ulan-ude) {\localized{Ulan-Ude}{Улан-Удэ}};
+    \node[city] at (severobaykalsk) {};
+    \node[above left=1pt,font=\sffamily\small] at (severobaykalsk) {\localized{Severobaykalsk}{Северобайкальск}};
+
+    \draw[muted,line width=0.5pt] (9.42,7.04) -- (8.85,7.87) -- (8.42,7.87);
+    \node[anchor=east,text=muted,font=\sffamily\small] at (8.39,7.87)
+      {\localized{Olkhon Island}{Остров Ольхон}};
+
+    \draw[shore,line width=0.55pt] (12.52,10.38) -- (13.05,10.91) -- (13.35,10.91);
+    \node[basin label] at (13.40,10.91) {\localized{\textbf{Northern basin}\\Max. 904\,\meter}
+      {\textbf{Северная}\\\textbf{котловина}\\До 904\,\meter}};
+    \draw[shore,line width=0.55pt] (5.81,2.30) -- (6.22,1.48) -- (6.58,1.48);
+    \node[basin label] at (6.63,1.48) {\localized{\textbf{Southern basin}\\Max. \depthnumber{1461}\,\meter}
+      {\textbf{Южная котловина}\\До \depthnumber{1461}\,\meter}};
+
+    \draw[white,line width=1.7pt] (deepest) -- (11.41,6.56) -- (11.98,6.56);
+    \draw[point,line width=0.8pt] (deepest) -- (11.41,6.56) -- (11.98,6.56);
+    \filldraw[fill=point,draw=white,line width=0.9pt] (deepest) circle[radius=3.1pt];
+    \node[basin label] at (12.03,6.56) {\textbf{\localized{Central basin}{Средняя котловина}}\\[1pt]
+      {\color{point}\bfseries\large \depthnumber{\baikaldepth}\,\meter}\\[-1pt]
+      {\color{point}\localized{Deepest measured point}{Глубочайшая точка}}};
+
+    \draw[ink,->,line width=0.8pt] (16.15,13.89) -- (16.15,14.71);
+    \node[above=1pt,font=\sffamily\small\bfseries] at (16.15,14.73) {\localized{N}{С}};
+    % At 53.5° N, 100 km along a parallel is about 2.65 cm in the enlarged map.
+    \draw[muted,line width=0.65pt] (13.64,0.69) -- (13.64,0.80) -- (16.29,0.80) -- (16.29,0.69);
+    \node[above=2pt,font=\sffamily\footnotesize,text=muted] at (14.965,0.80) {100\,\localized{km}{км}};
+
+    \node[anchor=west,font=\sffamily\bfseries] at (0.72,9.26) {\localized{Depth (m)}{Глубина (м)}};
+    \foreach \threshold/\range [count=\index from 0] in {
+      0/{0--250},250/{250--500},500/{500--750},750/{750--1\,000},
+      1000/{1\,000--1\,250},1250/{1\,250--1\,500},1500/{1\,500+}%
+    } {
+      \pgfmathsetmacro{\row}{8.63-0.51*\index}
+      \filldraw[fill=depth\threshold,draw=shore,line width=0.25pt]
+        (0.78,\row-0.18) rectangle (1.47,\row+0.18);
+      \node[anchor=west,font=\sffamily\small] at (1.59,\row) {\range};
+    }
+
+    \begin{scope}[shift={(0.80,10.55)}]
+      \insetExtent
+      \fill[white] (-0.12,-0.12) rectangle (5.52,3.8);
+      \fill[land] (0,0) rectangle (5.4,3.68);
+      \draw[muted,line width=0.35pt] \insetBorders;
+      \path[fill=depth500,draw=shore,even odd rule,line width=0.45pt] \insetShoreline;
+      \draw[accent,line width=0.7pt] (inset-southwest) rectangle (inset-northeast);
+      \node[inset label] at (2.8,2.93) {\localized{Russia}{Россия}};
+      \node[inset label] at (2.56,0.83) {\localized{Mongolia}{Монголия}};
+      \node[inset label] at (4.38,0.39) {\localized{China}{Китай}};
+      \draw[rule,line width=0.6pt] (0,0) rectangle (5.4,3.68);
+    \end{scope}
+  \end{tikzpicture}%
+}\par
+
+\vfill
+{\sffamily\bfseries\large\localized{Maximum depth of selected lakes (m)}
+  {Максимальная глубина нескольких озёр (м)}\par}
+\vspace{1.5mm}
+\noindent\makebox[\linewidth][c]{%
+  \begin{tikzpicture}[font=\sffamily\small]
+    \path[use as bounding box] (0,-0.15) rectangle (17,2.88);
+    \foreach \depth in {0,500,1000,1500} {
+      \pgfmathsetmacro{\tick}{3.13+0.00725*\depth}
+      \draw[rule,line width=0.45pt] (\tick,-0.03) -- (\tick,2.36);
+      \node[above,text=muted,font=\sffamily\footnotesize] at (\tick,2.36) {\depthnumber{\depth}};
+    }
+    \foreach \name/\depth/\barcolor [count=\index from 0] in {
+      \localized{Baikal}{Байкал}/\baikaldepth/depth1500,
+      \localized{Tanganyika}{Танганьика}/1470/otherlakes,
+      \localized{Superior}{Верхнее}/406/otherlakes,
+      \localized{Victoria}{Виктория}/79/otherlakes%
+    } {
+      \pgfmathsetmacro{\endx}{3.13+0.00725*\depth}
+      \pgfmathsetmacro{\row}{2.06-0.59*\index}
+      \fill[\barcolor] (3.13,\row-0.17) rectangle (\endx,\row+0.17);
+      \node[anchor=east,inner sep=2pt] at (2.98,\row) {\name};
+      \node[anchor=west,inner sep=2pt,fill=white] at (\endx+0.11,\row) {\depthnumber{\depth}};
+    }
+    \draw[muted,line width=0.55pt] (3.13,-0.03) -- (3.13,2.36);
+  \end{tikzpicture}%
+}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{0.5pt}\par}
+\vspace{1mm}
+{\sffamily\footnotesize
+  \href{https://doi.org/10.1594/GFZ.SDDB.1204}{De Batist \& Charlet, GFZ (\localized{depth contours}{изобаты}, CC BY 4.0)}\enspace
+  \href{https://www.lin.irk.ru/intas_eng/morphometry.htm}{INTAS (\localized{basin maxima}{максимумы котловин})}\par
+  \href{https://www.naturalearthdata.com/about/terms-of-use/}{Natural Earth (\localized{basemap, public domain}{основа карты, общественное достояние})}\par
+  \href{https://www.fao.org/fishery/static/LTR/GEN.HTM}{\localized{FAO (Tanganyika)}{ФАО (Танганьика)}}\enspace
+  \href{https://parks.canada.ca/amnc-nmca/on/super/nature/environnement-environment}{Parks Canada (\localized{Superior}{Верхнее})}\enspace
+  \href{https://www.fao.org/4/ac751e/AC751E04.htm}{\localized{FAO (Victoria)}{ФАО (Виктория)}}\par
+}
+\end{document}
