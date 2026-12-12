@@ -1,0 +1,59 @@
+[en]
+title = "Lake Baikal depths"
+description = "Baikal’s three basins reach 904 m in the north, 1,642 m in the center near Olkhon Island, and 1,461 m in the south. The map uses seven shades of blue to show depth below the surface. For comparison, Lake Tanganyika reaches 1,470 m, Lake Superior 406 m, and Lake Victoria 79 m."
+alt = "A locator places Baikal in southern Siberia. Pale blue shows the shallows and the darkest blue shows depths over 1,500 meters in the central basin. An orange dot beside Olkhon Island marks the deepest measured point. A horizontal bar chart compares the maximum depths of four lakes."
+
+[ru]
+title = "Глубины Байкала"
+description = "Глубина Байкала достигает 904 м в Северной котловине, 1 642 м в Средней у острова Ольхон и 1 461 м в Южной. Семь оттенков синего показывают глубину от поверхности озера. Для сравнения, максимальная глубина Танганьики составляет 1 470 м, Верхнего — 406 м, Виктории — 79 м."
+alt = "Обзорная карта показывает Байкал на юге Сибири. Светло-голубым цветом показаны мелководья, тёмно-синим — глубины свыше 1 500 метров в Средней котловине. Оранжевая точка у острова Ольхон отмечает глубочайший промер. Горизонтальные полосы сравнивают максимальные глубины четырёх озёр."
+
+[[sources]]
+url = "https://www.lin.irk.ru/intas_eng/morphometry.htm"
+en = "INTAS survey — basin maxima and their coordinates"
+ru = "Съёмка INTAS — максимальные глубины котловин и их координаты"
+
+[[sources]]
+url = "https://doi.org/10.1594/GFZ.SDDB.1204"
+en = "De Batist and Charlet, Bathymetry of Lake Baikal (GFZ, CC BY 4.0) — source contours for the interpolated depth zones"
+ru = "De Batist и Charlet, батиметрия Байкала (GFZ, CC BY 4.0) — изобаты для расчёта зон глубины"
+
+[[sources]]
+url = "https://lin.irk.ru/en/news/2289-more-on-the-maximum-depth-of-lake-baikal"
+en = "Limnological Institute — deepest point off Olkhon Island"
+ru = "Лимнологический институт СО РАН — глубочайшая точка у острова Ольхон"
+
+[[sources]]
+url = "https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/"
+en = "Natural Earth, Lakes + Reservoirs 1:10 million — shoreline"
+ru = "Natural Earth, озёра и водохранилища 1:10 000 000 — береговая линия"
+
+[[sources]]
+url = "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/"
+en = "Natural Earth, Populated Places 1:10 million — city locations and labels"
+ru = "Natural Earth, населённые пункты 1:10 000 000 — расположение и названия городов"
+
+[[sources]]
+url = "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-boundary-lines-2/"
+en = "Natural Earth, Admin 0 Boundary Lines 1:50 million — regional boundaries"
+ru = "Natural Earth, государственные границы 1:50 000 000 — границы на обзорной карте"
+
+[[sources]]
+url = "https://www.naturalearthdata.com/about/terms-of-use/"
+en = "Natural Earth terms of use — map data in the public domain"
+ru = "Условия использования Natural Earth — картографические данные в общественном достоянии"
+
+[[sources]]
+url = "https://www.fao.org/fishery/static/LTR/GEN.HTM"
+en = "FAO, Lake Tanganyika Research — maximum depth of Lake Tanganyika"
+ru = "ФАО, исследование озера Танганьика — максимальная глубина"
+
+[[sources]]
+url = "https://parks.canada.ca/amnc-nmca/on/super/nature/environnement-environment"
+en = "Parks Canada — maximum depth of Lake Superior"
+ru = "Parks Canada — максимальная глубина озера Верхнее"
+
+[[sources]]
+url = "https://www.fao.org/4/ac751e/AC751E04.htm"
+en = "FAO — maximum depth of Lake Victoria"
+ru = "ФАО — максимальная глубина озера Виктория"
