@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and validate the bilingual Visual Reference site."""
+"""Build and validate the bilingual site for The World, Illustrated."""
 
 import argparse
 from dataclasses import dataclass
@@ -20,11 +20,11 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 DIST = ROOT / "dist"
-BRAND = "Visual Reference"
 CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
 LANGUAGES = {
     "en": {
         "name": "English",
+        "brand": "The World, Illustrated",
         "switcher": "Language",
         "catalog": "Guides",
         "pdf": "Download PDF (A4)",
@@ -34,6 +34,7 @@ LANGUAGES = {
     },
     "ru": {
         "name": "Русский",
+        "brand": "Мир в иллюстрациях",
         "switcher": "Язык",
         "catalog": "Справочники",
         "pdf": "Скачать PDF (A4)",
@@ -42,6 +43,13 @@ LANGUAGES = {
         "license_scope": "Материалы, SVG и PDF распространяются на условиях",
     },
 }
+SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+@dataclass(frozen=True)
+class Section:
+    names: dict[str, str]
+    icon: Path
 
 
 @dataclass(frozen=True)
@@ -49,6 +57,7 @@ class Guide:
     directory: Path
     text: dict[str, dict[str, str]]
     sources: list[dict[str, str]]
+    section: Section | None = None
 
     @property
     def slug(self) -> str:
@@ -68,16 +77,45 @@ def require_text(fields, key: str, path: Path) -> str:
     return value
 
 
+def read_sections() -> dict[str, Section]:
+    sections = {}
+    for path in sorted((ROOT / "sections").glob("*/section.toml")):
+        slug = path.parent.name
+        if not SLUG.fullmatch(slug):
+            raise ValueError(f"{path}: use a lowercase hyphenated directory name")
+        icon = path.with_name("icon.tex")
+        if not icon.is_file():
+            raise ValueError(f"{path}: icon.tex is missing")
+
+        with path.open("rb") as metadata:
+            data = tomllib.load(metadata)
+
+        names = {
+            language: require_text(data.get(language), "name", path).strip()
+            for language in LANGUAGES
+        }
+        sections[slug] = Section(names, icon)
+    return sections
+
+
 def read_guides() -> list[Guide]:
+    sections = read_sections()
     guides = []
     for path in sorted((ROOT / "materials").glob("*/guide.toml")):
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", path.parent.name):
+        if not SLUG.fullmatch(path.parent.name):
             raise ValueError(f"{path}: use a lowercase hyphenated directory name")
         if not (path.parent / "guide.tex").is_file():
             raise ValueError(f"{path}: guide.tex is missing")
 
         with path.open("rb") as metadata:
             data = tomllib.load(metadata)
+
+        section = None
+        if "section" in data:
+            slug = require_text(data, "section", path)
+            section = sections.get(slug)
+            if section is None:
+                raise ValueError(f"{path}: unknown section {slug!r}")
 
         translations = {}
         for language in LANGUAGES:
@@ -96,7 +134,7 @@ def read_guides() -> list[Guide]:
             for language in LANGUAGES:
                 require_text(source, language, path)
 
-        guides.append(Guide(path.parent, translations, sources))
+        guides.append(Guide(path.parent, translations, sources, section))
 
     if not guides:
         raise ValueError("No guides found under materials/*/guide.toml")
@@ -105,6 +143,7 @@ def read_guides() -> list[Guide]:
 
 def page(title: str, body: str, language: str, base: str, guide: Guide | None = None) -> str:
     labels = LANGUAGES[language]
+    brand = escape(labels["brand"])
     other = "ru" if language == "en" else "en"
     other_path = guide.route(other) if guide else f"{other}/"
     return f"""<!doctype html>
@@ -112,12 +151,12 @@ def page(title: str, body: str, language: str, base: str, guide: Guide | None = 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{escape(title)} · {BRAND}</title>
+  <title>{escape(title)} · {brand}</title>
   <link rel="stylesheet" href="{base}/assets/site.css">
 </head>
 <body>
   <header class="site-header frame">
-    <a class="brand" href="{base}/{language}/">{BRAND}</a>
+    <a class="brand" href="{base}/{language}/">{brand}</a>
     <nav aria-label="{labels["switcher"]}">
       <a href="{base}/{other_path}" lang="{other}" hreflang="{other}">{LANGUAGES[other]["name"]}</a>
     </nav>
@@ -198,14 +237,38 @@ def command(args: list[str], **kwargs) -> str:
     return result.stdout
 
 
+def tex_text(text: str) -> str:
+    return " ".join(text.splitlines()).translate(str.maketrans({
+        "\\": r"\textbackslash{}",
+        "{": r"\{",
+        "}": r"\}",
+        "#": r"\#",
+        "$": r"\$",
+        "%": r"\%",
+        "&": r"\&",
+        "_": r"\_",
+        "^": r"\textasciicircum{}",
+        "~": r"\textasciitilde{}",
+    }))
+
+
 def build_artwork(guide: Guide, language: str, work: Path, destination: Path, env) -> None:
     print(f"Building {guide.slug} ({language})", flush=True)
     output = work / "tex" / guide.slug / language
     output.mkdir(parents=True)
-    source = "guide.tex" if language == "en" else r"\def\GuideRussian{1}\input{guide.tex}"
+    setup = []
+    if language == "ru":
+        setup.append(r"\def\GuideRussian{1}")
+    if guide.section is not None:
+        name = tex_text(guide.section.names[language])
+        icon = os.path.relpath(guide.section.icon, guide.directory)
+        setup.append(rf"\def\GuideSectionName{{{name}}}")
+        setup.append(rf"\def\GuideSectionIcon{{{icon}}}")
+    source = output / "source.tex"
+    source.write_text("\n".join([*setup, r"\input{guide.tex}", ""]), encoding="utf-8")
     command(
         ["lualatex", "-halt-on-error", "-interaction=nonstopmode", "-no-shell-escape",
-         "-jobname=guide", f"-output-directory={output}", source],
+         "-jobname=guide", f"-output-directory={output}", str(source)],
         cwd=guide.directory, env=env,
     )
     pdf = destination / guide.filename(language, "pdf")

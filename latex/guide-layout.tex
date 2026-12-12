@@ -1,0 +1,38 @@
+\usepackage{fancyhdr}
+\geometry{includehead,headheight=9mm,headsep=3mm}
+
+\ifdefined\GuideRussian
+  \newcommand{\guideBrand}{Мир в иллюстрациях}
+\else
+  \newcommand{\guideBrand}{The World, Illustrated}
+\fi
+
+\definecolor{guideHeaderInk}{HTML}{203538}
+\tikzset{guide section icon/.style={
+  x=8mm, y=8mm, baseline=(current bounding box.center),
+  draw=guideHeaderInk, line width=0.65pt, line cap=round, line join=round,
+}}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyhead[L]{\sffamily\large\bfseries\color{guideHeaderInk}\guideBrand}%
+  \ifdefined\GuideSectionName
+    \fancyhead[R]{%
+      \parbox[c]{.58\headwidth}{%
+        \raggedleft\sffamily\small\color{guideHeaderInk}%
+        \raisebox{.5ex}{%
+          \begin{tikzpicture}[guide section icon]
+            \path[use as bounding box] (0,0) rectangle (1,1);
+            \input{\GuideSectionIcon}%
+          \end{tikzpicture}%
+        }\nobreak\hspace{2mm}\GuideSectionName\par
+      }%
+    }%
+  \fi
+}
+\pagestyle{plain}
+
+\newenvironment{guidesources}
+  {\par\fontsize{8}{11}\selectfont\ignorespaces}
+  {\par}

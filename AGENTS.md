@@ -1,6 +1,6 @@
 # Repository guidance
 
-Visual Reference publishes bilingual infographics on a static site and as
+*The World, Illustrated* publishes bilingual infographics on a static site and as
 standalone printable PDFs. See [ROADMAP.md](ROADMAP.md) for proposed material
 and the process for moving a topic into a GitHub issue.
 
@@ -47,5 +47,6 @@ Read `AGENTS.local.md` at the repository root if it exists.
   [CC BY 4.0](LICENSE). Preserve attribution to **Sergey Zhunkov**.
 - Record the author and CC BY 4.0 license URL in each PDF's metadata. Identify
   the license for the guide, SVG, and PDF on the download page. Reserve the
-  printed footer for source citations and required third-party notices.
+  printed footer for source citations and required third-party notices. Use the
+  shared `guidesources` environment for both.
 - Original site code and build scripts use [MIT](LICENSE-MIT).

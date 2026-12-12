@@ -10,6 +10,8 @@ WORKDIR /work
 COPY justfile ./
 COPY scripts/ scripts/
 COPY site/ site/
+COPY latex/ latex/
 COPY materials/ materials/
+COPY sections/ sections/
 
 CMD ["just", "build", "check"]

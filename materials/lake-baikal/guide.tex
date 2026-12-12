@@ -34,7 +34,7 @@
 \definecolor{depth1250}{HTML}{23578F}
 \definecolor{depth1500}{HTML}{172F5B}
 
-\pagestyle{empty}
+\input{../../latex/guide-layout.tex}
 \setlength{\parindent}{0pt}
 \newcommand{\guidetitle}{\localized{Lake Baikal depths}{Глубины Байкала}}
 \newcommand{\baikaldepth}{1642}
@@ -55,8 +55,6 @@
 \expandafter\selectlanguage\expandafter{\guidelanguage}
 \color{ink}
 
-{\sffamily\large\color{accent}Visual Reference\par}
-\vspace{2.5mm}
 {\bfseries\fontsize{32}{38}\selectfont\guidetitle\par}
 \vspace{2.5mm}
 {\large\raggedright\localized
@@ -169,12 +167,13 @@
 \vfill
 {\color{rule}\rule{\linewidth}{0.5pt}\par}
 \vspace{1mm}
-{\sffamily\footnotesize
+\begin{guidesources}
+  \sffamily
   \href{https://doi.org/10.1594/GFZ.SDDB.1204}{De Batist \& Charlet, GFZ (\localized{depth contours}{изобаты}, CC BY 4.0)}\enspace
   \href{https://www.lin.irk.ru/intas_eng/morphometry.htm}{INTAS (\localized{basin maxima}{максимумы котловин})}\par
   \href{https://www.naturalearthdata.com/about/terms-of-use/}{Natural Earth (\localized{basemap, public domain}{основа карты, общественное достояние})}\par
   \href{https://www.fao.org/fishery/static/LTR/GEN.HTM}{\localized{FAO (Tanganyika)}{ФАО (Танганьика)}}\enspace
   \href{https://parks.canada.ca/amnc-nmca/on/super/nature/environnement-environment}{Parks Canada (\localized{Superior}{Верхнее})}\enspace
-  \href{https://www.fao.org/4/ac751e/AC751E04.htm}{\localized{FAO (Victoria)}{ФАО (Виктория)}}\par
-}
+  \href{https://www.fao.org/4/ac751e/AC751E04.htm}{\localized{FAO (Victoria)}{ФАО (Виктория)}}
+\end{guidesources}
 \end{document}

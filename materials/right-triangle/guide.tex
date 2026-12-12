@@ -16,7 +16,7 @@
 \definecolor{ink}{HTML}{18312F}
 \definecolor{accent}{HTML}{176658}
 \definecolor{wash}{HTML}{E8F3EC}
-\pagestyle{empty}
+\input{../../latex/guide-layout.tex}
 \setlength{\parindent}{0pt}
 
 \ifdefined\GuideRussian
@@ -42,8 +42,6 @@
 \expandafter\selectlanguage\expandafter{\guidelanguage}
 \color{ink}
 
-{\sffamily\large\color{accent}Visual Reference\par}
-\vspace{7mm}
 {\bfseries\fontsize{28}{34}\selectfont\guidetitle\par}
 \vspace{4mm}
 {\large\guideintro\par}
@@ -64,6 +62,7 @@
 \vfill
 
 \noindent\rule{\linewidth}{0.4pt}\par
-\small
-\href{https://mathcs.clarku.edu/~djoyce/elements/bookI/propI47.html}{\guidesource}\par
+\begin{guidesources}
+  \href{https://mathcs.clarku.edu/~djoyce/elements/bookI/propI47.html}{\guidesource}
+\end{guidesources}
 \end{document}

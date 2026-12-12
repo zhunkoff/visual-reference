@@ -1,6 +1,6 @@
 English | [Русский](README.ru.md)
 
-# Visual Reference
+# The World, Illustrated
 
 Visual guides across disciplines, with online infographics and printable PDFs in English and Russian.
 
@@ -23,8 +23,8 @@ docker run --rm --user "$(id -u):$(id -g)" \
 GitHub Actions runs the same build and check commands in this image. You can also
 run `just build check` directly on macOS or Linux with `just`, Python 3.11 or
 later, LuaLaTeX with PDF metadata support (`\DocumentMetadata`), fontspec,
-Babel (English and Russian), geometry, TikZ and hyperref, the DejaVu Sans and
-Serif fonts, and Poppler (`pdftocairo`, `pdfinfo`).
+Babel (English and Russian), geometry, fancyhdr, TikZ and hyperref, the DejaVu
+Sans and Serif fonts, and Poppler (`pdftocairo`, `pdfinfo`).
 The [Dockerfile](Dockerfile) lists the Debian packages.
 
 The site and downloads go to `dist/`. The default base path is
@@ -51,18 +51,42 @@ point. Create `materials/<slug>/` with a lowercase, hyphenated slug and add:
 - `guide.toml` with `title`, `description`, and diagram `alt` text under both
   `[en]` and `[ru]`. Add a `[[sources]]` entry for each source with a `url`
   and the link text in `en` and `ru`.
-- `guide.tex` with the shared layout and artwork. The build defines
+- `guide.tex` with the layout and artwork. Load `../../latex/guide-layout.tex`
+  in the preamble after `geometry` and `tikz`. The build defines
   `\GuideRussian` for the Russian edition. Put any editable inputs alongside
   the TeX file and use paths relative to that directory. Both editions must
   produce a standalone one-page A4 PDF.
 
 Follow the example's `\DocumentMetadata` and `\hypersetup` settings to record the
 author and CC BY 4.0 URL in the PDF metadata. The guide page displays the
-license for the guide and downloads. Reserve the printed footer for source
-citations and required third-party notices.
+license for the guide and downloads. Put printed source citations and required
+third-party notices in the `guidesources` environment at the end of the guide.
+It sets the footer text to 8 pt with 11 pt line spacing.
 
 The build adds the guide to both catalogs. Keep the sources in Git and leave
 the generated files in the ignored `build/` and `dist/` directories.
+
+## Add a section
+
+Register a section when adding its first guide.
+
+1. Create `sections/<id>/` using a lowercase, hyphenated identifier.
+2. Add `section.toml` with a `name` under both `[en]` and `[ru]`.
+3. Add `icon.tex` with the TikZ drawing commands for the icon. Draw within
+   the unit square from `(0,0)` to `(1,1)`. The shared header supplies the
+   8 mm drawing area, color, and stroke style. Check the icon in grayscale at its
+   final size on A4. For third-party artwork, record the creator, source,
+   and license alongside the icon and include any required notices.
+
+Set `section = "<id>"` in the guide's `guide.toml` above the first language
+table. The build passes the localized name and icon to the shared header,
+which repeats on every PDF page and appears in the SVG preview. See the
+[Moon phases guide](materials/moon-phases/) and its
+[section](sections/space-astronomy/) for examples.
+
+With no `section` field, the header shows only the publication name. If the
+identifier is unknown, the build fails and reports the guide's `guide.toml`
+path. `just build check` builds and checks both languages.
 
 ## License
 
