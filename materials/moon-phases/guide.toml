@@ -1,3 +1,5 @@
+section = "space-astronomy"
+
 [en]
 title = "Moon phases"
 description = "As the Moon orbits Earth, we see more or less of its sunlit half. One cycle, from new moon to new moon, takes about 29.5 days."

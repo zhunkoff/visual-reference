@@ -28,7 +28,7 @@
 \definecolor{sunray}{HTML}{875918}
 \definecolor{earth}{HTML}{A9DAE0}
 
-\pagestyle{empty}
+\input{../../latex/guide-layout.tex}
 \setlength{\parindent}{0pt}
 \newcommand{\guidetitle}{\localized{Moon phases}{Фазы Луны}}
 \newcommand{\guidesource}{\localized{NASA Science, Moon Phases}{NASA Science, «Фазы Луны»}}
@@ -89,8 +89,6 @@
 \expandafter\selectlanguage\expandafter{\guidelanguage}
 \color{ink}
 
-{\sffamily\large\color{accent}Visual Reference\par}
-\vspace{3mm}
 {\bfseries\fontsize{32}{38}\selectfont\guidetitle\par}
 \vspace{3mm}
 {\large\localized
@@ -157,6 +155,8 @@
 \vfill
 {\color{rule}\rule{\linewidth}{0.5pt}\par}
 \vspace{1mm}
-{\sffamily\small
-\href{\sourceurl}{\guidesource}\par}
+\begin{guidesources}
+  \sffamily
+  \href{\sourceurl}{\guidesource}
+\end{guidesources}
 \end{document}
