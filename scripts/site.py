@@ -30,6 +30,7 @@ LANGUAGES = {
         "pdf": "Download PDF (A4)",
         "svg": "Open SVG",
         "sources": "Sources",
+        "related": "See also",
         "license_scope": "Guides, SVGs and PDFs are licensed under",
     },
     "ru": {
@@ -40,6 +41,7 @@ LANGUAGES = {
         "pdf": "Скачать PDF (A4)",
         "svg": "Открыть SVG",
         "sources": "Источники",
+        "related": "См. также",
         "license_scope": "Материалы, SVG и PDF распространяются на условиях",
     },
 }
@@ -58,6 +60,8 @@ class Guide:
     text: dict[str, dict[str, str]]
     sources: list[dict[str, str]]
     section: Section | None = None
+    related: str | None = None
+    landscape: bool = False
 
     @property
     def slug(self) -> str:
@@ -134,10 +138,18 @@ def read_guides() -> list[Guide]:
             for language in LANGUAGES:
                 require_text(source, language, path)
 
-        guides.append(Guide(path.parent, translations, sources, section))
+        related = require_text(data, "related", path) if "related" in data else None
+        landscape = data.get("landscape", False)
+        if not isinstance(landscape, bool):
+            raise ValueError(f"{path}: landscape must be a boolean")
+        guides.append(Guide(path.parent, translations, sources, section, related, landscape))
 
     if not guides:
         raise ValueError("No guides found under materials/*/guide.toml")
+    slugs = {guide.slug for guide in guides}
+    for guide in guides:
+        if guide.related is not None and (guide.related == guide.slug or guide.related not in slugs):
+            raise ValueError(f"{guide.directory / 'guide.toml'}: invalid related guide {guide.related!r}")
     return guides
 
 
@@ -194,7 +206,7 @@ def catalog_page(guides: list[Guide], language: str, base: str) -> str:
     return page(title, body, language, base)
 
 
-def guide_page(guide: Guide, language: str, base: str) -> str:
+def guide_page(guide: Guide, language: str, base: str, related: Guide | None = None) -> str:
     labels = LANGUAGES[language]
     copy = guide.text[language]
     route = f"{base}/{guide.route(language)}"
@@ -204,7 +216,15 @@ def guide_page(guide: Guide, language: str, base: str) -> str:
         f'          <li><a href="{escape(source["url"])}">{escape(source[language])}</a></li>'
         for source in guide.sources
     )
-    body = f"""    <article class="guide">
+    related_html = ""
+    if related is not None:
+        related_title = escape(related.text[language]["title"])
+        related_html = (
+            f'\n        <p>{labels["related"]} '
+            f'<a href="{base}/{related.route(language)}">{related_title}</a>.</p>'
+        )
+    guide_class = "guide guide-landscape" if guide.landscape else "guide"
+    body = f"""    <article class="{guide_class}">
       <div class="guide-intro">
         <a class="back" href="{base}/{language}/">{labels["catalog"]}</a>
         <h1>{escape(copy["title"])}</h1>
@@ -221,7 +241,7 @@ def guide_page(guide: Guide, language: str, base: str) -> str:
         <h2>{labels["sources"]}</h2>
         <ul class="sources">
 {sources}
-        </ul>
+        </ul>{related_html}
       </div>
     </article>"""
     return page(copy["title"], body, language, base, guide)
@@ -280,6 +300,7 @@ def build(guides: list[Guide], base: str) -> None:
     cache = BUILD / "texmf-cache"
     cache.mkdir(exist_ok=True)
     env = os.environ | {"TEXMFVAR": str(cache), "TEXMFCACHE": str(cache)}
+    by_slug = {guide.slug: guide for guide in guides}
 
     with tempfile.TemporaryDirectory(prefix="site-", dir=BUILD) as directory:
         work = Path(directory)
@@ -295,7 +316,8 @@ def build(guides: list[Guide], base: str) -> None:
                 destination = site / guide.route(language)
                 destination.mkdir()
                 build_artwork(guide, language, work, destination, env)
-                html = guide_page(guide, language, base)
+                related = by_slug[guide.related] if guide.related is not None else None
+                html = guide_page(guide, language, base, related)
                 (destination / "index.html").write_text(html, encoding="utf-8")
         shutil.copyfile(site / "en" / "index.html", site / "index.html")
         (site / ".nojekyll").touch()
@@ -382,9 +404,14 @@ def validate(site: Path, guides: list[Guide], base: str) -> None:
             svg = route + guide.filename(language, "svg")
             catalog_links.add(f"{base}/{route}")
             catalog_previews.add(f"{base}/{svg}")
+            guide_links = {
+                f"{base}/{language}/", f"{base}/{guide.route(other)}", f"{base}/{pdf}", f"{base}/{svg}",
+            }
+            if guide.related is not None:
+                guide_links.add(f"{base}/{language}/{guide.related}/")
             check_page(
                 site, f"{route}index.html", language, base,
-                {f"{base}/{language}/", f"{base}/{guide.route(other)}", f"{base}/{pdf}", f"{base}/{svg}"},
+                guide_links,
                 {f"{base}/{svg}"},
             )
             check_artwork(site / pdf, site / svg)

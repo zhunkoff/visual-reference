@@ -1,0 +1,89 @@
+% Article 46 rank names, in order within each group. Officer labels shared
+% between the shoulder-board and sleeve panels are defined once.
+\newcommand{\juniorlieutenantname}{\ranklabel{младший лейтенант}{Mladshiy leytenant}}
+\newcommand{\lieutenantname}{\ranklabel{лейтенант}{Leytenant}}
+\newcommand{\seniorlieutenantname}{\ranklabel{старший лейтенант}{Starshiy leytenant}}
+\newcommand{\captainlieutenantname}{\ranklabel{капитан-лейтенант}{Kapitan-leytenant}}
+\newcommand{\thirdcaptainname}{\ranklabel{капитан 3 ранга}{Kapitan 3 ranga}}
+\newcommand{\secondcaptainname}{\ranklabel{капитан 2 ранга}{Kapitan 2 ranga}}
+\newcommand{\firstcaptainname}{\ranklabel{капитан 1 ранга}{Kapitan 1 ranga}}
+\newcommand{\rearadmiralname}{\ranklabel{контр-адмирал}{Kontr-admiral}}
+\newcommand{\viceadmiralname}{\ranklabel{вице-адмирал}{Vitse-admiral}}
+\newcommand{\admiralname}{\ranklabel{адмирал}{Admiral}}
+\newcommand{\fleetadmiralname}{\ranklabel{адмирал флота}{Admiral flota}}
+
+\newcommand{\enlistedboards}{%
+  \boardcard{1}{\trooprow}{\ranklabel{рядовой}{Ryadovoy}}{\fieldboard{}}
+  \boardcard{2}{\trooprow}{\ranklabel{ефрейтор}{Yefreytor}}{\fieldboard{\crossstripes{fieldbraid}{25}{10}{1}}}
+  \boardcard{3}{\trooprow}{\ranklabel{младший сержант}{Mladshiy serzhant}}{\fieldboard{\crossstripes{fieldbraid}{25}{10}{2}}}
+  \boardcard{4}{\trooprow}{\ranklabel{сержант}{Serzhant}}{\fieldboard{\crossstripes{fieldbraid}{25}{10}{3}}}
+  \boardcard{5}{\trooprow}{\ranklabel{старший сержант}{Starshiy serzhant}}{\fieldboard{\crossstripes{fieldbraid}{25}{30}{1}}}
+  \boardcard{6}{\trooprow}{\ranklabel{старшина}{Starshina}}{\fieldboard{\lengthstripe{fieldbraid}}}
+  \boardcard{1}{\shiprow}{\ranklabel{матрос}{Matros}}{\navyboard{\whiteedges}{}}
+  \boardcard{2}{\shiprow}{\ranklabel{старший матрос}{Starshiy matros}}{\navyboard{\whiteedges}{\crossstripes{goldbraid}{45}{10}{1}}}
+  \boardcard{3}{\shiprow}{\ranklabel{старшина 2\newline статьи}{Starshina 2 stat'i}}{\navyboard{\whiteedges}{\crossstripes{goldbraid}{45}{10}{2}}}
+  \boardcard{4}{\shiprow}{\ranklabel{старшина 1\newline статьи}{Starshina 1 stat'i}}{\navyboard{\whiteedges}{\crossstripes{goldbraid}{45}{10}{3}}}
+  \boardcard{5}{\shiprow}{\ranklabel{главный\newline старшина}{Glavnyy starshina}}{\navyboard{\whiteedges}{\crossstripes{goldbraid}{45}{30}{1}}}
+  \boardcard[34mm]{6}{\shiprow}{\ranklabel{главный корабельный старшина}{Glavnyy korabel'nyy starshina}}{\navyboard{\whiteedges}{\lengthstripe{goldbraid}}}
+}
+
+\newcommand{\warrantboards}{%
+  \boardcard{1}{\trooprow}{\ranklabel{прапорщик}{Praporshchik}}{\armyboard{}{\axialstars{13}{25,50}{0}}}
+  \boardcard{2}{\trooprow}{\ranklabel{старший прапорщик}{Starshiy praporshchik}}{\armyboard{}{\axialstars{13}{25,50,75}{0}}}
+  \boardcard{1}{\shiprow}{\ranklabel{мичман}{Michman}}{\navyboard{\whiteedges}{\axialstars{13}{25,50}{0}}}
+  \boardcard{2}{\shiprow}{\ranklabel{старший мичман}{Starshiy michman}}{\navyboard{\whiteedges}{\axialstars{13}{25,50,75}{0}}}
+}
+
+\newcommand{\juniorboards}{%
+  \boardcard{3}{\trooprow}{\juniorlieutenantname}{\armyboard{\juniorstripe{armyred}}{\onecenterstar{13}}}
+  \boardcard{4}{\trooprow}{\lieutenantname}{\armyboard{\juniorstripe{armyred}}{\pairedstars{13}}}
+  \boardcard{5}{\trooprow}{\seniorlieutenantname}{\armyboard{\juniorstripe{armyred}}{\threestars{13}}}
+  \boardcard{6}{\trooprow}{\ranklabel{капитан}{Kapitan}}{\armyboard{\juniorstripe{armyred}}{\fourstars}}
+  \boardcard{3}{\shiprow}{\juniorlieutenantname}{\navyboard{\juniorstripe{goldbraid}}{\onecenterstar{13}}}
+  \boardcard{4}{\shiprow}{\lieutenantname}{\navyboard{\juniorstripe{goldbraid}}{\pairedstars{13}}}
+  \boardcard{5}{\shiprow}{\seniorlieutenantname}{\navyboard{\juniorstripe{goldbraid}}{\threestars{13}}}
+  \boardcard{6}{\shiprow}{\captainlieutenantname}{\navyboard{\juniorstripe{goldbraid}}{\fourstars}}
+}
+
+\newcommand{\seniorboards}{%
+  \boardcard{1}{\trooprow}{\ranklabel{майор}{Mayor}}{\armyboard{\seniorstripes{armyred}}{\onecenterstar{20}}}
+  \boardcard{2}{\trooprow}{\ranklabel{подполковник}{Podpolkovnik}}{\armyboard{\seniorstripes{armyred}}{\pairedstars{20}}}
+  \boardcard{3}{\trooprow}{\ranklabel{полковник}{Polkovnik}}{\armyboard{\seniorstripes{armyred}}{\threestars{20}}}
+  \boardcard{1}{\shiprow}{\thirdcaptainname}{\navyboard{\seniorstripes{goldbraid}}{\onecenterstar{20}}}
+  \boardcard{2}{\shiprow}{\secondcaptainname}{\navyboard{\seniorstripes{goldbraid}}{\pairedstars{20}}}
+  \boardcard{3}{\shiprow}{\firstcaptainname}{\navyboard{\seniorstripes{goldbraid}}{\threestars{20}}}
+}
+
+\newcommand{\higherboards}{%
+  \boardcard{4}{\trooprow}{\ranklabel{генерал-майор}{General-mayor}}{\armyboard{\armyedge}{\axialstars{22}{60}{0}}}
+  \boardcard{5}{\trooprow}{\ranklabel{генерал-лейтенант}{General-leytenant}}{\armyboard{\armyedge}{\axialstars{22}{45,85}{0}}}
+  \boardcard{6}{\trooprow}{\ranklabel{генерал-полковник}{General-polkovnik}}{\armyboard{\armyedge}{\axialstars{22}{35,60,85}{0}}}
+  \boardcard{4}{\shiprow}{\rearadmiralname}{\navyboard{}{\navalstars{22}{45}}}
+  \boardcard{5}{\shiprow}{\viceadmiralname}{\navyboard{}{\navalstars{22}{25,50}}}
+  \boardcard{6}{\shiprow}{\admiralname}{\navyboard{}{\navalstars{22}{25,50,75}}}
+}
+
+\newcommand{\topboards}{%
+  \boardcard{3.9}{140}{\ranklabel{генерал армии}{General armii}}{\armyboard{\armyedge}{\armygeneralmark}}
+  \boardcard{4.9}{140}{\fleetadmiralname}{\navyboard{}{\navalstars{40}{45}}}
+  \boardcard[36mm]{5.9}{140}{\ranklabel{Маршал Российской Федерации}{Marshal Rossiyskoy Federatsii}}{\armyboard{\armyedge}{\marshalmark}}
+}
+
+% Each cuff list reads upward from its lowest stripe.
+\newcommand{\juniorcuffs}{%
+  \cuffcard{1}{33.8}{\juniorlieutenantname}{\plaincuffstar}{13}
+  \cuffcard{2}{33.8}{\lieutenantname}{\plaincuffstar}{13,6}
+  \cuffcard{3}{33.8}{\seniorlieutenantname}{\plaincuffstar}{13,13}
+  \cuffcard{4}{33.8}{\captainlieutenantname}{\plaincuffstar}{13,13,6}
+}
+\newcommand{\seniorcuffs}{%
+  \cuffcard{1.5}{68.3}{\thirdcaptainname}{\plaincuffstar}{13,13,13}
+  \cuffcard{2.5}{68.3}{\secondcaptainname}{\plaincuffstar}{13,13,13,13}
+  \cuffcard{3.5}{68.3}{\firstcaptainname}{\plaincuffstar}{30}
+}
+\newcommand{\highercuffs}{%
+  \cuffcard{1}{103.8}{\rearadmiralname}{\admiralcuffstar}{30,13}
+  \cuffcard{2}{103.8}{\viceadmiralname}{\admiralcuffstar}{30,13,13}
+  \cuffcard{3}{103.8}{\admiralname}{\admiralcuffstar}{30,13,13,13}
+  \cuffcard{4}{103.8}{\fleetadmiralname}{\admiralcuffstar}{30,13,13,13,13}
+}

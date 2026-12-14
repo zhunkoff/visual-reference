@@ -1,0 +1,152 @@
+% Original vector drawings. Coordinates within the insignia use reference millimetres.
+% Shoulder boards run from the outer (left) edge toward the neck (right).
+\definecolor{fieldcloth}{HTML}{414A38}
+\definecolor{fieldbraid}{HTML}{A3A982}
+\definecolor{armybraid}{HTML}{58604B}
+\definecolor{navybraid}{HTML}{29313A}
+\definecolor{goldbraid}{HTML}{F4D486}
+\definecolor{golddark}{HTML}{8E622A}
+\definecolor{armyred}{HTML}{BE4140}
+\definecolor{navyrays}{HTML}{141A21}
+\definecolor{anchorfield}{HTML}{1E2630}
+
+\newcommand{\rectangularoutline}{(0,-30) rectangle (155,30)}
+\newcommand{\detachableoutline}{(0,-30) -- (125,-30) -- (155,-17) -- (155,17) -- (125,30) -- (0,30) -- cycle}
+\newcommand{\sewnoutline}{(0,-30) -- (141,-30) -- (155,-17) -- (155,17) -- (141,30) -- (0,30) -- cycle}
+
+\newcommand{\board}[4]{%
+  \begin{tikzpicture}[x=.145mm,y=.145mm,baseline=(current bounding box.center)]
+    \fill[#1] #2;
+    \begin{scope}
+      \clip #2;
+      #3%
+      #4%
+    \end{scope}
+    \draw[ink,line width=.27pt] #2;
+  \end{tikzpicture}%
+}
+\newcommand{\fieldboard}[1]{\board{fieldcloth}{\rectangularoutline}{}{#1}}
+\newcommand{\armyboard}[2]{\board{armybraid}{\sewnoutline}{#1}{#2}}
+\newcommand{\navyboard}[2]{%
+  \board{navybraid}{\detachableoutline}{#1}{%
+    \filldraw[fill=goldbraid,draw=golddark,line width=.22pt] (138,0) circle[radius=5];
+    #2%
+  }%
+}
+
+\newcommand{\armyedge}{\draw[armyred,line width=1.05pt] \sewnoutline;}
+\newcommand{\whiteedges}{\fill[white] (0,-30) rectangle (155,-26) (0,26) rectangle (155,30);}
+\newcommand{\juniorstripe}[1]{\fill[#1] (0,-1.7) rectangle (155,1.7);}
+\newcommand{\seniorstripes}[1]{%
+  \fill[#1] (0,-16.7) rectangle (155,-13.3) (0,13.3) rectangle (155,16.7);
+}
+
+% Tables 2 and 3 of Order No. 525 give separate starting positions.
+\newcommand{\crossstripes}[4]{%
+  \foreach \unused [count=\stripeindex from 0] in {1,...,#4}{%
+    \fill[#1] ({#2+\stripeindex*(#3+2)},-30) rectangle ++(#3,60);
+  }%
+}
+\newcommand{\lengthstripe}[1]{\fill[#1] (0,-15) rectangle (155,15);}
+
+% Polar coordinates preserve the five pointed shape at both print scales.
+\newcommand{\staroutline}[1]{%
+  (0:{#1*.5}) -- (36:{#1*.21}) -- (72:{#1*.5}) -- (108:{#1*.21}) --
+  (144:{#1*.5}) -- (180:{#1*.21}) -- (216:{#1*.5}) -- (252:{#1*.21}) --
+  (288:{#1*.5}) -- (324:{#1*.21}) -- cycle%
+}
+\newcommand{\rankstar}[4]{%
+  \begin{scope}[shift={(#1,#2)},rotate=#4]
+    \filldraw[fill=goldbraid,draw=golddark,line width=.18pt] \staroutline{#3};
+  \end{scope}%
+}
+\newcommand{\onecenterstar}[1]{\rankstar{45}{0}{#1}{0}}
+\newcommand{\pairedstars}[1]{\rankstar{25}{-15}{#1}{0}\rankstar{25}{15}{#1}{0}}
+\newcommand{\threestars}[1]{\pairedstars{#1}\rankstar{50}{0}{#1}{0}}
+\newcommand{\fourstars}{\threestars{13}\rankstar{75}{0}{13}{0}}
+\newcommand{\axialstars}[3]{%
+  \foreach \at in {#2}{\rankstar{\at}{0}{#1}{#3}}%
+}
+
+\newcommand{\anchorart}{%
+  \draw[goldbraid,line width=.25pt,line cap=round,line join=round]
+    (0,-2.8) -- (0,2.2) (0,3.2) circle[radius=1]
+    (-1.6,1) -- (1.6,1)
+    (-3,-.6) .. controls (-3,-2.2) and (-1.5,-2.8) .. (0,-2.8)
+    .. controls (1.5,-2.8) and (3,-2.2) .. (3,-.6)
+    (-3.7,-1.6) -- (-3,-.6) -- (-2.2,-1.5)
+    (2.2,-1.5) -- (3,-.6) -- (3.7,-1.6);
+}
+
+\newcommand{\navalstar}[2]{%
+  \begin{scope}[shift={(#1,0)},scale={#2/22}]
+    \fill[navyrays,rotate=36] \staroutline{24};
+    \rankstar{0}{0}{22}{0}
+    \fill[anchorfield] (0:4.7) -- (72:4.7) -- (144:4.7) -- (216:4.7) -- (288:4.7) -- cycle;
+    \begin{scope}[rotate=-90,scale=.77]\anchorart\end{scope}
+  \end{scope}%
+}
+\newcommand{\navalstars}[2]{\foreach \at in {#2}{\navalstar{\at}{#1}}}
+
+\newcommand{\armygeneralmark}{%
+  \rankstar{60}{0}{40}{0}
+  \begin{scope}[shift={(110,0)}]
+    \foreach \angle in {-150,-126,...,150}{%
+      \begin{scope}[rotate=\angle]
+        \fill[goldbraid] (13,-1.3) .. controls (15,-4) and (18,-2) .. (17,1.8)
+          .. controls (14,2) and (13,0) .. (13,-1.3);
+      \end{scope}
+    }%
+    \filldraw[fill=armyred,draw=golddark,line width=.16pt] \staroutline{23};
+  \end{scope}%
+}
+
+% A schematic double-headed eagle, drawn without an outer heraldic shield.
+\newcommand{\eaglewing}{%
+  \fill[goldbraid] (1,1) .. controls (6,2) and (10,5) .. (16,12)
+    -- (17,4) -- (16,0) -- (14,-3) -- (12,-5) -- (9,-7)
+    -- (6,-6) -- (3,-4) -- cycle;
+  \draw[golddark,line width=.16pt] (5,-3) -- (15,5) (7,-5) -- (15,1) (9,-6) -- (14,-2);
+  \fill[goldbraid] (1,1) -- (1,8) -- (4,12) -- (7,11) -- (8,9)
+    -- (5,9) -- (4,6) -- (5,2) -- cycle;
+  \fill[goldbraid] (2.8,13) -- (2,15) -- (4.1,14.4) -- (5.4,16)
+    -- (6.6,14.4) -- (8.3,15) -- (7,13) -- cycle;
+}
+\newcommand{\marshalmark}{%
+  \rankstar{35}{0}{40}{0}
+  \begin{scope}[shift={(90,0)},rotate=-90]
+    \eaglewing
+    \begin{scope}[xscale=-1]\eaglewing\end{scope}
+    \fill[goldbraid] (-4,3) -- (4,3) -- (5,-6) -- (2,-8) -- (5,-13)
+      -- (0,-15) -- (-5,-13) -- (-2,-8) -- (-5,-6) -- cycle;
+    \fill[goldbraid] (-3,15) -- (-4,20) -- (-1.5,18.5) -- (0,21)
+      -- (1.5,18.5) -- (4,20) -- (3,15) -- cycle;
+    \fill[armyred] (-3,1) -- (3,1) -- (2.6,-4) -- (0,-5.7) -- (-2.6,-4) -- cycle;
+  \end{scope}%
+}
+
+% § 70 of Order No. 525. The last iteration places the star above the top stripe.
+\newcommand{\plaincuffstar}[1]{\rankstar{50}{#1}{30}{90}}
+\newcommand{\admiralcuffstar}[1]{%
+  \begin{scope}[shift={(50,#1)}]
+    \draw[goldbraid,line width=.43pt,rotate=90] \staroutline{50};
+    \begin{scope}[scale=2.35]
+      \anchorart
+      \draw[goldbraid,line width=.19pt]
+        (-.8,2) .. controls (2,1.5) and (-2,-.4) .. (1,-2.5);
+    \end{scope}
+  \end{scope}%
+}
+\newcommand{\cuff}[3]{%
+  \begin{tikzpicture}[x=.16mm,y=.16mm]
+    \fill[navybraid,rounded corners=.65mm] (-6,-6) rectangle (106,#3);
+    \foreach \stripe [remember=\next as \bottom (initially 0)] in {#2,0}{%
+      \ifnum\stripe=0\relax
+        #1{\bottom+25}%
+      \else
+        \fill[goldbraid] (0,\bottom) rectangle (100,{\bottom+\stripe});
+      \fi
+      \pgfmathsetmacro{\next}{\bottom+\stripe+5}%
+    }%
+  \end{tikzpicture}%
+}
