@@ -1,0 +1,38 @@
+section = "military-affairs"
+related = "russian-military-ranks"
+landscape = true
+
+[en]
+title = "Russian military rank insignia"
+description = "Identify Russian Armed Forces ranks from selected shoulder boards of the Ground Forces and the Navy’s shipboard personnel. Compare the sleeve stars and stripes worn by shipboard officers on specified jackets. The guide uses the regulations in force on 14 December 2026."
+alt = "Reference chart of Ground Forces and shipboard Navy shoulder boards with Russian rank names and transliterations. The left panel compares blank boards, stripes and stars by rank. The right panel shows eleven Navy officer sleeve patterns, from a single medium stripe to one broad and four medium stripes."
+
+[ru]
+title = "Знаки различия воинских званий России"
+description = "Определитель воинских званий по образцам погон Сухопутных войск и корабельного состава ВМФ. Отдельная панель показывает нарукавные звёзды и галуны корабельных офицеров и поясняет, на какой одежде их носят. Нормы приведены по состоянию на 14 декабря 2026 года."
+alt = "Слева — погоны Сухопутных войск и корабельного состава ВМФ с подписями званий: от погон без знаков звания до погон со звёздами адмиралов, генералов и маршала. Справа — одиннадцать нарукавных знаков корабельных офицеров, от одного среднего галуна до одного широкого и четырёх средних."
+
+[[sources]]
+url = "https://www.consultant.ru/document/cons_doc_LAW_18260/9bf0f600c3225937651f53299c73a4dd167a819e/"
+en = "Federal Law No. 53-FZ, Article 46, as amended on 30 November 2026 — rank names and groups"
+ru = "Федеральный закон № 53-ФЗ, статья 46 в редакции от 30 ноября 2026 года — названия и группы званий"
+
+[[sources]]
+url = "https://www.kontur-extern.ru/info/normativ/document/1/509539-federalnyy-zakon-ot-30-11-2026-n-381-fz"
+en = "Federal Law No. 381-FZ of 30 November 2026, Articles 3 and 4 — amendment and effective date"
+ru = "Федеральный закон от 30 ноября 2026 года № 381-ФЗ, статьи 3 и 4 — поправка и вступление в силу"
+
+[[sources]]
+url = "https://www.consultant.ru/document/cons_doc_LAW_98403/25b20f128c588c6e364b3ae394e3359b3d3a39a7/"
+en = "Presidential Decree No. 293, Appendix 3, edition of 11 July 2025 — insignia by rank"
+ru = "Указ Президента РФ № 293, приложение 3, редакция от 11 июля 2025 года — знаки различия по званиям"
+
+[[sources]]
+url = "https://base.garant.ru/74912530/53f89421bbdaf741eb2d1ecc4ddb4c33/"
+en = "Defence Ministry Order No. 525, Appendix 1, §§ 64–70, edition of 22 November 2025 — garments, dimensions and placement"
+ru = "Приказ Министра обороны РФ № 525, приложение 1, пп. 64–70, редакция от 22 ноября 2025 года — предметы формы, размеры и расположение знаков"
+
+[[sources]]
+url = "https://www.consultant.ru/document/cons_doc_LAW_368403/1b63ca25dae35ea80d3b07e79bde0b01e0aa0289/"
+en = "Defence Ministry Order No. 525, Appendix 2 — shipboard officer sleeve illustrations"
+ru = "Приказ Министра обороны РФ № 525, приложение 2 — иллюстрации нарукавных знаков офицеров корабельного состава"

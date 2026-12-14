@@ -1,0 +1,151 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper,landscape]{article}
+\usepackage[margin=10mm,top=9mm,bottom=9mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{223437}
+\definecolor{muted}{HTML}{46575C}
+\definecolor{rule}{HTML}{B5C5C6}
+\definecolor{navyrow}{HTML}{EFF3F5}
+\definecolor{groupink}{HTML}{254B55}
+
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Russian military rank insignia}{Знаки различия воинских званий России}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\input{insignia.tex}
+\input{ranks.tex}
+
+\tikzset{
+  panel heading/.style={anchor=north west,inner sep=0pt,font=\sffamily\bfseries\fontsize{14}{16}\selectfont},
+  group heading/.style={anchor=north west,inner sep=0pt,text=groupink,font=\sffamily\bfseries\fontsize{8.3}{10}\selectfont},
+  panel note/.style={anchor=north west,inner sep=0pt,text=muted,align=left,font=\sffamily\fontsize{8.5}{11}\selectfont},
+  rank card/.style={anchor=north,inner sep=0pt,align=center},
+}
+
+\newcommand{\ranklabel}[2]{%
+  {\fontsize{8.2}{9}\selectfont #1\par}%
+  \localized{{\color{muted}\fontsize{7.2}{8}\selectfont #2\par}}{}%
+}
+
+% Columns are 29.5 mm wide in the shoulder-board grid and 22.5 mm wide in the sleeve grid.
+\newcommand{\boardcard}[5][29.3mm]{%
+  \node[rank card] at ({14.75+29.5*(#2-1)},#3) {%
+    \begin{minipage}{#1}\centering\sffamily
+      #5\par\vspace{.65mm}#4%
+    \end{minipage}
+  };
+}
+\newcommand{\cuffcard}[5]{%
+  \node[rank card] at ({186+11.25+22.5*(#1-1)},#2) {%
+    \begin{minipage}{22.2mm}\centering\sffamily
+      \cuff{#4}{#5}{\cuffheight}\par\vspace{.75mm}#3%
+    \end{minipage}
+  };
+}
+\newcommand{\boardgroup}[4]{%
+  \draw[rule,line width=.35pt] (#1,#2) -- ++(#3,0);
+  \node[group heading] at ({#1+.8},{#2+.8}) {#4};
+}
+\newcommand{\shipboardrow}[2]{\fill[navyrow] (0,#1) rectangle (177,#2);}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\fontsize{26}{29}\selectfont\guidetitle\par}
+\vspace{2mm}
+
+\noindent\begin{tikzpicture}[x=1mm,y=-1mm]
+  \path[use as bounding box] (0,0) rectangle (276,159);
+  \draw[rule,line width=.45pt] (181.5,0) -- (181.5,158);
+
+  \node[panel heading] at (0,0) {\localized{Shoulder boards}{Погоны}};
+  \node[panel note,text width=177mm] at (0,6) {\localized
+    {White rows show the Ground Forces. Shaded rows show shipboard Navy ranks.}
+    {Белые строки — Сухопутные войска. Затенённые — корабельный состав ВМФ.}};
+  \shipboardrow{32.1}{54}
+  \shipboardrow{76.4}{96}
+  \shipboardrow{118.4}{137.8}
+
+  \boardgroup{0}{12}{177}{\localized{Soldiers, sailors, sergeants and petty officers}{Солдаты, матросы, сержанты и старшины}}
+  \def\trooprow{17}\def\shiprow{32.8}
+  \enlistedboards
+
+  \boardgroup{0}{54}{58}{\localized{Warrant officers and midshipmen}{Прапорщики и мичманы}}
+  \boardgroup{59}{54}{118}{\localized{Junior officers}{Младшие офицеры}}
+  \def\trooprow{59}\def\shiprow{77.4}
+  \warrantboards
+  \juniorboards
+
+  \boardgroup{0}{96}{87.5}{\localized{Senior officers}{Старшие офицеры}}
+  \boardgroup{88.5}{96}{88.5}{\localized{Higher officers}{Высшие офицеры}}
+  \def\trooprow{101}\def\shiprow{119.4}
+  \seniorboards
+  \higherboards
+
+  \draw[rule,line width=.35pt] (0,138) -- (177,138);
+  \node[panel note,text width=83mm,font=\sffamily\fontsize{8}{10}\selectfont] at (0,140) {\localized
+    {\textbf{Garments shown.} Army enlisted ranks wear the field jacket. Army warrant officers, officers and the marshal wear the everyday wool tunic. The Navy boards are for the everyday demi-season jacket. Plain boards carry no rank device.}
+    {\textbf{Предметы формы.} У солдат, сержантов и старшин — куртка полевого комплекта, у прапорщиков, офицеров и маршала — повседневный шерстяной китель. У ВМФ — повседневная демисезонная куртка. На пустых погонах знаков звания нет.}};
+  \fill[navyrow] (114.7,138.6) rectangle (144.2,157.5);
+  \topboards
+
+  \node[panel heading] at (186,0) {\localized{Navy sleeve insignia}{Нарукавные знаки ВМФ}};
+  \node[panel note,text width=90mm] at (186,6) {\localized
+    {Shipboard officers wear these on the outer sleeves of reefer jackets, black wool parade tunics, black wool service and parade jackets, and white summer tunics. Only admirals wear them on white summer tunics.}
+    {Знаки носят на внешней стороне рукавов тужурок, чёрных шерстяных парадных кителей, чёрных шерстяных жакетов, в том числе парадных. На белых летних кителях их носят только адмиралы.}};
+
+  \boardgroup{186}{29}{90}{\localized{Junior officers}{Младшие офицеры}}
+  \def\cuffheight{92}
+  \juniorcuffs
+
+  \boardgroup{186}{63.5}{90}{\localized{Senior officers}{Старшие офицеры}}
+  \def\cuffheight{117}
+  \seniorcuffs
+
+  \boardgroup{186}{99}{90}{\localized{Higher officers}{Высшие офицеры}}
+  \def\cuffheight{164}
+  \highercuffs
+
+  \node[panel note,text width=90mm] at (186,143) {\localized
+    {Stripe widths are 6, 13 and 30\,mm. The first stripe starts 100\,mm above the cuff. Admirals have a larger, outlined star with an anchor. Diagrams are reduced.}
+    {Узкий, средний и широкий галуны имеют ширину 6, 13 и 30\,мм. Нижний галун расположен в 100\,мм от низа рукава. У адмиралов звезда крупнее, с контуром и якорем. Рисунки уменьшены.}};
+\end{tikzpicture}\par
+
+\vspace{.8mm}
+\begin{guidesources}
+\sffamily\raggedright
+\localized{In force on 14 December 2026.}{Нормы на 14 декабря 2026 года.}
+\href{https://www.consultant.ru/document/cons_doc_LAW_18260/9bf0f600c3225937651f53299c73a4dd167a819e/}{\localized
+  {Law No. 53-FZ, Art.~46}{53-ФЗ, ст.~46}}.
+\href{https://www.kontur-extern.ru/info/normativ/document/1/509539-federalnyy-zakon-ot-30-11-2026-n-381-fz}{\localized
+  {Law No. 381-FZ, Arts.~3--4}{381-ФЗ, ст.~3--4}}.
+\href{https://www.consultant.ru/document/cons_doc_LAW_98403/25b20f128c588c6e364b3ae394e3359b3d3a39a7/}{\localized
+  {Presidential Decree No. 293, App.~3}{Указ Президента РФ №~293, прил.~3}}.
+\href{https://base.garant.ru/74912530/53f89421bbdaf741eb2d1ecc4ddb4c33/}{\localized
+  {Defence Ministry Order No. 525, §§~64--70}{Приказ Минобороны РФ №~525, пп.~64--70}}.
+\href{https://www.consultant.ru/document/cons_doc_LAW_368403/1b63ca25dae35ea80d3b07e79bde0b01e0aa0289/}{\localized
+  {\mbox{Sleeve illustrations}}{\mbox{Рисунки нарукавных знаков}}}.
+\end{guidesources}
+\end{document}

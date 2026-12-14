@@ -106,6 +106,14 @@ p { margin: 0; }
   grid-template-rows: auto 1fr;
 }
 
+.guide-landscape {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  grid-template-areas: "intro" "preview" "details";
+}
+
+.guide-landscape .guide-intro p { max-width: 62ch; }
+
 .guide-intro { grid-area: intro; }
 .guide-details { grid-area: details; }
 
@@ -146,6 +154,8 @@ p { margin: 0; }
   padding-left: 1.2rem;
   margin: 0;
 }
+
+.sources + p { margin-top: 1rem; }
 
 .site-footer {
   padding-block: 1rem 2rem;
