@@ -8,33 +8,38 @@
   \newcommand{\localized}[2]{#1}
 \fi
 
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=17mm]{geometry}
+\documentclass[10pt,a4paper]{article}
+\usepackage[hmargin=10mm,top=9mm,bottom=9mm]{geometry}
 \usepackage{fontspec}
 \setmainfont{DejaVu Serif}
 \setsansfont{DejaVu Sans}
 \usepackage[english,russian]{babel}
-\usepackage[table]{xcolor}
-\usepackage{tabularx}
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
 \input{../../latex/guide-layout.tex}
 
 \definecolor{ink}{HTML}{2A262C}
 \definecolor{muted}{HTML}{534A53}
-\definecolor{headingband}{HTML}{513244}
-\definecolor{rowband}{HTML}{F7F1F4}
-\definecolor{rule}{HTML}{D5CBD1}
+\definecolor{redink}{HTML}{862C47}
+\definecolor{redband}{HTML}{F7E9ED}
+\definecolor{redlayer}{HTML}{B74460}
 \definecolor{cellrim}{HTML}{9F4C61}
 \definecolor{cellfill}{HTML}{F5CBD2}
-\definecolor{cellcenter}{HTML}{B66A7B}
-\definecolor{antigena}{HTML}{632C45}
-\definecolor{antigenb}{HTML}{275A61}
+\definecolor{goldink}{HTML}{694C16}
+\definecolor{goldband}{HTML}{FBF2DD}
+\definecolor{goldlayer}{HTML}{E8CC80}
+\definecolor{violetink}{HTML}{584575}
+\definecolor{violetband}{HTML}{EDE7F4}
+\definecolor{violetlayer}{HTML}{B6A1CB}
+\definecolor{tealink}{HTML}{21565C}
+\definecolor{tealband}{HTML}{DAEDE9}
+\definecolor{neutralband}{HTML}{F1EFF0}
+\definecolor{rule}{HTML}{CFC6CC}
 
 \setlength{\parindent}{0pt}
-\setlength{\tabcolsep}{3mm}
-\renewcommand{\tabularxcolumn}[1]{m{#1}}
-\newcommand{\guidetitle}{\localized{Blood groups: ABO and RhD}{Группы крови: ABO и RhD}}
+% Group the complete title so commas stay inside one XMP title entry.
+\newcommand{\guidetitle}{%
+  \localized{{Blood: composition, groups, and compatibility}}{{Кровь: состав, группы и совместимость}}}
 \hypersetup{
   pdftitle={\guidetitle},
   pdfauthor={Sergey Zhunkov},
@@ -42,128 +47,286 @@
   pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
 }
 
-\newcommand{\guideheading}[1]{%
-  {\sffamily\bfseries\fontsize{17}{21}\selectfont #1\par}\vspace{2mm}}
-\newcommand{\columnheading}[1]{%
-  \rule[-3mm]{0pt}{10mm}\color{white}\bfseries #1}
-\newcommand{\groupname}[1]{{\bfseries\fontsize{17}{21}\selectfont #1}}
+\tikzset{
+  section heading/.style={anchor=base west,font=\fontsize{17}{20}\selectfont\bfseries},
+  panel heading/.style={anchor=base west,font=\fontsize{12}{14}\selectfont\bfseries},
+  body label/.style={anchor=base west},
+  note/.style={font=\fontsize{8.8}{10.5}\selectfont,text=muted},
+  band/.style={rounded corners=1.6mm}
+}
 
-% Triangles mark A and squares mark B in both the cell drawings and the key.
-\newcommand{\marka}[2]{%
+\newcommand{\redcell}{%
+  \filldraw[fill=cellfill,draw=cellrim,line width=.6pt]
+    (0,0) ellipse [x radius=8,y radius=3.5];
+  \fill[redband] (0,-.15) ellipse [x radius=4.2,y radius=1.1];
+  \draw[cellrim,line width=.4pt,line cap=round]
+    (-3.8,.2) .. controls (-2,1.3) and (2,1.3) .. (3.8,.2);
+}
+\newcommand{\antigena}[1]{%
+  \begin{scope}[shift={(#1,0)}]
+    \draw[redink,line width=.6pt] (0,-3) -- (0,-4.5);
+    \fill[redink] (-2.35,-4.5) -- (2.35,-4.5) -- (0,-8.7) -- cycle;
+    \node[text=white,font=\fontsize{7.5}{8}\selectfont\bfseries] at (0,-5.95) {A};
+  \end{scope}
+}
+\newcommand{\antigenb}[1]{%
+  \begin{scope}[shift={(#1,0)}]
+    \draw[tealink,line width=.6pt] (0,-3) -- (0,-4.5);
+    \fill[tealink,rounded corners=.3mm] (-2,-4.5) rectangle (2,-8.5);
+    \node[text=white,font=\fontsize{7.5}{8}\selectfont\bfseries] at (0,-6.5) {B};
+  \end{scope}
+}
+\newcommand{\antibody}[4]{%
   \begin{scope}[shift={(#1,#2)}]
-    \fill[antigena] (-1.35,-1) -- (1.35,-1) -- (0,1.35) -- cycle;
-  \end{scope}}
-\newcommand{\markb}[2]{%
-  \fill[antigenb] (#1-1.05,#2-1.05) rectangle (#1+1.05,#2+1.05);}
-\newcommand{\antigenaoncell}{%
-  \draw[antigena,line width=.65pt] (-5.8,4) -- (-5.8,6.2) (5.8,-4) -- (5.8,-6.2);
-  \marka{-5.8}{6.2}
-  \marka{5.8}{-6.2}}
-\newcommand{\antigenboncell}{%
-  \draw[antigenb,line width=.65pt] (5.8,4) -- (5.8,6.2) (-5.8,-4) -- (-5.8,-6.2);
-  \markb{5.8}{6.2}
-  \markb{-5.8}{-6.2}}
-\newcommand{\redcell}[1]{%
-  \begin{tikzpicture}[x=1mm,y=1mm]
-    \path[use as bounding box] (-11,-10.5) rectangle (11,10.5);
-    \filldraw[fill=cellfill,draw=cellrim,line width=.7pt]
-      (0,0) ellipse [x radius=10,y radius=5];
-    \draw[cellcenter,line width=.55pt,line cap=round]
-      (-6.5,.4) .. controls (-3.7,-2.5) and (3.7,-2.5) .. (6.5,.4);
-    #1
-  \end{tikzpicture}}
-\newcommand{\antigenkey}[1]{%
-  \tikz[x=1mm,y=1mm,baseline=-.5ex]{#1{0}{0}}}
+    \draw[#3,line width=.75pt,line cap=round,line join=round]
+      (-2,-2.1) -- (0,-.3) -- (2,-2.1) (0,-.3) -- (0,1.8);
+    \fill[#3] (-2,-2.1) circle [radius=.38] (2,-2.1) circle [radius=.38];
+    \node[anchor=base,font=\small] at (0,5.9) {#4};
+  \end{scope}
+}
 
-\newcommand{\rhstatus}[2]{%
-  \rule[-4mm]{0pt}{11mm}\textbf{#1}\enspace{\color{muted}#2}}
+\newcommand{\tubeoutline}{%
+  (6,34) -- (30,34) -- (30,76)
+    .. controls (30,82) and (26,85) .. (20,85)
+    -- (16,85) .. controls (10,85) and (6,82) .. (6,76) -- cycle%
+}
+
+% Each row has a donor label and recipient flags. The column labels follow
+% the same group order. A flag of 1 marks standard compatibility.
+\newcommand{\compatibilitymatrix}[3]{%
+  \begin{scope}[shift={(#1,205)},font=\bfseries]
+    \foreach \group/\flags [count=\row] in {#3} {
+      \pgfmathsetmacro{\rowy}{5.45*(\row-1)}
+      \node[anchor=east] at (11,\rowy) {\group};
+      \node at ({14+#2*(\row-.5)},-5.6) {\group};
+      \foreach \flag [count=\column] in \flags {
+        \begin{scope}[shift={({14+#2*(\column-.5)},\rowy)}]
+          \ifnum\flag=1\relax
+            \def\cellshade{tealband}
+            \def\cellink{tealink}
+            \def\cellsymbol{✓}
+          \else
+            \def\cellshade{neutralband}
+            \def\cellink{muted}
+            \def\cellsymbol{−}
+          \fi
+          \fill[\cellshade,rounded corners=.7mm]
+            ({.32-#2/2},-2.45) rectangle ({#2/2-.32},2.45);
+          \node[text=\cellink] {\cellsymbol};
+        \end{scope}
+      }
+    }
+  \end{scope}
+}
 
 \begin{document}
 \expandafter\selectlanguage\expandafter{\guidelanguage}
 \color{ink}
+\sffamily
 
-{\bfseries\fontsize{31}{37}\selectfont\guidetitle\par}
-\vspace{3mm}
-{\sffamily\fontsize{12}{16}\selectfont\raggedright
-  \localized
-    {Two pieces of information make up labels such as A+ and O−. The letter gives the ABO group. The sign gives the RhD status.}
-    {В обозначениях A+ и O− буквы указывают группу по системе ABO, а знак показывает, есть ли антиген D.}\par}
+\noindent
+\begin{tikzpicture}[x=1mm,y=-1mm,every node/.style={font=\sffamily,inner sep=0pt}]
+  \path[use as bounding box] (0,0) rectangle (190,252);
+  \node[anchor=north west,text=redink,font=\rmfamily\bfseries\fontsize{36}{39}\selectfont]
+    at (0,0) {\localized{Blood}{Кровь}};
+  \node[anchor=base east,text=muted,font=\fontsize{13}{15}\selectfont]
+    at (190,12) {\localized{Composition, groups, and compatibility}{Состав, группы и совместимость}};
+  \draw[redink,line width=.55pt] (0,17) -- (190,17);
 
-\vspace{7mm}
-\guideheading{\localized{ABO groups}{Группы системы ABO}}
-{\sffamily\raggedright
-  \localized
-    {Look for A and B antigens on the surface of red cells and for anti-A and anti-B antibodies in the plasma. The table shows the usual ABO patterns.}
-    {Антигены A и B находятся на поверхности эритроцитов, а антитела анти-A и анти-B~--- в плазме. В таблице приведены типичные сочетания.}\par}
-\vspace{2mm}
-{\sffamily\small
-  \antigenkey{\marka}\enspace\localized{A antigen}{Антиген A}
-  \qquad
-  \antigenkey{\markb}\enspace\localized{B antigen}{Антиген B}\par}
-\vspace{3mm}
+  \node[section heading] at (0,26) {\localized{Blood composition}{Состав крови}};
+  \node[anchor=base east,text=muted] at (190,26)
+    {\localized{Whole blood after centrifugation}{Цельная кровь после центрифугирования}};
 
-{\sffamily
-\arrayrulecolor{rule}
-\begin{tabularx}{\textwidth}{m{21mm}>{\centering\arraybackslash}m{27mm}
-    >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-  \rowcolor{headingband}
-  \columnheading{\localized{Group}{Группа}}
-    & \columnheading{\localized{Red cell}{Эритроцит}}
-    & \columnheading{\localized{Antigens on red cells}{Антигены на эритроцитах}}
-    & \columnheading{\localized{Antibodies in plasma}{Антитела в плазме}}\\
-  \rowcolor{rowband}
-  \groupname{A} & \redcell{\antigenaoncell} & A & \localized{Anti-B}{Анти-B}\\\hline
-  \groupname{B} & \redcell{\antigenboncell} & B & \localized{Anti-A}{Анти-A}\\\hline
-  \rowcolor{rowband}
-  \groupname{AB} & \redcell{\antigenaoncell\antigenboncell}
-    & \localized{A and B}{A и B}
-    & \localized{Neither anti-A nor anti-B}{Нет ни анти-A, ни анти-B}\\\hline
-  \groupname{O} & \redcell{}
-    & \localized{Neither A nor B}{Нет ни A, ни B}
-    & \localized{Anti-A and anti-B}{Анти-A и анти-B}\\\hline
-\end{tabularx}\par}
+  \begin{scope}
+    \clip \tubeoutline;
+    \fill[neutralband] (6,34) rectangle (30,85);
+    \fill[goldlayer] (6,39) rectangle (30,60);
+    \fill[violetlayer] (6,60) rectangle (30,62);
+    \fill[redlayer] (6,62) rectangle (30,85);
+    \fill[white,opacity=.24] (8,35) rectangle (9.5,85);
+  \end{scope}
+  \draw[muted,line width=.55pt] \tubeoutline;
+  \filldraw[fill=white,draw=muted,line width=.55pt,rounded corners=1mm]
+    (4.8,33) rectangle (31.2,35.6);
 
-\ifdefined\GuideRussian
-  \vspace{3mm}
-  {\sffamily\small\color{muted}\raggedright
-    Встречаются обозначения \textbf{0(I), A(II), B(III) и AB(IV)}.
-    Запись 0(I) соответствует O.\par}
-\fi
+  \fill[goldband,band] (61,33) rectangle (190,48);
+  \fill[violetband,band] (61,50) rectangle (190,68);
+  \fill[redband,band] (61,70) rectangle (190,85);
+  \draw[goldink,line width=.6pt] (30,46) -- (34,46) -- (38,40.5) -- (41,40.5)
+    (57,40.5) -- (61,40.5);
+  \draw[violetink,line width=.6pt] (30,61) -- (41,61) (57,61) -- (61,61);
+  \draw[redink,line width=.6pt] (30,76) -- (34,76) -- (38,77.5) -- (41,77.5)
+    (57,77.5) -- (61,77.5);
+  \fill[goldink] (30,46) circle [radius=.42];
+  \fill[violetink] (30,61) circle [radius=.42];
+  \fill[redink] (30,76) circle [radius=.42];
+  \node[text=goldink,font=\bfseries] at (49,40.5) {≈55\%};
+  \node[text=violetink,font=\bfseries] at (49,61) {<1\%};
+  \node[text=redink,font=\bfseries] at (49,77.5) {≈45\%};
 
-\vspace{7mm}
-\guideheading{\localized{What the RhD sign means}{Что означает знак RhD}}
-{\sffamily\raggedright
-  \localized
-    {D is one of several antigens in the Rh system. The sign depends on whether D is present on the red cells.}
-    {D входит в число антигенов системы Rh. Знак зависит от того, есть ли на эритроцитах антиген D.}\par}
-\vspace{3mm}
+  \filldraw[fill=goldlayer,draw=goldink,line width=.55pt]
+    (72,35.5) .. controls (71,38.2) and (68.5,39.2) .. (68.5,41.9)
+    .. controls (68.5,46) and (75.5,46) .. (75.5,41.9)
+    .. controls (75.5,39.2) and (73,38.2) .. (72,35.5) -- cycle;
+  \draw[white,line width=.7pt,line cap=round] (70.1,40.3) -- (69.8,41.5);
+  \node[panel heading] at (83,38.5) {\localized{Plasma}{Плазма}};
+  \node[body label,font=\small] at (83,42.5)
+    {\localized{Liquid part of blood}{Жидкая часть крови}};
+  \node[body label,font=\small] at (83,46.2)
+    {\localized{Carries cells and dissolved substances}{Переносит клетки и растворённые вещества}};
 
-{\sffamily
-\arrayrulecolor{rule}
-\begin{tabularx}{\textwidth}{m{62mm} *{4}{>{\centering\arraybackslash}X}}
-  \rowcolor{rowband}
-  \rhstatus{\localized{RhD positive}{RhD-положительная}}{\localized{D present}{D есть}}
-    & \groupname{A+} & \groupname{B+} & \groupname{AB+} & \groupname{O+}\\\hline
-  \rhstatus{\localized{RhD negative}{RhD-отрицательная}}{\localized{D absent}{D нет}}
-    & \groupname{A−} & \groupname{B−} & \groupname{AB−} & \groupname{O−}\\\hline
-\end{tabularx}\par}
+  \node[body label,text=violetink,font=\small\bfseries] at (66,54.1)
+    {\localized{Buffy coat: white blood cells and platelets}{Лейкоцитарно-тромбоцитарный слой}};
+  \draw[violetink!45,line width=.4pt] (66,55.8) -- (185,55.8) (127,57.4) -- (127,66);
+  \filldraw[fill=white,draw=violetink,line width=.55pt] (72,61.7) circle [radius=3.8];
+  \fill[violetink!75] (70.65,62) circle [radius=1.05]
+    (71.85,60.6) circle [radius=1.15] (73.3,62.6) circle [radius=1.15];
+  \node[panel heading] at (83,61.4) {\localized{White blood cells}{Лейкоциты}};
+  \node[body label] at (83,65.8) {\localized{Immune defence}{Иммунная защита}};
+  \begin{scope}[shift={(136,61.8)},fill=violetink!75]
+    \fill (-3,-1.45) -- (-1.6,-2.15) -- (-.45,-1.8) -- (-.5,-.5) -- (-2.1,.1) -- cycle;
+    \fill (.5,-.9) -- (1.5,-2.05) -- (3,-2.25) -- (3.2,-.8) -- (1.65,.3) -- cycle;
+    \fill (-1.6,1.65) -- (-.6,.6) -- (.8,1) -- (1.3,2.1) -- (.3,2.8) -- (-1,2.5) -- cycle;
+  \end{scope}
+  \node[panel heading] at (143,60.5) {\localized{Platelets}{Тромбоциты}};
+  \node[body label,font=\small] at (143,64.0)
+    {\localized{Cell fragments}{Фрагменты клеток}};
+  \node[body label,font=\small] at (143,67.1)
+    {\localized{Help stop bleeding}{Остановка кровотечения}};
 
-\vspace{3mm}
-{\sffamily\raggedright
-  \localized
-    {\textbf{A+} red cells carry A and D. \textbf{O−} red cells carry none of the three antigens A, B, and D.}
-    {На эритроцитах группы \textbf{A+} есть антигены A и D. У группы \textbf{O−} на эритроцитах нет ни A, ни B, ни D.}\par}
+  \begin{scope}[shift={(72,77.5)},scale=.68]
+    \redcell
+  \end{scope}
+  \node[panel heading] at (83,76) {\localized{Packed red blood cells}{Осевшие эритроциты}};
+  \node[body label] at (83,81.4) {\localized{Carry oxygen}{Переносят кислород}};
+  \node[anchor=base west,note] at (0,90)
+    {\localized{Volume fractions are approximate and vary by sample.}
+               {Доли объёма приблизительны и зависят от образца.}};
+  \node[anchor=base east,note] at (190,90)
+    {\localized{Schematic. The middle layer is enlarged.}
+               {Схема. Средний слой увеличен.}};
+
+  \node[section heading] at (0,101) {\localized{Blood groups}{Группы крови}};
+  \node[anchor=base east,text=muted] at (190,101) {\localized{ABO and RhD}{ABO и RhD}};
+
+  \fill[neutralband,band] (0,106) rectangle (190,115);
+  \fill[redband,band] (0,116) rectangle (190,135);
+  \fill[goldband,band] (0,136) rectangle (190,152);
+  \fill[violetband,band] (0,160) rectangle (190,168);
+  \fill[neutralband,band] (0,169) rectangle (190,177);
+  \foreach \divider in {42,79,116,153} {
+    \draw[white,line width=.8pt] (\divider,106.7) -- (\divider,114.3)
+      (\divider,116.7) -- (\divider,134.3) (\divider,136.7) -- (\divider,151.3)
+      (\divider,160.7) -- (\divider,167.3) (\divider,169.7) -- (\divider,176.3);
+  }
+  \node[panel heading] at (4,112) {\localized{ABO group}{Группа ABO}};
+  \node[panel heading] at (4,125) {\localized{Antigens}{Антигены}};
+  \node[body label,text=redink] at (4,130) {\localized{on red cells}{на эритроцитах}};
+  \node[panel heading] at (4,143) {\localized{Antibodies}{Антитела}};
+  \node[body label,text=goldink] at (4,148)
+    {\localized{in plasma (typical)}{в плазме (типично)}};
+
+  \foreach \center/\group/\notation in {60.5/O/0(I),97.5/A/A(II),134.5/B/B(III),171.5/AB/AB(IV)} {
+    \node[anchor=base,font=\fontsize{14}{16}\selectfont\bfseries]
+      at ({\center+\localized{0}{-4}},112) {\group};
+    \ifdefined\GuideRussian
+      \node[anchor=base west,note] at ({\center+3},112) {\notation};
+    \fi
+    \node[font=\bfseries,text=violetink] at (\center,164) {\group+};
+    \node[font=\bfseries] at (\center,173) {\group−};
+  }
+  \begin{scope}[shift={(60.5,126.2)}]
+    \redcell
+    \node[anchor=base,note,text=redink] at (0,7) {\localized{No A or B}{Нет A и B}};
+  \end{scope}
+  \begin{scope}[shift={(97.5,126.2)}]
+    \redcell
+    \antigena{0}
+  \end{scope}
+  \begin{scope}[shift={(134.5,126.2)}]
+    \redcell
+    \antigenb{0}
+  \end{scope}
+  \begin{scope}[shift={(171.5,126.2)}]
+    \redcell
+    \antigena{-3}
+    \antigenb{3}
+  \end{scope}
+  \antibody{53.5}{143}{redink}{\localized{Anti-A}{Анти-A}}
+  \antibody{67.5}{143}{tealink}{\localized{Anti-B}{Анти-B}}
+  \antibody{97.5}{143}{tealink}{\localized{Anti-B}{Анти-B}}
+  \antibody{134.5}{143}{redink}{\localized{Anti-A}{Анти-A}}
+  \node[align=center,text=goldink,font=\small] at (171.5,144)
+    {\localized{Neither anti-A\\nor anti-B}{Нет ни анти-A,\\ни анти-B}};
+
+  \node[body label,font=\bfseries] at (4,157.5) {RhD};
+  \node[anchor=base east,note] at (190,157.5)
+    {\localized{D is one of the Rh antigens.\quad A+: A and D\enspace·\enspace O−: no A, B, or D}
+               {Антиген D входит в систему Rh.\quad A+: A и D\enspace·\enspace O−: без A, B и D}};
+  \node[anchor=west,font=\bfseries,text=violetink] at (4,164)
+    {\localized{+ D present}{+ D есть}};
+  \node[anchor=west,font=\bfseries] at (4,173)
+    {\localized{− D absent}{− D нет}};
+
+  \node[section heading] at (0,186) {\localized{Compatibility}{Совместимость}};
+  \node[anchor=base east,text=muted] at (190,186)
+    {\localized{Donor ↓ \quad Recipient →}{Донор ↓ \quad Получатель →}};
+  \node[panel heading,text=redink] at (0,194) {\localized{Red cells}{Эритроциты}};
+  \node[body label,note] at (37,194) {ABO + RhD};
+  \node[panel heading,text=goldink] at (118,194) {\localized{Plasma}{Плазма}};
+  \node[body label,note] at (141,194) {\localized{ABO only}{Только ABO}};
+  \draw[rule,line width=.45pt] (110,190) -- (110,246);
+
+  \compatibilitymatrix{0}{11}{
+    O−/{1,1,1,1,1,1,1,1},
+    O+/{0,1,0,1,0,1,0,1},
+    A−/{0,0,1,1,0,0,1,1},
+    A+/{0,0,0,1,0,0,0,1},
+    B−/{0,0,0,0,1,1,1,1},
+    B+/{0,0,0,0,0,1,0,1},
+    AB−/{0,0,0,0,0,0,1,1},
+    AB+/{0,0,0,0,0,0,0,1}%
+  }
+  \compatibilitymatrix{118}{14.5}{
+    O/{1,0,0,0},
+    A/{1,1,0,0},
+    B/{1,0,1,0},
+    AB/{1,1,1,1}%
+  }
+
+  \fill[neutralband,band] (118,225) rectangle (190,239);
+  \node[body label,text=redink,font=\small\bfseries] at (121,230)
+    {\localized{Red cells}{Эритроциты}};
+  \node[body label,text=goldink,font=\small\bfseries] at (121,236)
+    {\localized{Plasma}{Плазма}};
+  \node[anchor=base east,font=\fontsize{8.5}{10}\selectfont] at (188,230)
+    {\localized{O− → all · AB+ ← all}{O− → всем · AB+ ← от всех}};
+  \node[anchor=base east,font=\fontsize{8.5}{10}\selectfont] at (188,236)
+    {\localized{AB → all · O ← all}{AB → всем · O ← от всех}};
+  \node[body label,note,text=tealink] at (118,245) {\textbf{✓} \localized{Compatible}{Совместимо}};
+  \node[body label,note] at (150,245) {− \localized{Incompatible}{Несовместимо}};
+  \node[anchor=base west,note] at (0,251)
+    {\localized{Educational reference. The laboratory checks compatibility before transfusion.}
+               {Таблицы даны для справки. Перед переливанием совместимость проверяют в лаборатории.}};
+\end{tikzpicture}\par
 
 \vfill
+{\color{rule}\hrule height .45pt}
+\vspace{1.4mm}
 \begin{guidesources}
-\raggedright
-\textbf{\localized{Sources}{Источники}}\par
-\localized{Laura Dean, NCBI Bookshelf (2005)}{Лора Дин, NCBI Bookshelf (2005)}.
-\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2267/}{\localized{The ABO Blood Group}{Система групп крови ABO}}.
-\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2269/}{\localized{The Rh Blood Group}{Система групп крови Rh}}.\par
-\href{https://blooddatabase.isbtweb.org/database}{\localized{International Society of Blood Transfusion, Blood Group Database}{Международное общество по переливанию крови, база данных групп крови}}.\par
-\ifdefined\GuideRussian
-  \href{https://donorblood.kz/for-donors/registration-form-for-blood-donation/}{Карагандинский областной центр крови. Донорский светофор}.\par
-\fi
+\sffamily
+\textbf{\localized{Sources}{Источники}}\quad
+\href{https://openstax.org/books/anatomy-and-physiology-2e/pages/18-1-an-overview-of-blood}{OpenStax}
+\enspace·\enspace
+\href{https://www.hematology.org/Resources/Patients/Blood-Basics}{ASH}
+\enspace·\enspace
+\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2267/}{NCBI: ABO}
+\enspace·\enspace
+\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2269/}{NCBI: Rh}
+\enspace·\enspace
+\href{https://blooddatabase.isbtweb.org/database}{ISBT}
+\enspace·\enspace
+\href{https://www.lifeblood.com.au/health-professionals/products/component-compatibility}{Lifeblood}
 \end{guidesources}
+
 \end{document}

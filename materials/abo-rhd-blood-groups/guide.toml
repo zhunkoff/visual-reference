@@ -1,14 +1,32 @@
 section = "human-health"
 
 [en]
-title = "Blood groups: ABO and RhD"
-description = "The letters in A+ or O− tell you which A and B antigens are on the red blood cells. The sign tells you whether the cells carry the D antigen of the Rh system."
-alt = "Four red cell diagrams use triangles for A antigens and squares for B antigens. In the usual ABO pattern, group A has the A antigen and anti-B in plasma. Group B has the B antigen and anti-A in plasma. Group AB has both antigens and neither antibody. Group O has neither A nor B antigen and both antibodies. D is one of several Rh antigens. If D is present, the RhD-positive labels are A+, B+, AB+, and O+. If D is absent, the RhD-negative labels are A−, B−, AB−, and O−."
+title = "Blood: composition, groups, and compatibility"
+description = "A one-page reference to the layers of centrifuged blood, the ABO and RhD groups, and compatibility for red cells and plasma."
+alt = """
+A schematic tube of centrifuged whole blood shows three layers from top to bottom. Plasma (about 55% by volume) carries cells and dissolved substances. The enlarged buffy coat (under 1%) contains white blood cells for immune defence and platelets, cell fragments that help stop bleeding. Packed red blood cells (about 45%) carry oxygen. The proportions vary by sample.
+In the usual ABO pattern, group O has neither A nor B antigen and both antibodies in plasma. Group A has antigen A and anti-B, group B has antigen B and anti-A, and group AB has both antigens and neither antibody. D is one of the Rh antigens on red cells. Its presence gives O+, A+, B+, and AB+; its absence gives O−, A−, B−, and AB−.
+Both compatibility matrices place donors in rows and recipients in columns. Red cell donors O, A, B, and AB are compatible with recipients O/A/B/AB, A/AB, B/AB, and AB, respectively. RhD-negative red cells can go to either RhD type, while positive red cells go to positive recipients under standard rules. Plasma donors O, A, B, and AB are compatible with recipients O, O/A, O/B, and O/A/B/AB, respectively. The laboratory checks compatibility before transfusion.
+"""
 
 [ru]
-title = "Группы крови: ABO и RhD"
-description = "Буквы в обозначениях A+ и O− указывают, какие антигены A и B есть на эритроцитах. Знак показывает, есть ли на них антиген D системы Rh."
-alt = "На четырёх схемах эритроцитов треугольники обозначают антиген A, а квадраты — антиген B. В типичной схеме ABO у группы A на эритроцитах есть антиген A, а в плазме — антитела анти-B. У группы B есть антиген B и антитела анти-A. У группы AB есть оба антигена, а антител анти-A и анти-B нет. У группы O нет ни антигена A, ни антигена B, а в плазме есть оба вида антител. Встречаются обозначения 0(I), A(II), B(III) и AB(IV). Запись 0(I) соответствует O. D — один из нескольких антигенов системы Rh. При его наличии возможны обозначения A+, B+, AB+ и O+, при отсутствии — A−, B−, AB− и O−."
+title = "Кровь: состав, группы и совместимость"
+description = "Одностраничный справочник по слоям крови после центрифугирования, группам ABO и RhD и совместимости эритроцитов и плазмы."
+alt = """
+На схеме пробирки с центрифугированной цельной кровью три слоя сверху вниз. Плазма (около 55% объёма) переносит клетки и растворённые вещества. В увеличенном лейкоцитарно-тромбоцитарном слое (менее 1%) находятся лейкоциты, обеспечивающие иммунную защиту, и тромбоциты, фрагменты клеток, помогающие остановить кровотечение. В нижнем слое осевшие эритроциты (около 45%), которые переносят кислород. Доли зависят от образца.
+В типичной схеме ABO у группы O (0(I)) нет антигенов A и B, а в плазме есть оба вида антител. У группы A (A(II)) есть антиген A и антитела анти-B, у группы B (B(III)) есть антиген B и антитела анти-A, у группы AB (AB(IV)) есть оба антигена и нет ни анти-A, ни анти-B. D входит в число антигенов системы Rh. При его наличии используют обозначения O+, A+, B+ и AB+, при отсутствии — O−, A−, B− и AB−.
+В обеих матрицах доноры указаны в строках, получатели — в столбцах. Эритроциты доноров O, A, B и AB совместимы с группами O/A/B/AB, A/AB, B/AB и AB соответственно. По стандартным правилам RhD-отрицательные эритроциты подходят получателям с любым RhD, а положительные — только положительным. Плазма доноров O, A, B и AB совместима с группами O, O/A, O/B и O/A/B/AB соответственно. Перед переливанием совместимость проверяют в лаборатории.
+"""
+
+[[sources]]
+url = "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-1-an-overview-of-blood"
+en = "OpenStax, Anatomy and Physiology 2e, An Overview of Blood"
+ru = "OpenStax, «Анатомия и физиология», 2-е изд., обзор состава крови"
+
+[[sources]]
+url = "https://www.hematology.org/Resources/Patients/Blood-Basics"
+en = "American Society of Hematology, Blood Basics"
+ru = "Американское общество гематологии, основные сведения о крови"
 
 [[sources]]
 url = "https://www.ncbi.nlm.nih.gov/sites/books/NBK2267/"
@@ -24,3 +42,8 @@ ru = "Лора Дин. Система групп крови Rh (NCBI Bookshelf, 
 url = "https://blooddatabase.isbtweb.org/database"
 en = "International Society of Blood Transfusion, Blood Group Database"
 ru = "Международное общество по переливанию крови, база данных групп крови"
+
+[[sources]]
+url = "https://www.lifeblood.com.au/health-professionals/products/component-compatibility"
+en = "Australian Red Cross Lifeblood, Component compatibility"
+ru = "Австралийский Красный Крест (Lifeblood), совместимость компонентов крови"
