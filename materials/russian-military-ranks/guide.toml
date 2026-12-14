@@ -1,0 +1,21 @@
+section = "military-affairs"
+
+[en]
+title = "Russian military ranks"
+description = "Compare the troop and shipboard ranks of the Russian Armed Forces from lowest to highest. The troop rank kapitan shares a row with kapitan-leytenant. Shipboard captains of the 3rd, 2nd, and 1st rank align with major, lieutenant colonel, and colonel. Article 46 checked on 14 December 2026."
+alt = "Two aligned columns of troop and shipboard ranks, grouped into enlisted ranks, warrant officers and midshipmen, and junior, senior, and higher officers. The last row spans both columns for Marshal of the Russian Federation. The captain ranks are in bold. Each Russian rank has a transliteration underneath."
+
+[ru]
+title = "Воинские звания России"
+description = "Войсковые и корабельные звания Вооружённых сил России расположены от младших к старшим. Капитан и капитан-лейтенант стоят в одной строке. Капитаны 3, 2 и 1 ранга стоят в строках майора, подполковника и полковника соответственно. Статья 46 проверена 14 декабря 2026 года."
+alt = "Две колонки воинских званий с группами по статье 46. За солдатами, матросами, сержантами и старшинами идут прапорщики и мичманы, затем младшие, старшие и высшие офицеры. Маршал Российской Федерации занимает общую строку. Капитанские звания выделены полужирным."
+
+[[sources]]
+url = "https://www.consultant.ru/document/cons_doc_LAW_18260/9bf0f600c3225937651f53299c73a4dd167a819e/"
+en = "Federal Law No. 53-FZ, Article 46, as amended on 30 November 2026 — rank names, order, and groups"
+ru = "Федеральный закон № 53-ФЗ, статья 46 в редакции от 30 ноября 2026 года — названия, порядок и группы званий"
+
+[[sources]]
+url = "https://www.kontur-extern.ru/info/normativ/document/1/509539-federalnyy-zakon-ot-30-11-2026-n-381-fz"
+en = "Federal Law No. 381-FZ of 30 November 2026, Articles 3 and 4 — amendment and effective date"
+ru = "Федеральный закон от 30 ноября 2026 года № 381-ФЗ, статьи 3 и 4 — поправка и вступление в силу"
