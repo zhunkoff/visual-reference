@@ -11,6 +11,9 @@ Read `AGENTS.local.md` at the repository root if it exists.
 - Provide English and Russian for each published guide, including the web
   page, SVG, and standalone PDF. Share the diagram, data, and layout across
   languages where possible.
+- For quick-reference infographics, fit as much useful information as possible
+  on one A4 sheet in each language while keeping it legible when printed at
+  100% scale.
 - Cite sources for facts, figures, and maps. Record the date, units, and
   geographic scope where they matter. Credit third-party assets and record
   their applicable license or permission.
