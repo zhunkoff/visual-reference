@@ -1,0 +1,102 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{223437}
+\definecolor{muted}{HTML}{4A5C5C}
+\definecolor{rule}{HTML}{C8D1CE}
+\definecolor{groupband}{HTML}{ECF0EE}
+\definecolor{captainband}{HTML}{F7EDD6}
+\definecolor{headingband}{HTML}{2C454A}
+
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Russian military ranks}{Воинские звания России}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\setlength{\tabcolsep}{3mm}
+\newlength{\rankcellwidth}
+\setlength{\rankcellwidth}{\dimexpr(\textwidth-\arrayrulewidth)/2-2\tabcolsep\relax}
+
+\newcommand{\rankname}[3][\raggedright]{%
+  \parbox[c][8.05mm][c]{\rankcellwidth}{%
+    #1\sffamily\fontsize{10.5}{12}\selectfont #2\par
+    \localized{{\normalfont\sffamily\fontsize{8.5}{10}\selectfont\color{muted}#3\par}}{}%
+  }%
+}
+\newcommand{\columnlabel}[2]{%
+  \rule[-2.8mm]{0pt}{8mm}\color{white}\sffamily\bfseries\localized{#1}{#2}%
+}
+\newcommand{\rankgroup}[2]{%
+  \rowcolor{groupband}\multicolumn{2}{l}{%
+    \rule[-2mm]{0pt}{6.1mm}\sffamily\small\bfseries\localized{#1}{#2}%
+  }\\\hline
+}
+\newcommand{\rankrow}[4]{\rankname{#1}{#2} & \rankname{#3}{#4}\\\hline}
+\newcommand{\captainrow}[4]{\rowcolor{captainband}\rankrow{\bfseries#1}{#2}{\bfseries#3}{#4}}
+\newcommand{\shipboardcaptainrow}[4]{%
+  \rankname{#1}{#2} & \cellcolor{captainband}\rankname{\bfseries#3}{#4}\\\hline
+}
+\newcommand{\sharedrank}[2]{%
+  \rowcolor{groupband}\multicolumn{2}{c}{\rankname[\centering]{\bfseries#1}{#2}}\\\hline
+}
+\input{ranks.tex}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\localized{\fontsize{30}{36}}{\fontsize{28}{34}}\selectfont\guidetitle\par}
+\vspace{2mm}
+{\sffamily\small\color{muted}\localized
+  {Russian Armed Forces \enspace\textbullet\enspace Lowest to highest}
+  {Вооружённые силы России \enspace\textbullet\enspace От младших к старшим}\par}
+\vspace{4mm}
+
+\arrayrulecolor{rule}
+\noindent\begin{tabular}{m{\rankcellwidth}|m{\rankcellwidth}}
+  \rowcolor{headingband}
+  \columnlabel{Troop ranks}{Войсковые звания} & \columnlabel{Shipboard ranks}{Корабельные звания}\\
+  \rankrows
+\end{tabular}\par
+
+\vspace{3mm}
+{\sffamily\small\raggedright\localized
+  {\textbf{Captain ranks.} Kapitan and kapitan-leytenant share a row. Shipboard captains of the 3rd, 2nd, and 1st rank align with major, lieutenant colonel, and colonel.}
+  {\textbf{Капитанские звания.} Капитан и капитан-лейтенант стоят в одной строке. Капитаны 3, 2 и 1 ранга стоят в строках майора, подполковника и полковника соответственно.}\par}
+
+\vspace{3mm}
+\begin{guidesources}
+\raggedright
+\localized
+  {Sources checked on 14 December 2026.}
+  {Источники проверены 14 декабря 2026 года.}\par
+\href{https://www.consultant.ru/document/cons_doc_LAW_18260/9bf0f600c3225937651f53299c73a4dd167a819e/}{\localized
+  {Federal Law No. 53-FZ, Art.~46, as amended on 30 November 2026}
+  {Федеральный закон №~53-ФЗ, ст.~46, ред. от 30 ноября 2026 года}}.
+\href{https://www.kontur-extern.ru/info/normativ/document/1/509539-federalnyy-zakon-ot-30-11-2026-n-381-fz}{\localized
+  {Federal Law No. 381-FZ, Arts.~3 and~4}
+  {Федеральный закон №~381-ФЗ, ст.~3 и~4}}.\par
+\end{guidesources}
+\end{document}
