@@ -1,0 +1,21 @@
+section = "geography-nature"
+
+[en]
+title = "Geologic time scale"
+description = "Four eons span Earth’s history. An overview shows how much time each covers, then a second scale expands the Phanerozoic into its three eras and twelve periods. The Mesozoic includes the Triassic, Jurassic, and Cretaceous. The Quaternary is the latest period of the Cenozoic and began 2.58 million years ago."
+alt = "Two linked scales in millions of years ago. The overview runs from the Hadean through the Archean and Proterozoic to the Phanerozoic. The detail shows the Paleozoic, Mesozoic, and Cenozoic eras as bands proportional to duration, with leaders linking all twelve periods to their names and start ages. The Quaternary has a label outside its narrow band."
+
+[ru]
+title = "Геологическая шкала времени"
+description = "История Земли делится на четыре эона. Обзор показывает их длительность, а вторая шкала раскрывает три эры и двенадцать периодов фанерозоя. В мезозой входят триасовый, юрский и меловой периоды. Четвертичный период — последний в кайнозое, он начался 2,58 млн лет назад."
+alt = "Две связанные шкалы в миллионах лет назад. На обзоре показаны хадей, архей, протерозой и фанерозой. На подробной шкале длины полос палеозоя, мезозоя и кайнозоя пропорциональны длительности эр. Выноски соединяют двенадцать периодов с их названиями и возрастом начала. Подпись четвертичного периода вынесена за пределы его узкой полосы."
+
+[[sources]]
+url = "https://stratigraphy.org/ICSchart/ChronostratChart2026-06.pdf"
+en = "International Commission on Stratigraphy, International Chronostratigraphic Chart v2026/06 — hierarchy and boundary ages"
+ru = "Международная комиссия по стратиграфии, Международная стратиграфическая шкала v2026/06 — иерархия и возраст границ"
+
+[[sources]]
+url = "https://stratigraphy.org/ICSchart/ChronostratChart2017-02Russian.pdf"
+en = "ICS chart, Russian translation v2017/02 — terminology"
+ru = "Русский перевод шкалы ICS v2017/02 — терминология"

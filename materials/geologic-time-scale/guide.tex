@@ -1,0 +1,204 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{45605E}
+\definecolor{rule}{HTML}{C8D6D3}
+\definecolor{hadean}{HTML}{E9DDD0}
+\definecolor{archean}{HTML}{DDC1A7}
+\definecolor{proterozoic}{HTML}{F1E8D8}
+\definecolor{phanerozoic}{HTML}{CAE1D8}
+\definecolor{paleozoic}{HTML}{A9CFC0}
+\definecolor{mesozoic}{HTML}{B5CEDC}
+\definecolor{cenozoic}{HTML}{E8CC95}
+\definecolor{quaternary}{HTML}{924B24}
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Geologic time scale}{Геологическая шкала времени}}
+\newcommand{\timeunits}{\localized{Millions of years ago}{Млн лет назад}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+% Base ages (Ma) and reported uncertainties from the ICS chart v2026/06.
+% The left endpoint uses the chart's displayed 4567 Ma for the Hadean.
+\newcommand{\declareage}[3]{%
+  \expandafter\def\csname age#1\endcsname{#2}%
+  \expandafter\def\csname uncertainty#1\endcsname{#3}%
+}
+\declareage{Hadean}{4567}{}
+\declareage{Archean}{4031}{3}
+\declareage{Proterozoic}{2500}{}
+\declareage{Cambrian}{538.8}{0.6}
+\declareage{Ordovician}{486.85}{1.5}
+\declareage{Silurian}{443.1}{0.9}
+\declareage{Devonian}{419.62}{1.36}
+\declareage{Carboniferous}{358.86}{0.19}
+\declareage{Permian}{298.9}{0.15}
+\declareage{Triassic}{251.902}{0.024}
+\declareage{Jurassic}{201.4}{0.2}
+\declareage{Cretaceous}{143.1}{0.6}
+\declareage{Paleogene}{66}{}
+\declareage{Neogene}{23.04}{}
+\declareage{Quaternary}{2.58}{}
+\declareage{Present}{0}{}
+
+\newcommand{\age}[1]{\csname age#1\endcsname}
+\ifdefined\GuideRussian
+  \pgfkeys{/pgf/number format/use comma}
+\fi
+\newcommand{\numberlabel}[1]{%
+  \pgfmathprintnumber[fixed,precision=3,1000 sep={\,},min exponent for 1000 sep=3]{#1}%
+}
+\newcommand{\boundarylabel}[1]{%
+  \numberlabel{\age{#1}}%
+  \edef\ageuncertainty{\csname uncertainty#1\endcsname}%
+  \ifx\ageuncertainty\empty\else\,\ensuremath{\pm}\,\numberlabel{\ageuncertainty}\fi
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\localized{\fontsize{29}{35}}{\fontsize{24}{29}}\selectfont\mbox{\guidetitle}\par}
+\vspace{2mm}
+{\large\raggedright\localized
+  {Eons divide Earth’s history. Each eon can be divided into eras, and each era into periods.}
+  {Эоны делят историю Земли. Каждый эон может делиться на эры, а каждая эра на периоды.}\par}
+
+\vspace{6mm}
+{\sffamily\large\bfseries\localized{Earth’s history}{История Земли}\par}
+\vspace{1mm}
+{\sffamily\small\color{muted}\timeunits\par}
+\vspace{1.5mm}
+\noindent\begin{tikzpicture}[font=\sffamily\small]
+  \path[use as bounding box] (0,-1.30) rectangle (17,1.05);
+  \foreach \older/\younger/\name/\band in {
+    Hadean/Archean/{\localized{Hadean}{Хадей}}/hadean,
+    Archean/Proterozoic/{\localized{Archean}{Архей}}/archean,
+    Proterozoic/Cambrian/{\localized{Proterozoic}{Протерозой}}/proterozoic,
+    Cambrian/Present/{\localized{Phanerozoic}{Фанерозой}}/phanerozoic%
+  } {
+    \pgfmathsetmacro{\leftx}{17*(1-\age{\older}/\age{Hadean})}
+    \pgfmathsetmacro{\rightx}{17*(1-\age{\younger}/\age{Hadean})}
+    \fill[\band] (\leftx,0) rectangle (\rightx,0.87);
+    \node[font=\sffamily\bfseries\fontsize{8}{10}\selectfont,inner sep=0pt]
+      at ({(\leftx+\rightx)/2},0.435) {\name};
+  }
+  \foreach \key/\alignment in {Hadean/north west,Archean/north,Proterozoic/north,Cambrian/north,Present/north east} {
+    \pgfmathsetmacro{\tickx}{17*(1-\age{\key}/\age{Hadean})}
+    \draw[muted,line width=0.45pt] (\tickx,0) -- (\tickx,-0.13);
+    \node[anchor=\alignment,font=\sffamily\footnotesize,text=muted,inner xsep=0pt] at (\tickx,-0.16)
+      {\boundarylabel{\key}};
+  }
+  \pgfmathsetmacro{\zoomstart}{17*(1-\age{Cambrian}/\age{Hadean})}
+  \draw[muted,line width=0.65pt] (\zoomstart,0) rectangle (17,0.87);
+  \draw[muted,line width=0.55pt,-{Stealth[length=2mm]}]
+    ({(\zoomstart+17)/2},-0.60) -- ({(\zoomstart+17)/2},-1.10);
+  \node[anchor=east,text=muted,font=\sffamily\footnotesize] at ({(\zoomstart+17)/2-0.12},-0.85)
+    {\localized{Phanerozoic expanded below}{Фанерозой раскрыт ниже}};
+\end{tikzpicture}\par
+
+\vspace{3mm}
+{\sffamily\large\bfseries\localized{The Phanerozoic eon}{Фанерозойский эон}\par}
+\vspace{1mm}
+{\sffamily\small\color{muted}\timeunits\par}
+\vspace{1mm}
+\noindent\begin{tikzpicture}[font=\sffamily\small]
+  \path[use as bounding box] (0,-0.06) rectangle (17,14.20);
+  \newcommand{\scaley}[1]{13.35*\age{#1}/\age{Cambrian}}
+  \node[anchor=west,font=\sffamily\footnotesize\bfseries,text=muted,inner sep=0pt] at (1.36,13.85)
+    {\localized{Era}{Эра}};
+  \node[anchor=west,font=\sffamily\footnotesize\bfseries,text=muted,inner sep=0pt] at (7.02,13.85)
+    {\localized{Period}{Период}};
+  \node[anchor=east,font=\sffamily\footnotesize\bfseries,text=muted,inner sep=0pt] at (17,13.85)
+    {\localized{Start age}{Возраст начала}};
+  \draw[rule,line width=0.55pt] (7.02,13.55) -- (17,13.55);
+  \draw[muted,line width=0.5pt] (1.00,0) -- (1.00,13.35);
+  \foreach \tick in {0,100,200,300,400,500} {
+    \pgfmathsetmacro{\ticky}{13.35*\tick/\age{Cambrian}}
+    \draw[muted,line width=0.5pt] (0.89,\ticky) -- (1.00,\ticky);
+    \node[anchor=east,text=muted,font=\sffamily\footnotesize,inner xsep=0pt] at (0.81,\ticky) {\tick};
+  }
+  \foreach \older/\younger/\name/\band in {
+    Cambrian/Triassic/{\localized{Paleozoic}{Палеозой}}/paleozoic,
+    Triassic/Paleogene/{\localized{Mesozoic}{Мезозой}}/mesozoic,
+    Paleogene/Present/{\localized{Cenozoic}{Кайнозой}}/cenozoic%
+  } {
+    \pgfmathsetmacro{\top}{\scaley{\older}}
+    \pgfmathsetmacro{\bottom}{\scaley{\younger}}
+    \fill[\band] (1.12,\bottom) rectangle (4.39,\top);
+    \draw[white,line width=0.45pt] (1.12,\top) -- (4.39,\top);
+    \node[font=\sffamily\small\bfseries] at (2.76,{(\top+\bottom)/2}) {\name};
+  }
+  \tikzset{period label/.style={inner sep=0pt}}
+  \def\highlightcolor{quaternary}
+  \foreach \older/\younger/\name/\band/\labelcolor [count=\index from 0] in {
+    Cambrian/Ordovician/{\localized{Cambrian}{Кембрийский}}/{paleozoic!48}/ink,
+    Ordovician/Silurian/{\localized{Ordovician}{Ордовикский}}/{paleozoic!82}/ink,
+    Silurian/Devonian/{\localized{Silurian}{Силурийский}}/{paleozoic!48}/ink,
+    Devonian/Carboniferous/{\localized{Devonian}{Девонский}}/{paleozoic!82}/ink,
+    Carboniferous/Permian/{\localized{Carboniferous}{Каменноугольный}}/{paleozoic!48}/ink,
+    Permian/Triassic/{\localized{Permian}{Пермский}}/{paleozoic!82}/ink,
+    Triassic/Jurassic/{\localized{Triassic}{Триасовый}}/{mesozoic!48}/ink,
+    Jurassic/Cretaceous/{\localized{Jurassic}{Юрский}}/{mesozoic!82}/ink,
+    Cretaceous/Paleogene/{\localized{Cretaceous}{Меловой}}/{mesozoic!48}/ink,
+    Paleogene/Neogene/{\localized{Paleogene}{Палеогеновый}}/{cenozoic!82}/ink,
+    Neogene/Quaternary/{\localized{Neogene}{Неогеновый}}/{cenozoic!48}/ink,
+    Quaternary/Present/{\localized{Quaternary}{Четвертичный}}/quaternary/quaternary%
+  } {
+    \pgfmathsetmacro{\top}{\scaley{\older}}
+    \pgfmathsetmacro{\bottom}{\scaley{\younger}}
+    \pgfmathsetmacro{\center}{(\top+\bottom)/2}
+    \pgfmathsetmacro{\row}{13.02-1.14*\index}
+    \fill[\band] (4.43,\bottom) rectangle (5.46,\top);
+    \draw[white,line width=0.35pt] (4.43,\top) -- (5.46,\top);
+    \draw[\labelcolor!68,line width=0.45pt] (5.46,\center) -- (6.70,\row) -- (6.86,\row);
+    \ifx\labelcolor\highlightcolor
+      \tikzset{period label/.append style={font=\sffamily\small\bfseries}}
+    \fi
+    \node[period label,anchor=west,text=\labelcolor]
+      at (7.02,\row) {\name};
+    \node[period label,anchor=east,text=\labelcolor] at (17,\row) {\boundarylabel{\older}};
+    \draw[rule,line width=0.35pt] (7.02,{\row-0.55}) -- (17,{\row-0.55});
+  }
+\end{tikzpicture}\par
+\vspace{2mm}
+{\sffamily\footnotesize\color{muted}\localized
+  {The symbol \(\pm\) marks the uncertainty reported by ICS.}
+  {Знак \(\pm\) показывает неопределённость оценки по данным ICS.}\par}
+
+\vfill
+{\color{rule}\rule{\linewidth}{0.5pt}\par}
+\vspace{1mm}
+\begin{guidesources}
+  \sffamily
+  \href{https://stratigraphy.org/ICSchart/ChronostratChart2026-06.pdf}{\localized
+    {International Commission on Stratigraphy, International Chronostratigraphic Chart v2026/06}
+    {Международная комиссия по стратиграфии, Международная стратиграфическая шкала v2026/06}}\par
+  \ifdefined\GuideRussian
+    \href{https://stratigraphy.org/ICSchart/ChronostratChart2017-02Russian.pdf}
+      {Русский перевод шкалы ICS v2017/02 (терминология)}\par
+  \fi
+\end{guidesources}
+\end{document}
