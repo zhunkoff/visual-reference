@@ -1,0 +1,26 @@
+section = "human-health"
+
+[en]
+title = "Blood groups: ABO and RhD"
+description = "The letters in A+ or O− tell you which A and B antigens are on the red blood cells. The sign tells you whether the cells carry the D antigen of the Rh system."
+alt = "Four red cell diagrams use triangles for A antigens and squares for B antigens. In the usual ABO pattern, group A has the A antigen and anti-B in plasma. Group B has the B antigen and anti-A in plasma. Group AB has both antigens and neither antibody. Group O has neither A nor B antigen and both antibodies. D is one of several Rh antigens. If D is present, the RhD-positive labels are A+, B+, AB+, and O+. If D is absent, the RhD-negative labels are A−, B−, AB−, and O−."
+
+[ru]
+title = "Группы крови: ABO и RhD"
+description = "Буквы в обозначениях A+ и O− указывают, какие антигены A и B есть на эритроцитах. Знак показывает, есть ли на них антиген D системы Rh."
+alt = "На четырёх схемах эритроцитов треугольники обозначают антиген A, а квадраты — антиген B. В типичной схеме ABO у группы A на эритроцитах есть антиген A, а в плазме — антитела анти-B. У группы B есть антиген B и антитела анти-A. У группы AB есть оба антигена, а антител анти-A и анти-B нет. У группы O нет ни антигена A, ни антигена B, а в плазме есть оба вида антител. Встречаются обозначения 0(I), A(II), B(III) и AB(IV). Запись 0(I) соответствует O. D — один из нескольких антигенов системы Rh. При его наличии возможны обозначения A+, B+, AB+ и O+, при отсутствии — A−, B−, AB− и O−."
+
+[[sources]]
+url = "https://www.ncbi.nlm.nih.gov/sites/books/NBK2267/"
+en = "Laura Dean, The ABO Blood Group (NCBI Bookshelf, 2005)"
+ru = "Лора Дин. Система групп крови ABO (NCBI Bookshelf, 2005)"
+
+[[sources]]
+url = "https://www.ncbi.nlm.nih.gov/sites/books/NBK2269/"
+en = "Laura Dean, The Rh Blood Group (NCBI Bookshelf, 2005)"
+ru = "Лора Дин. Система групп крови Rh (NCBI Bookshelf, 2005)"
+
+[[sources]]
+url = "https://blooddatabase.isbtweb.org/database"
+en = "International Society of Blood Transfusion, Blood Group Database"
+ru = "Международное общество по переливанию крови, база данных групп крови"

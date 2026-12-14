@@ -1,0 +1,169 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=17mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{2A262C}
+\definecolor{muted}{HTML}{534A53}
+\definecolor{headingband}{HTML}{513244}
+\definecolor{rowband}{HTML}{F7F1F4}
+\definecolor{rule}{HTML}{D5CBD1}
+\definecolor{cellrim}{HTML}{9F4C61}
+\definecolor{cellfill}{HTML}{F5CBD2}
+\definecolor{cellcenter}{HTML}{B66A7B}
+\definecolor{antigena}{HTML}{632C45}
+\definecolor{antigenb}{HTML}{275A61}
+
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{3mm}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcommand{\guidetitle}{\localized{Blood groups: ABO and RhD}{Группы крови: ABO и RhD}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\newcommand{\guideheading}[1]{%
+  {\sffamily\bfseries\fontsize{17}{21}\selectfont #1\par}\vspace{2mm}}
+\newcommand{\columnheading}[1]{%
+  \rule[-3mm]{0pt}{10mm}\color{white}\bfseries #1}
+\newcommand{\groupname}[1]{{\bfseries\fontsize{17}{21}\selectfont #1}}
+
+% Triangles mark A and squares mark B in both the cell drawings and the key.
+\newcommand{\marka}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[antigena] (-1.35,-1) -- (1.35,-1) -- (0,1.35) -- cycle;
+  \end{scope}}
+\newcommand{\markb}[2]{%
+  \fill[antigenb] (#1-1.05,#2-1.05) rectangle (#1+1.05,#2+1.05);}
+\newcommand{\antigenaoncell}{%
+  \draw[antigena,line width=.65pt] (-5.8,4) -- (-5.8,6.2) (5.8,-4) -- (5.8,-6.2);
+  \marka{-5.8}{6.2}
+  \marka{5.8}{-6.2}}
+\newcommand{\antigenboncell}{%
+  \draw[antigenb,line width=.65pt] (5.8,4) -- (5.8,6.2) (-5.8,-4) -- (-5.8,-6.2);
+  \markb{5.8}{6.2}
+  \markb{-5.8}{-6.2}}
+\newcommand{\redcell}[1]{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \path[use as bounding box] (-11,-10.5) rectangle (11,10.5);
+    \filldraw[fill=cellfill,draw=cellrim,line width=.7pt]
+      (0,0) ellipse [x radius=10,y radius=5];
+    \draw[cellcenter,line width=.55pt,line cap=round]
+      (-6.5,.4) .. controls (-3.7,-2.5) and (3.7,-2.5) .. (6.5,.4);
+    #1
+  \end{tikzpicture}}
+\newcommand{\antigenkey}[1]{%
+  \tikz[x=1mm,y=1mm,baseline=-.5ex]{#1{0}{0}}}
+
+\newcommand{\rhstatus}[2]{%
+  \rule[-4mm]{0pt}{11mm}\textbf{#1}\enspace{\color{muted}#2}}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\fontsize{31}{37}\selectfont\guidetitle\par}
+\vspace{3mm}
+{\sffamily\fontsize{12}{16}\selectfont\raggedright
+  \localized
+    {Two pieces of information make up labels such as A+ and O−. The letter gives the ABO group. The sign gives the RhD status.}
+    {В обозначениях A+ и O− буквы указывают группу по системе ABO, а знак показывает, есть ли антиген D.}\par}
+
+\vspace{7mm}
+\guideheading{\localized{ABO groups}{Группы системы ABO}}
+{\sffamily\raggedright
+  \localized
+    {Look for A and B antigens on the surface of red cells and for anti-A and anti-B antibodies in the plasma. The table shows the usual ABO patterns.}
+    {Антигены A и B находятся на поверхности эритроцитов, а антитела анти-A и анти-B~--- в плазме. В таблице приведены типичные сочетания.}\par}
+\vspace{2mm}
+{\sffamily\small
+  \antigenkey{\marka}\enspace\localized{A antigen}{Антиген A}
+  \qquad
+  \antigenkey{\markb}\enspace\localized{B antigen}{Антиген B}\par}
+\vspace{3mm}
+
+{\sffamily
+\arrayrulecolor{rule}
+\begin{tabularx}{\textwidth}{m{21mm}>{\centering\arraybackslash}m{27mm}
+    >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+  \rowcolor{headingband}
+  \columnheading{\localized{Group}{Группа}}
+    & \columnheading{\localized{Red cell}{Эритроцит}}
+    & \columnheading{\localized{Antigens on red cells}{Антигены на эритроцитах}}
+    & \columnheading{\localized{Antibodies in plasma}{Антитела в плазме}}\\
+  \rowcolor{rowband}
+  \groupname{A} & \redcell{\antigenaoncell} & A & \localized{Anti-B}{Анти-B}\\\hline
+  \groupname{B} & \redcell{\antigenboncell} & B & \localized{Anti-A}{Анти-A}\\\hline
+  \rowcolor{rowband}
+  \groupname{AB} & \redcell{\antigenaoncell\antigenboncell}
+    & \localized{A and B}{A и B}
+    & \localized{Neither anti-A nor anti-B}{Нет ни анти-A, ни анти-B}\\\hline
+  \groupname{O} & \redcell{}
+    & \localized{Neither A nor B}{Нет ни A, ни B}
+    & \localized{Anti-A and anti-B}{Анти-A и анти-B}\\\hline
+\end{tabularx}\par}
+
+\ifdefined\GuideRussian
+  \vspace{3mm}
+  {\sffamily\small\color{muted}\raggedright
+    Встречаются обозначения \textbf{0(I), A(II), B(III) и AB(IV)}.
+    Запись 0(I) соответствует O.\par}
+\fi
+
+\vspace{7mm}
+\guideheading{\localized{What the RhD sign means}{Что означает знак RhD}}
+{\sffamily\raggedright
+  \localized
+    {D is one of several antigens in the Rh system. The sign depends on whether D is present on the red cells.}
+    {D входит в число антигенов системы Rh. Знак зависит от того, есть ли на эритроцитах антиген D.}\par}
+\vspace{3mm}
+
+{\sffamily
+\arrayrulecolor{rule}
+\begin{tabularx}{\textwidth}{m{62mm} *{4}{>{\centering\arraybackslash}X}}
+  \rowcolor{rowband}
+  \rhstatus{\localized{RhD positive}{RhD-положительная}}{\localized{D present}{D есть}}
+    & \groupname{A+} & \groupname{B+} & \groupname{AB+} & \groupname{O+}\\\hline
+  \rhstatus{\localized{RhD negative}{RhD-отрицательная}}{\localized{D absent}{D нет}}
+    & \groupname{A−} & \groupname{B−} & \groupname{AB−} & \groupname{O−}\\\hline
+\end{tabularx}\par}
+
+\vspace{3mm}
+{\sffamily\raggedright
+  \localized
+    {\textbf{A+} red cells carry A and D. \textbf{O−} red cells carry none of the three antigens A, B, and D.}
+    {На эритроцитах группы \textbf{A+} есть антигены A и D. У группы \textbf{O−} на эритроцитах нет ни A, ни B, ни D.}\par}
+
+\vfill
+\begin{guidesources}
+\raggedright
+\textbf{\localized{Sources}{Источники}}\par
+\localized{Laura Dean, NCBI Bookshelf (2005)}{Лора Дин, NCBI Bookshelf (2005)}.
+\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2267/}{\localized{The ABO Blood Group}{Система групп крови ABO}}.
+\href{https://www.ncbi.nlm.nih.gov/sites/books/NBK2269/}{\localized{The Rh Blood Group}{Система групп крови Rh}}.\par
+\href{https://blooddatabase.isbtweb.org/database}{\localized{International Society of Blood Transfusion, Blood Group Database}{Международное общество по переливанию крови, база данных групп крови}}.\par
+\ifdefined\GuideRussian
+  \href{https://donorblood.kz/for-donors/registration-form-for-blood-donation/}{Карагандинский областной центр крови. Донорский светофор}.\par
+\fi
+\end{guidesources}
+\end{document}
