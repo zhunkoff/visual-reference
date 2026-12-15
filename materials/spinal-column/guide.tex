@@ -1,0 +1,309 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[hmargin=10mm,top=9mm,bottom=9mm]{geometry}
+\usepackage{fontspec}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{22343C}
+\definecolor{muted}{HTML}{465960}
+\definecolor{rule}{HTML}{C8D4D5}
+\definecolor{panel}{HTML}{F4F7F7}
+\definecolor{cervical}{HTML}{28576D}
+\definecolor{cervicalbone}{HTML}{DDEBF0}
+\definecolor{thoracic}{HTML}{4A527F}
+\definecolor{thoracicbone}{HTML}{E7EAF7}
+\definecolor{lumbar}{HTML}{7D4E29}
+\definecolor{lumbarbone}{HTML}{F4E4D1}
+\definecolor{sacral}{HTML}{406049}
+\definecolor{sacralbone}{HTML}{E3EDD9}
+\definecolor{coccygeal}{HTML}{68496C}
+\definecolor{coccygealbone}{HTML}{F0E3EF}
+\definecolor{disc}{HTML}{245D60}
+\definecolor{discfill}{HTML}{A8CCCA}
+\definecolor{nucleus}{HTML}{F4E9B5}
+
+\hypersetup{
+  pdftitle={\localized{The human spine}{Позвоночник человека}},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\setlength{\parindent}{0pt}
+\tikzset{
+  heading/.style={anchor=north west,font=\fontsize{14}{17}\selectfont\bfseries},
+  label/.style={anchor=west,font=\fontsize{9}{11}\selectfont},
+  region title/.style={anchor=west,font=\fontsize{11}{14}\selectfont\bfseries},
+  level/.style={anchor=east,font=\fontsize{8.5}{10}\selectfont},
+  caption/.style={anchor=north west,text=muted,font=\fontsize{9.5}{13}\selectfont},
+  explanation/.style={anchor=north west,text width=72mm,font=\fontsize{10.5}{15}\selectfont,align=left},
+  shape outline/.style={line width=.6pt,line join=round,line cap=round},
+  leader/.style={draw=muted,line width=.55pt,line join=round,line cap=round},
+}
+
+% Each region has a bracket as well as a colour, including in monochrome.
+\newcommand{\region}[6][0]{%
+  \pgfmathsetmacro{\middle}{(#3+#4)/2+#1}
+  \fill[#2bone!43] (0,#3) rectangle (99,#4);
+  \draw[#2,line width=.8pt] (46,#3+1.4) -- (42.5,#3+1.4) -- (42.5,#4-1.4) -- (46,#4-1.4);
+  \node[region title,text=#2] at (4,\middle-2.8) {#5};
+  \node[label,text=#2] at (4,\middle+3) {#6};
+}
+
+% Vertebral body and posterior elements in lateral view. The dimensions are
+% half-width and half-height of the body, plus the downward angle of the process.
+\newcommand{\vertebra}[7]{%
+  \begin{scope}[shift={(#2,#3)},xscale=#4,yscale=#5]
+    \path[shape outline,draw=#7,fill=#7bone]
+      (.76,-.28) .. controls (1.13,-.29) and (1.16,-.71) .. (1.36,-.77)
+      .. controls (1.54,-.74) and (1.42,-.34) .. (1.65,-.19)
+      -- (2.43,#6) .. controls (2.57,#6+.2) and (2.38,#6+.41) .. (2.14,#6+.31)
+      -- (1.59,.66) .. controls (1.42,.66) and (1.52,1.15) .. (1.31,1.13)
+      .. controls (1.11,1.08) and (1.17,.57) .. (.76,.43) -- cycle;
+    \path[shape outline,draw=#7,fill=#7bone]
+      (-.84,-.91) .. controls (-.35,-1.03) and (.41,-1.04) .. (.84,-.91)
+      .. controls (.96,-.73) and (.86,-.38) .. (.9,-.08)
+      .. controls (.9,.33) and (1,.74) .. (.82,.91)
+      .. controls (.35,1.05) and (-.32,1.05) .. (-.84,.91)
+      .. controls (-1,.74) and (-.9,.26) .. (-.94,-.02)
+      .. controls (-.99,-.35) and (-.99,-.79) .. (-.84,-.91) -- cycle;
+    \coordinate (#1upperleft) at (-.73,-.94);
+    \coordinate (#1upperright) at (.73,-.94);
+    \coordinate (#1lowerleft) at (-.73,.94);
+    \coordinate (#1lowerright) at (.73,.94);
+  \end{scope}
+  \node[level,text=#7] at (96,#3) {#1};
+}
+
+% A disc joins only the opposing endplates of two successive bodies.
+\newcommand{\intervertebraldisc}[3]{%
+  \path[draw=disc,fill=#3,line width=.35pt,line join=round]
+    (#1lowerleft) -- (#1lowerright) -- (#2upperright) -- (#2upperleft) -- cycle;
+}
+
+\begin{document}
+\selectlanguage{\guidelanguage}
+\sffamily\color{ink}
+{\fontsize{24}{29}\selectfont\bfseries\localized{The human spine}{Позвоночник человека}\par}
+\vspace{1.6mm}
+{\fontsize{11}{15}\selectfont\color{muted}
+  \localized{Spinal regions, vertebral labels and intervertebral discs}
+            {Отделы позвоночника, обозначения позвонков и межпозвонковые диски}\par}
+\vspace{5mm}
+
+\noindent\begin{tikzpicture}[x=1mm,y=-1mm,inner sep=0pt,outer sep=0pt]
+  \path[use as bounding box] (0,0) rectangle (190,241);
+
+  \node[heading] at (0,0) {\localized{Adult spine}{Позвоночник взрослого}};
+  \node[caption] at (0,9) {\localized{Side view · anterior at left}{Вид сбоку · передняя сторона слева}};
+
+  \region[-13]{cervical}{19}{61}{\localized{Cervical}{Шейный}}{C1--C7}
+  \region{thoracic}{61}{132}{\localized{Thoracic}{Грудной}}{T1--T12}
+  \region{lumbar}{132}{183}{\localized{Lumbar}{Поясничный}}{L1--L5}
+  \region{sacral}{183}{209}{\localized{Sacral}{Крестцовый}}{S1--S5}
+  \region{coccygeal}{209}{227}{\localized{Coccygeal}{Копчиковый}}%
+    {\localized{4 segments shown}{Показано 4 сегмента}}
+
+  \begin{scope}[every node/.style={anchor=north west,text=cervical,font=\fontsize{9}{11}\selectfont}]
+    \node at (4,35) {\makebox[8mm][l]{\textbf{C1}}\localized{Atlas}{Атлант}};
+    \node at (4,41) {\makebox[8mm][l]{\textbf{C2}}\localized{Axis}{Осевой позвонок}};
+    \node at (12,45) {\localized{(epistropheus)}{(эпистрофей)}};
+    \node at (4,51) {\makebox[8mm][l]{\textbf{C7}}\localized{Vertebra}{Выступающий}};
+    \node at (12,55) {\localized{prominens}{позвонок}};
+  \end{scope}
+
+  % C1 is a ring seen from the side. The dens rises from C2 into that ring.
+  \path[draw=cervical,fill=cervicalbone,shape outline]
+    (59.5,26.8) -- (59.2,24.5) .. controls (59.4,22.2) and (62.3,22) .. (63,23.3)
+    .. controls (63.8,24.3) and (63,25.9) .. (63.4,26.7) -- cycle;
+  \path[draw=cervical,fill=cervicalbone,shape outline]
+    (55.2,23.4) .. controls (55.1,22.1) and (57.4,21.9) .. (58.2,22.9)
+    -- (58.8,24.6) .. controls (62,25) and (66.7,23.9) .. (71.1,22.9)
+    .. controls (73.9,22.2) and (75.7,22.3) .. (75.8,23.3)
+    .. controls (74.1,24.7) and (71,25.3) .. (68.3,25.8)
+    .. controls (64.3,26.5) and (60.7,26.9) .. (57.4,26.3)
+    .. controls (55.9,26.1) and (55.3,24.8) .. (55.2,23.4) -- cycle;
+  \node[level,text=cervical] at (96,24) {C1};
+
+  \vertebra{C2}{61.5}{29.2}{5.3}{2.05}{.26}{cervical}
+  \foreach \name/\above/\cx/\cy/\w/\h in {
+    C3/C2/59.8/35/5.5/2, C4/C3/59.3/40.8/5.6/2.1, C5/C4/60/46.5/5.7/2.1,
+    C6/C5/61.5/52.2/5.9/2.1, C7/C6/63.8/58/6.1/2.15%
+  } {
+    \vertebra{\name}{\cx}{\cy}{\w}{\h}{.36}{cervical}
+    \intervertebraldisc{\above}{\name}{discfill}
+  }
+
+  \foreach \name/\above/\cx/\cy/\w/\h/\slope in {
+    T1/C7/65.7/64/6.15/2.35/.61, T2/T1/67.5/69.9/6.2/2.35/.85,
+    T3/T2/69/75.8/6.3/2.4/1.03, T4/T3/70.2/81.7/6.4/2.4/1.24,
+    T5/T4/71.2/87.6/6.5/2.45/1.36, T6/T5/71.7/93.5/6.55/2.45/1.42,
+    T7/T6/72/99.4/6.6/2.45/1.35, T8/T7/71.7/105.3/6.7/2.45/1.21,
+    T9/T8/71/111.2/6.8/2.5/1.03, T10/T9/70.1/117.1/6.9/2.5/.85,
+    T11/T10/68.8/123/7.1/2.55/.65, T12/T11/67.2/129/7.3/2.6/.47%
+  } {
+    \vertebra{\name}{\cx}{\cy}{\w}{\h}{\slope}{thoracic}
+    \intervertebraldisc{\above}{\name}{discfill}
+  }
+
+  \foreach \name/\above/\cx/\cy/\w/\h in {
+    L1/T12/65.3/137/7.5/3.3, L2/L1/62.3/147/7.8/3.5,
+    L3/L2/59.8/157/8/3.6, L4/L3/58.6/167/8.2/3.65%
+  } {
+    \vertebra{\name}{\cx}{\cy}{\w}{\h}{.34}{lumbar}
+    \intervertebraldisc{\above}{\name}{discfill}
+  }
+  \vertebra{L5}{60}{177.4}{8.5}{3.65}{.23}{lumbar}
+  \intervertebraldisc{L4}{L5}{disc}
+  \draw[disc,line width=.7pt] (L4lowerleft) -- (47,171.9);
+  \fill[disc] (47,171.9) circle[radius=.85];
+  \node[level,text=disc,font=\small\bfseries] at (40,171.9) {L4--L5};
+
+  % A continuous sacral outline with four fusion lines, followed by the coccyx.
+  \path[draw=sacral,fill=sacralbone,shape outline]
+    (54.9,185) .. controls (60.5,183.5) and (66.5,181.6) .. (72.6,180.8)
+    .. controls (75.3,181) and (74.1,183) .. (76.4,183.7)
+    .. controls (79,187.3) and (80.2,192.9) .. (79.6,197.7)
+    .. controls (79.4,202.5) and (77.9,206) .. (75.6,208.3)
+    .. controls (73.7,210) and (71.9,209.7) .. (70.8,208)
+    .. controls (70.2,203.6) and (69.1,199.9) .. (66,195.6)
+    .. controls (62.8,191.2) and (58.7,188.4) .. (54.9,185) -- cycle;
+  \coordinate (S1upperleft) at (55.5,184.8);
+  \coordinate (S1upperright) at (69.4,181.3);
+  \intervertebraldisc{L5}{S1}{discfill}
+  \draw[sacral!65,line width=.45pt]
+    (61,190) .. controls (65,190) and (71,187.7) .. (77.5,186.5)
+    (65.5,195) .. controls (70,194.7) and (75,192.8) .. (79.2,191.7)
+    (68.6,200) .. controls (71,200.3) and (76,198.8) .. (79.6,197.3)
+    (70.1,204.8) .. controls (72.7,204.9) and (76,204.1) .. (78.6,202.7);
+
+  \path[draw=coccygeal,fill=coccygealbone,shape outline]
+    (70.3,210.7) .. controls (71.9,210.7) and (73.9,211.5) .. (75.9,209.8)
+    .. controls (77.2,210.2) and (76.6,213.1) .. (75.9,214.8)
+    .. controls (75.1,219.4) and (70.9,223.4) .. (65.3,224.7)
+    .. controls (63.3,225.2) and (62.4,224) .. (64.1,222.5)
+    .. controls (67.7,220.1) and (69.9,216.2) .. (70.3,210.7) -- cycle;
+  \draw[coccygeal!65,line width=.45pt]
+    (69.7,215.1) .. controls (71.8,215.1) and (73.4,215.8) .. (75.3,216.8)
+    (68,218.9) .. controls (69.8,219) and (71.1,219.9) .. (72,220.9)
+    (65.6,221.5) .. controls (66.7,221.7) and (67.9,222.5) .. (68.5,223.6);
+
+  % The anterior side is at left. The arcs alternate in convexity
+  % from cervical lordosis to sacrococcygeal kyphosis.
+  \draw[ink,line width=1.15pt,line cap=round]
+    (51,29) .. controls (45.2,35) and (45,45) .. (51,51)
+    (49,79) .. controls (59,88) and (59,105) .. (49,114)
+    (51,138) .. controls (45,145) and (44.6,156) .. (50,164)
+    (49,189) .. controls (61,195) and (62,209) .. (51,217);
+
+  % The inset is a sagittal section of the bodies and disc at L4--L5.
+  \fill[panel,rounded corners=2mm] (105,0) rectangle (190,119);
+  \node[heading] at (111,5) {\localized{Intervertebral disc}{Межпозвонковый диск}};
+  \fill[disc] (112,15.8) circle[radius=.85];
+  \node[caption] at (115,14) {\localized{L4--L5 · sagittal section}{L4--L5 · сагиттальный разрез}};
+
+  \path[draw=lumbar,fill=lumbarbone,shape outline]
+    (115,29) .. controls (125,27) and (139,27) .. (147,29)
+    .. controls (149,33) and (146,42) .. (148,46)
+    .. controls (142,47) and (138,47.5) .. (132,47.3)
+    .. controls (125,47.2) and (119,47) .. (115,46)
+    .. controls (116,41) and (112,33) .. (115,29) -- cycle;
+  \path[draw=lumbar,fill=lumbarbone,shape outline]
+    (115,64) .. controls (124,62) and (139,62) .. (148,64)
+    .. controls (146,70) and (149,77) .. (147,83)
+    .. controls (138,86) and (124,86) .. (115,83)
+    .. controls (113,77) and (116,69) .. (115,64) -- cycle;
+  \node[align=center,text=lumbar,font=\bfseries] at (131.5,37)
+    {L4\\[-.2ex]\mdseries\small\localized{Vertebral body}{Тело позвонка}};
+  \node[align=center,text=lumbar,font=\bfseries] at (131.5,74)
+    {L5\\[-.2ex]\mdseries\small\localized{Vertebral body}{Тело позвонка}};
+
+  \path[draw=disc,fill=discfill,shape outline]
+    (115,46) .. controls (124,47.7) and (140,47.8) .. (148,46)
+    .. controls (150.8,51.3) and (150.8,59) .. (148,64)
+    .. controls (139,62) and (124,62) .. (115,64)
+    .. controls (112.5,59) and (112.5,50) .. (115,46) -- cycle;
+  \draw[disc!78,line width=.5pt]
+    (117.5,46.4) .. controls (115.7,52) and (115.5,59) .. (117.5,63.5)
+    (120,46.9) .. controls (118,52) and (118,58) .. (120,63)
+    (122.6,47.1) .. controls (120.5,52) and (120.4,58) .. (122.6,62.8)
+    (140.5,47.1) .. controls (142.6,51.7) and (142.6,58.4) .. (140.5,62.9)
+    (143,46.9) .. controls (145,51.7) and (145,58.5) .. (143,63.2)
+    (145.5,46.4) .. controls (147.5,51.7) and (147.5,58.5) .. (145.5,63.5);
+  \path[draw=disc,fill=nucleus,shape outline]
+    (124,54.3) .. controls (127,50) and (136.8,50.2) .. (139.2,53.8)
+    .. controls (141.6,58) and (134,60.9) .. (128.5,59.7)
+    .. controls (125,59.1) and (122.4,56.9) .. (124,54.3) -- cycle;
+  \draw[leader] (145,52) -- (152,42) -- (156,42);
+  \draw[leader] (136,56.7) -- (151,68) -- (156,68);
+  \fill[disc] (145,52) circle[radius=.6] (136,56.7) circle[radius=.6];
+  \node[label,align=left] at (158,42) {%
+    \textbf{\localized{Annulus}{Фиброзное}}\\
+    \textbf{\localized{fibrosus}{кольцо}}\\
+    \localized{Fibrous layers}{Слои волокон}};
+  \node[label,align=left] at (158,68) {%
+    \textbf{\localized{Nucleus}{Студенистое}}\\
+    \textbf{\localized{pulposus}{ядро}}\\
+    \localized{Gel-like centre}{Гелеобразный\\центр}};
+
+  \draw[rule,line width=.5pt] (111,92) -- (184,92);
+  \node[explanation] at (111,97) {%
+    \localized{The disc distributes pressure across the vertebral bodies and deforms slightly as the spine bends.}
+              {Диск распределяет нагрузку по поверхностям тел позвонков и слегка меняет форму при сгибании.}};
+
+  \node[heading] at (105,127) {\localized{Where discs occur}{Где находятся диски}};
+  \node[explanation,text width=84mm] at (105,138) {%
+    \textbf{\localized{Usually 23 discs.}{Обычно 23 диска.}}\enspace
+    \localized{They lie between adjacent vertebral bodies from C2--C3 down to the sacrum (L5--S1).}
+              {Они лежат между телами соседних позвонков от C2--C3 до крестца (L5--S1).}};
+  \draw[rule,line width=.5pt] (105,156) -- (190,156);
+  \node[explanation,text width=84mm] at (105,161) {%
+    \textbf{C1--C2.}\enspace
+    \localized{The atlas (C1) rotates around the dens of the axis (C2) when you turn your head. There is no disc at this joint.}
+              {При повороте головы атлант (C1) вращается вокруг зуба осевого позвонка (C2). Между ними нет диска.}};
+  \draw[rule,line width=.5pt] (105,181) -- (190,181);
+  \node[explanation,text width=84mm] at (105,186) {%
+    \textbf{\localized{Sacrum.}{Крестец.}}\enspace
+    \localized{Its five vertebrae fuse into one bone, with no separate discs between them.}
+              {Пять позвонков срастаются в одну кость. Между ними нет отдельных дисков.}};
+  \node[explanation,text width=84mm] at (105,204) {%
+    \textbf{\localized{Coccyx.}{Копчик.}}\enspace
+    \localized{It often has four segments. The number and extent of fusion vary.}
+              {Чаще всего состоит из четырёх сегментов. Их число и степень сращения различаются.}};
+
+  \node[explanation,text width=190mm] at (0,232) {%
+    \localized{The cervical and lumbar lordoses (secondary) are convex anteriorly. The thoracic and sacrococcygeal kyphoses (primary) are convex posteriorly. All four help maintain balance and absorb shock.}
+              {Шейный и поясничный лордозы (вторичные) выпуклы вперёд, грудной и крестцово-копчиковый кифозы (первичные) — назад. Все четыре поддерживают равновесие и смягчают толчки.}};
+\end{tikzpicture}\par
+
+\vfill
+{\color{rule}\hrule height .45pt}
+\vspace{1.4mm}
+\begin{guidesources}
+\textbf{\localized{Sources}{Источники}}\quad
+\href{https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column}{OpenStax, \S7.3}
+\enspace·\enspace
+\href{https://www.ncbi.nlm.nih.gov/books/NBK470583/}{StatPearls}
+\enspace·\enspace
+\href{https://cumming.ucalgary.ca/sites/default/files/teams/122/education/neurosurgery/spine1-aa-anatomy-and-biomech-of-the-c-spine.pdf}%
+     {\localized{University of Calgary, cervical anatomy}{Университет Калгари, шейный отдел}}
+\enspace·\enspace
+\href{https://static1.squarespace.com/static/669598fd52f64700fa511b29/t/682391d76c3a8a50e3282f2e/1747161560521/FIPAT-TA2-Part-2.pdf#page=22}{FIPAT, TA2, \localized{p.}{с.}~42}
+\enspace·\enspace
+\href{https://pubmed.ncbi.nlm.nih.gov/23192732/}{\localized{Woon et al., coccyx (2013)}{Woon и др., копчик (2013)}}
+\end{guidesources}
+
+\end{document}
