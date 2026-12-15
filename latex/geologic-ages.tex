@@ -1,0 +1,25 @@
+% Boundary ages (Ma) and reported uncertainties from the ICS chart v2026/06.
+% The chart gives the Ediacaran start as approximate and displays 4567 Ma for the Hadean.
+\newcommand{\declareage}[3]{%
+  \expandafter\def\csname age#1\endcsname{#2}%
+  \expandafter\def\csname uncertainty#1\endcsname{#3}%
+}
+\declareage{Hadean}{4567}{}
+\declareage{Archean}{4031}{3}
+\declareage{Proterozoic}{2500}{}
+\declareage{Ediacaran}{635}{}
+\declareage{Cambrian}{538.8}{0.6}
+\declareage{Ordovician}{486.85}{1.5}
+\declareage{Silurian}{443.1}{0.9}
+\declareage{Devonian}{419.62}{1.36}
+\declareage{Carboniferous}{358.86}{0.19}
+\declareage{Permian}{298.9}{0.15}
+\declareage{Triassic}{251.902}{0.024}
+\declareage{Jurassic}{201.4}{0.2}
+\declareage{Cretaceous}{143.1}{0.6}
+\declareage{Paleogene}{66}{}
+\declareage{Neogene}{23.04}{}
+\declareage{Quaternary}{2.58}{}
+\declareage{Present}{0}{}
+
+\newcommand{\age}[1]{\csname age#1\endcsname}

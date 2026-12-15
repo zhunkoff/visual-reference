@@ -1,0 +1,270 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+\input{../../latex/geologic-ages.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{45605E}
+\definecolor{rule}{HTML}{BCCBC8}
+\definecolor{event}{HTML}{1E665E}
+\definecolor{extinction}{HTML}{8E4030}
+\definecolor{hadean}{HTML}{E9DDD0}
+\definecolor{archean}{HTML}{DDC1A7}
+\definecolor{proterozoic}{HTML}{F1E8D8}
+\definecolor{phanerozoic}{HTML}{CAE1D8}
+\definecolor{paleozoic}{HTML}{A9CFC0}
+\definecolor{mesozoic}{HTML}{B5CEDC}
+\definecolor{cenozoic}{HTML}{E8CC95}
+\setlength{\parindent}{0pt}
+
+\newcommand{\guidetitle}{\localized{History of life on Earth}{История жизни на Земле}}
+\newcommand{\timeunits}{\localized{Millions of years ago}{Млн лет назад}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\ifdefined\GuideRussian
+  \pgfkeys{/pgf/number format/use comma}
+\fi
+\newcommand{\numberlabel}[2][1]{%
+  \pgfmathprintnumber[fixed,precision=#1,1000 sep={\,},min exponent for 1000 sep=3]{#2}%
+}
+\newcommand{\approxage}[2][1]{\ensuremath{\approx}\,\numberlabel[#1]{#2}}
+\newcommand{\sourceindex}[1]{\textsuperscript{\normalfont[#1]}}
+\newcommand{\overviewx}[1]{17.4*(1-(#1)/\age{Hadean})}
+\newcommand{\detaily}[1]{11.4*(#1)/\age{Ediacaran}}
+
+\tikzset{
+  marker line/.style={line width=0.65pt, line cap=round, line join=round},
+  axis label/.style={font=\sffamily\footnotesize, text=muted, inner sep=0pt},
+  band label/.style={font=\sffamily\footnotesize, inner sep=0pt},
+  event title/.style={font=\sffamily\small\bfseries, inner sep=0pt},
+  event note/.style={
+    font=\sffamily\small, text=ink, align=left, inner sep=0pt,
+    execute at begin node={\hyphenpenalty=10000\relax},
+  },
+}
+
+% Each overview marker takes the older and younger ends of the interval (Ma).
+% An age entered twice draws a point; the same ages set both the label and the marker.
+\newcommand{\overviewevent}[6]{%
+  \pgfmathsetmacro{\olderx}{\overviewx{#1}}%
+  \pgfmathsetmacro{\youngerx}{\overviewx{#2}}%
+  \pgfmathsetmacro{\centerx}{(\olderx+\youngerx)/2}%
+  \ifnum#1=#2\relax
+    \fill[event] (\centerx,3.54) circle[radius=1mm];
+    \def\eventage{\approxage{#1}}%
+  \else
+    \draw[event,line width=1.65pt,line cap=round] (\olderx,3.54) -- (\youngerx,3.54);
+    \def\eventage{\approxage{#1}\,--\,\numberlabel{#2}}%
+  \fi
+  \draw[event,marker line] (\centerx,3.54) -- (\centerx,3.0) -- (#3,2.52);
+  \node[anchor=north west,event title,text=event] at (#3,2.40) {\eventage\ \sourceindex{#6}};
+  \node[anchor=north west,event title,align=left,text width=5.45cm] at (#3,1.91) {#4};
+  \node[anchor=north west,event note,text width=5.45cm] at (#3,1.01) {#5};
+}
+
+% The detail labels have their own vertical positions to keep close events readable.
+% Each leader starts at the actual age. Extinctions use diamonds as well as color.
+% The optional precision controls the age label in millions of years.
+\newcommand{\detailevent}[7][0]{%
+  \pgfmathsetmacro{\marky}{\detaily{#2}}%
+  \draw[#4,marker line] (5.64,\marky) -- (5.97,\marky) -- (6.70,#3) -- (7.10,#3);
+  \def\markercolor{#4}%
+  \def\extinctioncolor{extinction}%
+  \ifx\markercolor\extinctioncolor
+    \fill[#4] (5.64,{\marky+0.13}) -- (5.77,\marky) --
+      (5.64,{\marky-0.13}) -- (5.51,\marky) -- cycle;
+  \else
+    \fill[#4] (5.64,\marky) circle[radius=1mm];
+  \fi
+  \node[anchor=base west,event title,text=#4] at (7.26,{#3+0.13})
+    {\approxage[#1]{#2}\ \sourceindex{#7}};
+  \node[anchor=base west,event title] at (7.26,{#3-0.26}) {#5};
+  \node[anchor=north west,event note,text width=9.9cm] at (7.26,{#3-0.43}) {#6};
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\fontsize{28}{34}\selectfont\guidetitle\par}
+\vspace{2mm}
+{\large\raggedright\localized
+  {For most of Earth’s history, life was mainly microbial.}
+  {Большую часть истории Земли преобладала микробная жизнь.}\par}
+
+\vspace{4mm}
+{\sffamily\large\bfseries\localized{Earth’s history}{История Земли}\hfill
+  \normalfont\sffamily\footnotesize\color{muted}\timeunits\par}
+\vspace{1.5mm}
+\noindent\begin{tikzpicture}
+  \path[use as bounding box] (0,-0.75) rectangle (17.4,4.87);
+  \foreach \older/\younger/\name/\band in {
+    Hadean/Archean/{\localized{Hadean}{Хадей}}/hadean,
+    Archean/Proterozoic/{\localized{Archean}{Архей}}/archean,
+    Proterozoic/Cambrian/{\localized{Proterozoic}{Протерозой}}/proterozoic,
+    Cambrian/Present/{\localized{Phanerozoic}{Фанерозой}}/phanerozoic%
+  } {
+    \pgfmathsetmacro{\leftx}{\overviewx{\age{\older}}}
+    \pgfmathsetmacro{\rightx}{\overviewx{\age{\younger}}}
+    \fill[\band] (\leftx,3.54) rectangle (\rightx,4.32);
+    \node[band label,font=\sffamily\bfseries\fontsize{8}{10}\selectfont]
+      at ({(\leftx+\rightx)/2},3.93) {\name};
+  }
+  \foreach \key/\alignment in {
+    Hadean/south west,Archean/south,Proterozoic/south,Cambrian/south,Present/south east%
+  } {
+    \pgfmathsetmacro{\tickx}{\overviewx{\age{\key}}}
+    \draw[muted,line width=0.4pt] (\tickx,4.33) -- (\tickx,4.45);
+    \node[axis label,anchor=\alignment] at (\tickx,4.51) {\numberlabel{\age{\key}}};
+  }
+  \pgfmathsetmacro{\zoomstart}{\overviewx{\age{Ediacaran}}}
+  \draw[event,line width=0.8pt] (\zoomstart,3.53) rectangle (17.4,4.33);
+  \draw[event,line width=0.7pt,-{Stealth[length=2mm]}]
+    (16.88,3.53) -- (16.88,2.74);
+  \node[axis label,anchor=east,text=event] at (16.62,3.06)
+    {\approxage{\age{Ediacaran}}\,--\,0\enspace\localized{expanded below}{увеличено ниже}};
+
+  \overviewevent{3500}{3500}{0}
+    {\localized{Early evidence of\\microbial life}{Ранние свидетельства\\микробной жизни}}
+    {\localized{Stromatolites preserve traces of microbes. When life began is unknown.}
+      {Строматолиты сохранили следы микробов. Когда возникла жизнь, неизвестно.}}
+    {1}
+  \overviewevent{2450}{2320}{5.96}
+    {\localized{Great Oxidation Event}{Кислородная революция}}
+    {\localized{Oxygen rises sharply in the atmosphere.}{В атмосфере резко растёт содержание кислорода.}}
+    {2}
+  \overviewevent{1750}{1400}{11.89}
+    {\localized{Early eukaryote fossils}{Находки ранних эукариот}}
+    {\localized{Microfossils record organisms whose cells had nuclei.}
+      {Окаменелости организмов, у которых были клетки с ядром.}}
+    {3}
+\end{tikzpicture}\par
+
+\vspace{2mm}
+{\color{rule}\rule{\linewidth}{0.5pt}\par}
+\vspace{2mm}
+{\sffamily\large\bfseries\color{event}
+  \localized{Ediacaran to present}{От эдиакара до наших дней}\hfill
+  \normalfont\sffamily\footnotesize\color{muted}\timeunits\par}
+\vspace{2mm}
+\noindent\begin{tikzpicture}
+  \path[use as bounding box] (0,-0.49) rectangle (17.4,11.67);
+  \draw[muted,line width=0.45pt] (1.13,0) -- (1.13,11.4);
+  \foreach \tick in {0,100,200,300,400,500,600} {
+    \pgfmathsetmacro{\ticky}{\detaily{\tick}}
+    \draw[muted,line width=0.45pt] (1.00,\ticky) -- (1.13,\ticky);
+    \node[axis label,anchor=east] at (0.90,\ticky) {\tick};
+  }
+  \draw[event,line width=0.65pt] (1.00,11.4) -- (1.13,11.4);
+  \node[axis label,anchor=east,text=event] at (0.90,11.4) {\approxage{\age{Ediacaran}}};
+
+  \foreach \older/\younger/\name/\band/\rightx in {
+    Ediacaran/Cambrian/{\localized{Ediacaran}{Эдиакар}}/proterozoic/5.64,
+    Cambrian/Triassic/{\localized{Paleozoic}{Палеозой}}/paleozoic/3.12,
+    Triassic/Paleogene/{\localized{Mesozoic}{Мезозой}}/mesozoic/3.12,
+    Paleogene/Present/{\localized{Cenozoic}{Кайнозой}}/cenozoic/5.64%
+  } {
+    \pgfmathsetmacro{\top}{\detaily{\age{\older}}}
+    \pgfmathsetmacro{\bottom}{\detaily{\age{\younger}}}
+    \fill[\band] (1.24,\bottom) rectangle (\rightx,\top);
+    \draw[white,line width=0.45pt] (1.24,\top) -- (\rightx,\top);
+    \node[band label,font=\sffamily\footnotesize\bfseries]
+      at ({(1.24+\rightx)/2},{(\top+\bottom)/2}) {\name};
+  }
+  \foreach \older/\younger/\name/\band in {
+    Cambrian/Ordovician/{\localized{Cambrian}{Кембрий}}/{paleozoic!48},
+    Ordovician/Silurian/{\localized{Ordovician}{Ордовик}}/{paleozoic!78},
+    Silurian/Devonian/{\localized{Silurian}{Силур}}/{paleozoic!48},
+    Devonian/Carboniferous/{\localized{Devonian}{Девон}}/{paleozoic!78},
+    Carboniferous/Permian/{\localized{Carboniferous}{Карбон}}/{paleozoic!48},
+    Permian/Triassic/{\localized{Permian}{Пермь}}/{paleozoic!78},
+    Triassic/Jurassic/{\localized{Triassic}{Триас}}/{mesozoic!48},
+    Jurassic/Cretaceous/{\localized{Jurassic}{Юра}}/{mesozoic!78},
+    Cretaceous/Paleogene/{\localized{Cretaceous}{Мел}}/{mesozoic!48}%
+  } {
+    \pgfmathsetmacro{\top}{\detaily{\age{\older}}}
+    \pgfmathsetmacro{\bottom}{\detaily{\age{\younger}}}
+    \fill[\band] (3.17,\bottom) rectangle (5.64,\top);
+    \draw[white,line width=0.45pt] (3.17,\top) -- (5.64,\top);
+    \node[band label] at (4.405,{(\top+\bottom)/2}) {\name};
+  }
+
+  \detailevent{575}{10.97}{event}
+    {\localized{Ediacaran biota}{Эдиакарская биота}}
+    {\localized{Fossils preserve a variety of large, mostly soft-bodied marine organisms.}
+      {Окаменелости сохраняют разнообразных крупных морских обитателей, в основном мягкотелых.}}
+    {4}
+  \detailevent{520}{9.06}{event}
+    {\localized{Cambrian animal diversification}{Рост разнообразия животных}}
+    {\localized{Many animal groups, such as trilobites, diversify rapidly.}
+      {Быстро растёт разнообразие многих групп животных, в том числе трилобитов.}}
+    {5}
+  \detailevent{472}{7.20}{event}
+    {\localized{Evidence of land plants}{Свидетельства жизни растений на суше}}
+    {\localized{Ordovician rocks in Argentina preserve microscopic spores of land plants.}
+      {В ордовикских породах Аргентины сохранились микроскопические споры наземных растений.}}
+    {6}
+  \detailevent{\age{Triassic}}{4.52}{extinction}
+    {\localized{End-Permian mass extinction}{Массовое вымирание в конце перми}}
+    {\localized{Most marine species, including the last trilobites, disappear.}
+      {Исчезает большинство морских видов, в том числе последние трилобиты.}}
+    {7}
+  \detailevent{\age{Paleogene}}{2.25}{extinction}
+    {\localized{End-Cretaceous mass extinction}{Массовое вымирание в конце мела}}
+    {\localized{An asteroid impact wipes out many species, including all non-avian dinosaurs.}
+      {После падения астероида исчезает множество видов, в том числе все нептичьи динозавры.}}
+    {7}
+  % The Jebel Irhoud estimate is 315 ± 34 ka. The label rounds it to 0.3 Ma.
+  \detailevent[1]{0.315}{0.50}{event}
+    {\localized{\textit{Homo sapiens}}{Человек разумный (\textit{Homo sapiens})}}
+    {\localized{Early fossils from Jebel Irhoud, Morocco.}
+      {Ранние находки из Джебель-Ирхуда (Марокко).}}
+    {8}
+\end{tikzpicture}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{0.5pt}\par}
+\vspace{1mm}
+\begin{guidesources}
+  \sffamily
+  \href{https://stratigraphy.org/ICSchart/ChronostratChart2026-06.pdf}{\localized
+    {International Chronostratigraphic Chart, ICS v2026/06}
+    {Международная стратиграфическая шкала, ICS v2026/06}}\par
+  [1] \href{https://doi.org/10.1111/gbi.12610}{Baumgartner et al. (2024)},
+      \href{https://journals.sagepub.com/doi/10.1177/15311074261454242}{Bell \& Fournier (2026)}
+  \enspace [2] \href{https://doi.org/10.1038/nature07381}{Rasmussen et al. (2008)}
+  \enspace [3] \href{https://doi.org/10.1038/s41586-026-10533-4}{Lechte et al. (2026)}\par
+  [4] \href{https://doi.org/10.1111/brv.13014}{Mussini \& Dunn (2024)}
+  \enspace [5] \href{https://doi.org/10.1017/pab.2024.21}{Mitchell \& Pates (2025)},
+      \href{https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins}{%
+        \localized{Smithsonian (early animals)}{Смитсоновский музей (ранние животные)}}\par
+  [6] \href{https://eprints.whiterose.ac.uk/id/eprint/106/1/wellmanch1.pdf}{Wellman et al. (2003)},
+      \href{https://doi.org/10.1111/j.1469-8137.2010.03433.x}{Rubinstein et al. (2010)}
+  \enspace [7] \href{https://naturalhistory.si.edu/education/teaching-resources/paleontology/extinction-over-time}{%
+    \localized{Smithsonian (extinctions)}{Смитсоновский музей (вымирания)}}\par
+  [8] \href{https://doi.org/10.1038/nature22336}{Hublin et al. (2017)},
+      \href{https://doi.org/10.1038/nature22335}{Richter et al. (2017)}\par
+\end{guidesources}
+\end{document}

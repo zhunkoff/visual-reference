@@ -1,0 +1,83 @@
+section = "geography-nature"
+related = "geologic-time-scale"
+
+[en]
+title = "History of life on Earth"
+description = "Microbial life was already present about 3.5 billion years ago. Two linked time scales place early microbes, the diversification of animals, mass extinctions, and early Homo sapiens fossils in Earth’s history."
+alt = """
+The first linear scale reads from left to right and covers 4,567 million years, from the Hadean to the present. Dresser stromatolites record early microbial life about 3,500 million years ago, while the age of life’s origin is unknown. Atmospheric oxygen rose around 2,450 to 2,320 million years ago, and early eukaryote fossils date from about 1,750 to 1,400 million years ago. An outline highlights the last roughly 635 million years.
+The second linear scale reads from top to bottom. A geologic band shows the Ediacaran and the Paleozoic, Mesozoic, and Cenozoic eras. Markers show Ediacaran biota around 575 million years ago, Cambrian animal diversification around 520, and Ordovician land-plant spores around 472. The end-Permian and end-Cretaceous mass extinctions are marked around 252 and 66 million years ago. Just above the present, a marker dates early Homo sapiens fossils from Jebel Irhoud, Morocco, to about 0.3 million years ago (300,000 years).
+"""
+
+[ru]
+title = "История жизни на Земле"
+description = "Микробная жизнь существовала уже около 3,5 млрд лет назад. Две связанные шкалы показывают, когда жили ранние микробы, когда росло разнообразие животных, когда происходили массовые вымирания и к какому времени относятся ранние находки Homo sapiens."
+alt = """
+Первая линейная шкала читается слева направо и охватывает 4 567 млн лет, от хадея до наших дней. Строматолиты формации Дрессер свидетельствуют о микробной жизни около 3 500 млн лет назад. Когда возникла жизнь, неизвестно. Содержание кислорода в атмосфере выросло примерно 2 450–2 320 млн лет назад. Возраст находок ранних эукариот составляет примерно 1 750–1 400 млн лет. Рамкой выделены последние примерно 635 млн лет.
+Вторая линейная шкала читается сверху вниз. Геологическая полоса показывает эдиакар, палеозойскую, мезозойскую и кайнозойскую эры. На шкале отмечены эдиакарская биота около 575 млн лет назад, кембрийское разнообразие животных около 520 млн лет назад и ордовикские споры наземных растений около 472 млн лет назад. Массовые вымирания в конце перми и мела обозначены около 252 и 66 млн лет назад соответственно. У самого нуля отмечены ранние находки человека разумного из Джебель-Ирхуда (Марокко) возрастом около 0,3 млн лет (300 тыс. лет).
+"""
+
+[[sources]]
+url = "https://stratigraphy.org/ICSchart/ChronostratChart2026-06.pdf"
+en = "International Commission on Stratigraphy, International Chronostratigraphic Chart v2026/06 — geologic boundaries"
+ru = "Международная комиссия по стратиграфии, Международная стратиграфическая шкала v2026/06 — геологические границы"
+
+[[sources]]
+url = "https://doi.org/10.1111/gbi.12610"
+en = "Baumgartner et al. (2024) — stromatolites of the Dresser Formation"
+ru = "Baumgartner и др. (2024) — строматолиты формации Дрессер"
+
+[[sources]]
+url = "https://journals.sagepub.com/doi/10.1177/15311074261454242"
+en = "Bell and Fournier (2026) — earliest evidence for life and its interpretation"
+ru = "Bell и Fournier (2026) — ранние свидетельства жизни и их интерпретация"
+
+[[sources]]
+url = "https://doi.org/10.1038/nature07381"
+en = "Rasmussen et al. (2008) — age of the rise in atmospheric oxygen"
+ru = "Rasmussen и др. (2008) — датировка роста содержания кислорода в атмосфере"
+
+[[sources]]
+url = "https://doi.org/10.1038/s41586-026-10533-4"
+en = "Lechte et al. (2026) — age and environments of early eukaryote fossils"
+ru = "Lechte и др. (2026) — возраст и среда обитания ранних ископаемых эукариот"
+
+[[sources]]
+url = "https://doi.org/10.1111/brv.13014"
+en = "Mussini and Dunn (2024) — Ediacaran biota and its fossil record"
+ru = "Mussini и Dunn (2024) — эдиакарская биота и её ископаемые остатки"
+
+[[sources]]
+url = "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins"
+en = "Smithsonian National Museum of Natural History — early life and the origins of animals"
+ru = "Смитсоновский национальный музей естественной истории — ранняя жизнь и происхождение животных"
+
+[[sources]]
+url = "https://doi.org/10.1017/pab.2024.21"
+en = "Mitchell and Pates (2025) — diversification across the Ediacaran–Cambrian transition"
+ru = "Mitchell и Pates (2025) — рост разнообразия животных на переходе от эдиакара к кембрию"
+
+[[sources]]
+url = "https://eprints.whiterose.ac.uk/id/eprint/106/1/wellmanch1.pdf"
+en = "Wellman et al. (2003) — Ordovician plant fragments containing spores"
+ru = "Wellman и др. (2003) — ордовикские остатки растений со спорами"
+
+[[sources]]
+url = "https://doi.org/10.1111/j.1469-8137.2010.03433.x"
+en = "Rubinstein et al. (2010) — Ordovician spores from Argentina"
+ru = "Rubinstein и др. (2010) — ордовикские споры из Аргентины"
+
+[[sources]]
+url = "https://naturalhistory.si.edu/education/teaching-resources/paleontology/extinction-over-time"
+en = "Smithsonian National Museum of Natural History — mass extinctions"
+ru = "Смитсоновский национальный музей естественной истории — массовые вымирания"
+
+[[sources]]
+url = "https://doi.org/10.1038/nature22336"
+en = "Hublin et al. (2017) — early Homo sapiens fossils from Jebel Irhoud, Morocco"
+ru = "Hublin и др. (2017) — ранние находки Homo sapiens из Джебель-Ирхуда (Марокко)"
+
+[[sources]]
+url = "https://doi.org/10.1038/nature22335"
+en = "Richter et al. (2017) — age of the Jebel Irhoud finds"
+ru = "Richter и др. (2017) — датировка находок из Джебель-Ирхуда"
