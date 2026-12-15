@@ -1,0 +1,48 @@
+section = "human-health"
+
+[en]
+title = "The human spine"
+description = "A side view of the five spinal regions and their curves, with vertebral labels and a close-up of the disc between L4 and L5."
+alt = """
+A schematic side view of an adult spine faces left. From top to bottom it shows the cervical region (C1–C7), thoracic region (T1–T12), lumbar region (L1–L5), sacrum (five fused vertebrae, S1–S5), and coccyx (four segments shown, with variable number and fusion).
+Four short arcs show the normal curvatures. The cervical and lumbar lordoses (secondary) are convex anteriorly. The thoracic and sacrococcygeal kyphoses (primary) are convex posteriorly. All four help maintain balance and absorb shock.
+Three cervical vertebrae have distinct names. C1 is the atlas, C2 is the axis (also called the epistropheus), and C7 is the vertebra prominens, named for its long spinous process.
+A sagittal section through the L4–L5 disc shows it between the two vertebral bodies. Layers of fibres form its outer ring, the annulus fibrosus, around the gel-like nucleus pulposus. The disc distributes compressive load and changes shape slightly as the spine moves.
+There are usually 23 intervertebral discs, from C2–C3 to L5–S1. C1, the atlas, rotates around the dens of C2, the axis, without a disc between them. The fused levels of the sacrum lack separate discs, and joints in the coccyx may be fused.
+"""
+
+[ru]
+title = "Позвоночник человека"
+description = "Пять отделов позвоночника и его изгибы на виде сбоку, обозначения позвонков и увеличенный разрез диска между L4 и L5."
+alt = """
+Схема позвоночника взрослого человека, вид сбоку, передняя сторона слева. Сверху вниз показаны шейный (C1–C7), грудной (T1–T12) и поясничный (L1–L5) отделы, крестец (пять сросшихся позвонков S1–S5) и копчик (показаны четыре сегмента, их число и степень сращения различаются).
+Четыре короткие дуги показывают нормальные изгибы. Шейный и поясничный лордозы (вторичные) выпуклы вперёд, грудной и крестцово-копчиковый кифозы (первичные) — назад. Все четыре поддерживают равновесие и смягчают толчки.
+Три шейных позвонка имеют особые названия. C1 — атлант, C2 — осевой позвонок (эпистрофей), C7 — выступающий позвонок, названный так из-за длинного остистого отростка.
+На сагиттальном разрезе диск L4–L5 расположен между телами двух позвонков. Слои волокон образуют наружное фиброзное кольцо вокруг гелеобразного студенистого ядра. Диск распределяет нагрузку при сжатии и немного меняет форму при движении позвоночника.
+Обычно у взрослого 23 межпозвонковых диска, от C2–C3 до L5–S1. Атлант (C1) поворачивается вокруг зуба осевого позвонка (C2), диска между ними нет. Между сросшимися позвонками крестца отдельных дисков нет. Сочленения между копчиковыми сегментами могут срастаться.
+"""
+
+[[sources]]
+url = "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+en = "OpenStax, Anatomy and Physiology 2e, §7.3 The Vertebral Column"
+ru = "OpenStax, «Анатомия и физиология», 2-е изд., §7.3 «Позвоночник»"
+
+[[sources]]
+url = "https://www.ncbi.nlm.nih.gov/books/NBK470583/"
+en = "Waxenbaum et al., Intervertebral Discs (StatPearls, NCBI Bookshelf)"
+ru = "Waxenbaum и др., «Межпозвонковые диски» (StatPearls, NCBI Bookshelf)"
+
+[[sources]]
+url = "https://cumming.ucalgary.ca/sites/default/files/teams/122/education/neurosurgery/spine1-aa-anatomy-and-biomech-of-the-c-spine.pdf"
+en = "University of Calgary, Anatomy and Biomechanics of the Cervical Spine (PDF)"
+ru = "Университет Калгари, «Анатомия и биомеханика шейного отдела позвоночника» (PDF)"
+
+[[sources]]
+url = "https://static1.squarespace.com/static/669598fd52f64700fa511b29/t/682391d76c3a8a50e3282f2e/1747161560521/FIPAT-TA2-Part-2.pdf#page=22"
+en = "FIPAT, Terminologia Anatomica, 2nd ed., Part II, p. 42 (PDF)"
+ru = "FIPAT, «Международная анатомическая терминология», 2-е изд., ч. II, с. 42 (PDF)"
+
+[[sources]]
+url = "https://pubmed.ncbi.nlm.nih.gov/23192732/"
+en = "Woon et al., CT morphology and morphometry of the normal adult coccyx (2013)"
+ru = "Woon и др., морфология и морфометрия копчика взрослого человека по данным КТ (2013)"
