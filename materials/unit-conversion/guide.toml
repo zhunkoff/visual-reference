@@ -1,0 +1,50 @@
+section = "physics-measurement"
+
+[en]
+title = "Measures on a line"
+description = "Read metric and U.S. customary units on paired scales for length, mass, liquid volume, temperature, area, speed, and pressure."
+alt = """
+Each scale shows U.S. customary values above the line and metric values below. Vertically aligned marks give equivalent values. The symbol ≈ indicates rounding, oz indicates mass, and fl oz indicates liquid volume.
+The ruler pairs 1 in with 2.54 cm, 1 ft with 30.48 cm, 2 ft with 60.96 cm, and 1 yd with 91.44 cm. There are 12 in in 1 ft and 3 ft in 1 yd. On the road scale, ¼ mi is about 402 m, ½ mi about 805 m, ¾ mi about 1 207 m, and 1 mi equals 1.609344 km. One mile equals 5 280 ft and 1 km equals 1 000 m.
+The mass scale pairs 1, 4 and 8 oz with approximately 28, 113 and 227 g, and 1, 1½ and 2 lb with approximately 454, 680 and 907 g. Exactly, 1 oz = 28.349523125 g and 1 lb = 0.45359237 kg. There are 16 oz in 1 lb, 1 000 g in 1 kg, and 1 000 mg in 1 g.
+The U.S. liquid scale pairs 1 and 8 fl oz with about 29.57 and 236.59 mL, 1 pt with 473.18 mL, 24 fl oz with 709.76 mL, and 1 qt with 946.35 mL. One U.S. pint holds 16 fl oz, one U.S. quart holds 2 pt, and one liter holds 1 000 mL. On the gallon scale, 1 U.S. gal is exactly 3.785411784 L and 1 UK gal is exactly 4.54609 L. The U.S. gallon holds 4 U.S. qt or 128 U.S. fl oz. A UK pint holds 20 UK fl oz and a UK gallon holds 160 UK fl oz.
+The temperature scale pairs −40, 32, 68, 104 and 212 °F with −40, 0, 20, 40 and 100 °C. Water freezes near 0 °C and boils near 100 °C at standard atmospheric pressure. To convert from Celsius, multiply by 9/5 then add 32. To convert from Fahrenheit, subtract 32 then multiply by 5/9. For instance, (68 − 32) × 5/9 = 20.
+The small scales pair 1 and 2 ft² with about 0.093 and 0.186 m², 30 and 60 mi/h with about 48.3 and 96.6 km/h, and 15 and 30 psi with about 103 and 207 kPa. The factors shown are 1 ft² = 0.09290304 m², 1 mi/h = 1.609344 km/h and 1 psi ≈ 6.895 kPa.
+"""
+
+[ru]
+title = "Меры на шкале"
+description = "Парные шкалы метрических и американских единиц для длины, массы, жидкого объёма, температуры, площади, скорости и давления."
+alt = """
+На шкалах американские единицы стоят над осью, метрические — под ней. Отметки на одной вертикали показывают одну и ту же величину. Знак ≈ означает округление. Обозначение oz относится к массе, fl oz — к жидкому объёму.
+На линейке 1 дюйму (in) соответствуют 2,54 см, 1 футу (ft) — 30,48 см, 2 футам — 60,96 см, 1 ярду (yd) — 91,44 см. В футе 12 дюймов, в ярде 3 фута. На шкале расстояний ¼ мили (mi) соответствует примерно 402 м, ½ мили — 805 м, ¾ мили — 1 207 м, а 1 миля равна 1,609344 км. В миле 5 280 футов, в километре 1 000 м.
+На шкале массы 1, 4 и 8 унциям соответствуют примерно 28, 113 и 227 г, а 1, 1½ и 2 фунтам (lb) — примерно 454, 680 и 907 г. Точные значения — 1 oz = 28,349523125 г и 1 lb = 0,45359237 кг. В фунте 16 унций, в килограмме 1 000 г, в грамме 1 000 мг.
+На американской шкале жидких мер 1 и 8 жидким унциям соответствуют примерно 29,57 и 236,59 мл, 1 пинте (pt) — 473,18 мл, 24 жидким унциям — 709,76 мл, 1 кварте (qt) — 946,35 мл. В пинте 16 жидких унций, в кварте 2 пинты, в литре 1 000 мл. На общей шкале американский галлон равен точно 3,785411784 л, британский — 4,54609 л. В американском галлоне 4 американские кварты или 128 американских жидких унций. В британской пинте 20 британских жидких унций, в британском галлоне 160.
+На температурной шкале отметкам −40, 32, 68, 104 и 212 °F соответствуют −40, 0, 20, 40 и 100 °C. При нормальном атмосферном давлении вода замерзает около 0 °C и кипит около 100 °C. Для перевода из градусов Цельсия умножьте значение на 9/5, затем прибавьте 32. Для обратного перевода сначала вычтите 32, затем умножьте на 5/9. Например, (68 − 32) × 5/9 = 20.
+На малых шкалах 1 и 2 ft² соответствуют примерно 0,093 и 0,186 м², 30 и 60 mi/h — примерно 48,3 и 96,6 км/ч, 15 и 30 psi — примерно 103 и 207 кПа. Коэффициенты перевода дают соотношения 1 ft² = 0,09290304 м², 1 mi/h = 1,609344 км/ч и 1 psi ≈ 6,895 кПа.
+"""
+
+[[sources]]
+url = "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8"
+en = "NIST SP 811, Appendix B.8 · conversion factors"
+ru = "NIST SP 811, приложение B.8 · коэффициенты перевода"
+
+[[sources]]
+url = "https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf"
+en = "NIST Handbook 44 (2026), Appendix C · exact definitions and equivalents"
+ru = "NIST Handbook 44 (2026), приложение C · точные определения и соотношения"
+
+[[sources]]
+url = "https://www.nist.gov/pml/owm/metric-si/unit-conversion/approximate-conversions-us-customary-measures-metric"
+en = "NIST · U.S. customary to metric, practical rounding"
+ru = "NIST · перевод американских единиц в метрические, практические округления"
+
+[[sources]]
+url = "https://www.legislation.gov.uk/uksi/1995/1804/schedule/made"
+en = "UK Units of Measurement Regulations 1995, Schedule · imperial gallon"
+ru = "Великобритания, Правила о единицах измерения 1995 года, приложение · имперский галлон"
+
+[[sources]]
+url = "https://www.nist.gov/pml/owm/si-units-temperature"
+en = "NIST · SI units, temperature equations and fixed points"
+ru = "NIST · единицы СИ, формулы перевода и опорные точки температуры"
