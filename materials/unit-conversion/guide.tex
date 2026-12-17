@@ -1,0 +1,256 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=13mm,vmargin=8mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{1D2E2B}
+\definecolor{muted}{HTML}{4D5C56}
+\definecolor{customary}{HTML}{973F2C}
+\definecolor{metric}{HTML}{12665D}
+\definecolor{imperial}{HTML}{635078}
+\definecolor{rule}{HTML}{CBD5CC}
+\definecolor{axis}{HTML}{647970}
+\definecolor{wash}{HTML}{F4F4ED}
+
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Measures on a line}{Меры на шкале}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\newcommand{\decimal}[2]{#1\localized{.}{,}#2}
+\newcommand{\cm}{\localized{cm}{см}}
+\newcommand{\metres}{\localized{m}{м}}
+\newcommand{\km}{\localized{km}{км}}
+\newcommand{\grams}{\localized{g}{г}}
+\newcommand{\kg}{\localized{kg}{кг}}
+\newcommand{\ml}{\localized{mL}{мл}}
+\newcommand{\litres}{\localized{L}{л}}
+\newcommand{\customaryink}{customary}
+
+\tikzset{
+  left label/.style={anchor=base west},
+  right label/.style={anchor=base east},
+  section title/.style={left label,font=\rmfamily\bfseries\fontsize{17}{20}\selectfont},
+  annotation/.style={font=\fontsize{9}{12}\selectfont,text=muted},
+  scale label/.style={font=\bfseries\fontsize{9.25}{12}\selectfont},
+}
+
+\newcommand{\sectionrule}[1]{%
+  \draw[rule,line width=.75bp] (0,#1) -- (521,#1);
+  \draw[metric,line width=1.6bp] (0,#1) -- (22,#1);
+}
+\newcommand{\sectiontitle}[2]{%
+  \sectionrule{#1}
+  \node[section title] at (0,{#1+22}) {#2};
+}
+\newcommand{\sidecaption}[3]{%
+  \node[anchor=north west,align=left,annotation] at (0,#1) {\textbf{#2}\\#3};
+}
+
+% Each scale uses a single linear mapping for both rows. Tick values are in
+% the same unit within an axis, regardless of how its labels are written.
+% The arguments are the y coordinate, left and right edges, and value range.
+\newenvironment{measureaxis}[5]{%
+  \begin{scope}[shift={(#2,#1)}]
+    \def\axisminimum{#4}%
+    \pgfmathsetmacro{\axisfactor}{(#3-#2)/(#5-(#4))}%
+    \draw[axis,line width=.8bp] (0,0) -- ({#3-#2},0);
+}{\end{scope}}
+
+\newcommand{\tickposition}[1]{%
+  \pgfmathsetmacro{\tickx}{\axisfactor*(#1-(\axisminimum))}%
+}
+\newcommand{\minorticks}[1]{%
+  \foreach \value in {#1}{%
+    \tickposition{\value}
+    \draw[axis,line width=.45bp] (\tickx,-2.4) -- (\tickx,2.4);
+  }%
+}
+\newcommand{\zerotick}{%
+  \draw[axis,line width=.8bp] (0,-5) -- (0,5);
+  \node[right label,annotation] at (-7,3) {0};
+}
+\newcommand{\squaremark}[3]{%
+  \draw[#3,line width=.75bp] ({#1-2},{#2-2}) rectangle ({#1+2},{#2+2});
+}
+\newcommand{\dotmark}[3]{\fill[#3] (#1,#2) circle [radius=1.8bp];}
+% A mark can be aligned at the right edge of a scale without moving its tick.
+\newcommand{\pairedtick}[4][base]{%
+  \tickposition{#2}
+  \draw[\customaryink,line width=.95bp] (\tickx,0) -- (\tickx,-8);
+  \squaremark{\tickx}{-8}{\customaryink}
+  \node[anchor=#1,scale label,text=\customaryink] at (\tickx,-14) {#3};
+  \draw[metric,line width=.95bp] (\tickx,0) -- (\tickx,6);
+  \dotmark{\tickx}{6}{metric}
+  \node[anchor=#1,scale label,text=metric] at (\tickx,20) {#4};
+}
+
+% The compact scales share a midpoint and a right-aligned maximum label.
+\newcommand{\smallscale}[7]{%
+  \begin{scope}[shift={(#1,0)},scale label/.style={font=\bfseries\fontsize{8.3}{11}\selectfont}]
+    \node[section title] at (0,640) {#2};
+    \begin{measureaxis}{674}{0}{164}{0}{4}
+      \minorticks{0,1,3}
+      \node[left label,annotation] at (2,20) {0};
+      \pairedtick{2}{#3}{#4}
+      \pairedtick[base east]{4}{#5}{#6}
+    \end{measureaxis}
+    \node[left label,annotation] at (0,714) {#7};
+  \end{scope}%
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\sffamily\color{ink}
+\noindent
+\begin{tikzpicture}[x=1bp,y=-1bp,line cap=round,every node/.style={inner sep=0pt}]
+  \path[use as bounding box] (0,0) rectangle (521,720);
+  \fill[wash] (0,0) rectangle (521,94);
+  \node[left label,font=\rmfamily\fontsize{42}{48}\selectfont] at (12,43)
+    {\textbf{\localized{Measures}{Меры}} \textit{\textcolor{metric}{\localized{on a line}{на шкале}}}};
+  \node[left label,font=\bfseries\fontsize{12}{14}\selectfont] at (12,65)
+    {\localized{Metric and U.S. customary units}{Метрические и американские единицы}};
+  \node[right label,annotation] at (509,65)
+    {\localized{oz for mass · fl oz for volume}{oz — масса · fl oz — объём}};
+  \squaremark{14}{81}{customary}
+  \node[left label,annotation,text=customary] at (22,84)
+    {\localized{U.S. units above}{Меры США сверху}};
+  \dotmark{143}{81}{metric}
+  \node[left label,annotation,text=metric] at (151,84)
+    {\localized{Metric units below}{Метрические снизу}};
+  \node[right label,annotation] at (509,84)
+    {\localized{≈ Rounded value}{≈ Округлённое значение}};
+
+  \sectiontitle{106}{\localized{Length}{Длина}}
+  \sidecaption{140}{\localized{Ruler}{Линейка}}{1\,ft = 12\,in\\1\,yd = 3\,ft}
+  \begin{measureaxis}{151}{133}{512}{0}{36}
+    \minorticks{1,...,35}
+    \zerotick
+    \pairedtick{1}{1\,in}{\decimal{2}{54}\,\cm}
+    \pairedtick{12}{1\,ft}{\decimal{30}{48}\,\cm}
+    \pairedtick{24}{2\,ft}{\decimal{60}{96}\,\cm}
+    \pairedtick[base east]{36}{1\,yd}{\decimal{91}{44}\,\cm}
+  \end{measureaxis}
+
+  \sidecaption{200}{\localized{Road distance}{Расстояние}}{1\,mi = 5\,280\,ft\\1\,\km = 1\,000\,\metres}
+  \begin{measureaxis}{212}{133}{512}{0}{8}
+    \minorticks{1,...,7}
+    \zerotick
+    \pairedtick{2}{¼\,mi}{≈402\,\metres}
+    \pairedtick{4}{½\,mi}{≈805\,\metres}
+    \pairedtick{6}{¾\,mi}{≈1\,207\,\metres}
+    \pairedtick[base east]{8}{1\,mi}{\decimal{1}{609344}\,\km}
+  \end{measureaxis}
+
+  \sectiontitle{244}{\localized{Mass}{Масса}}
+  \sidecaption{275}{1\,lb = 16\,oz}{1\,\kg = 1\,000\,\grams\\1\,\grams = 1\,000\,\localized{mg}{мг}}
+  \begin{measureaxis}{285}{133}{512}{0}{32}
+    \minorticks{2,4,...,30}
+    \zerotick
+    \pairedtick{1}{1\,oz}{≈28\,\grams}
+    \pairedtick{4}{4\,oz}{≈113\,\grams}
+    \pairedtick{8}{8\,oz}{≈227\,\grams}
+    \pairedtick{16}{1\,lb}{≈454\,\grams}
+    \pairedtick{24}{1½\,lb}{≈680\,\grams}
+    \pairedtick[base east]{32}{2\,lb}{≈907\,\grams}
+  \end{measureaxis}
+  \node[left label,annotation] at (133,322) {1\,oz = \decimal{28}{349523125}\,\grams};
+  \node[right label,annotation] at (512,322) {1\,lb = \decimal{0}{45359237}\,\kg};
+
+  \sectiontitle{334}{\localized{Liquid volume}{Жидкий объём}}
+  \sidecaption{368}{\localized{U.S. liquid units}{Жидкие меры США}}
+    {1\,pt = 16\,fl oz\\1\,qt = 2\,pt\\1\,\litres = 1\,000\,\ml}
+  \begin{measureaxis}{384}{133}{512}{0}{32}
+    \minorticks{1,...,31}
+    \zerotick
+    \pairedtick{1}{1\,fl oz}{≈\decimal{29}{57}\,\ml}
+    \pairedtick{8}{8\,fl oz}{≈\decimal{236}{59}\,\ml}
+    \pairedtick{16}{1\,pt}{≈\decimal{473}{18}\,\ml}
+    \pairedtick{24}{24\,fl oz}{≈\decimal{709}{76}\,\ml}
+    \pairedtick[base east]{32}{1\,qt}{≈\decimal{946}{35}\,\ml}
+  \end{measureaxis}
+
+  \sidecaption{434}{\localized{Gallons}{Галлоны}}
+    {\localized{1 U.S. gal}{1 gal США} = 4\,qt = 128\,fl oz\\
+     \localized{1 UK pt = 20 UK fl oz}{1 брит. pt = 20 брит. fl oz}\\
+     \localized{1 UK gal = 160 UK fl oz}{1 брит. gal = 160 брит. fl oz}}
+  \begin{measureaxis}{453}{133}{512}{0}{4.54609}
+    \minorticks{0,.5,...,4.5}
+    \node[left label,annotation] at (4,20) {0};
+    \foreach \value in {1,2}{%
+      \tickposition{\value}
+      \node[anchor=base,annotation] at (\tickx,20) {\value\,\litres};
+    }
+    \pairedtick[base east]{3.785411784}{\localized{1 U.S. gal}{1 gal США}}{\decimal{3}{785411784}\,\litres}
+    \renewcommand{\customaryink}{imperial}
+    \pairedtick[base east]{4.54609}{\localized{1 UK gal}{1 брит. gal}}{\decimal{4}{54609}\,\litres}
+  \end{measureaxis}
+
+  \sectiontitle{493}{\localized{Temperature}{Температура}}
+  \sidecaption{527}{\localized{Same temperature}{Та же температура}}{\localized{Water at 1 atm}{Вода при 1 атм}}
+  \begin{measureaxis}{540}{133}{512}{-40}{100}
+    \minorticks{-30,-20,...,90}
+    \pairedtick{-40}{−40\,°F}{−40\,°C}
+    \pairedtick{0}{32\,°F}{0\,°C}
+    \pairedtick{20}{68\,°F}{20\,°C}
+    \pairedtick{40}{104\,°F}{40\,°C}
+    \pairedtick[base east]{100}{212\,°F}{100\,°C}
+    \tickposition{0}
+    \node[anchor=base,annotation] at (\tickx,35)
+      {\localized{freezes near 0\,°C}{замерзает около 0\,°C}};
+    \tickposition{100}
+    \node[right label,annotation] at (\tickx,35)
+      {\localized{boils near 100\,°C}{кипит около 100\,°C}};
+  \end{measureaxis}
+  \node[left label,annotation] at (0,598)
+    {\localized{Example}{Пример}\quad (68 − 32) × 5/9 = 20};
+  \node[left label,scale label,text=customary] at (165,598) {°F = °C × 9/5 + 32};
+  \node[right label,scale label,text=metric] at (512,598) {°C = (°F − 32) × 5/9};
+
+  \sectionrule{617}
+  \smallscale{0}{\localized{Area}{Площадь}}
+    {1\,ft²}{≈\decimal{0}{093}\,\localized{m²}{м²}}{2\,ft²}{≈\decimal{0}{186}\,\localized{m²}{м²}}
+    {1\,ft² = \decimal{0}{09290304}\,\localized{m²}{м²}}
+  \smallscale{178}{\localized{Speed}{Скорость}}
+    {30\,mi/h}{≈\decimal{48}{3}\,\localized{km/h}{км/ч}}{60\,mi/h}{≈\decimal{96}{6}\,\localized{km/h}{км/ч}}
+    {1\,mi/h = \decimal{1}{609344}\,\localized{km/h}{км/ч}}
+  \smallscale{356}{\localized{Pressure}{Давление}}
+    {15\,psi}{≈103\,\localized{kPa}{кПа}}{30\,psi}{≈207\,\localized{kPa}{кПа}}
+    {1\,psi ≈ \decimal{6}{895}\,\localized{kPa}{кПа}}
+\end{tikzpicture}\par
+
+\vfill
+{\color{rule}\hrule height .45pt}
+\vspace{1.4mm}
+\begin{guidesources}
+\textbf{\localized{Sources}{Источники}}\quad
+\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{NIST SP 811 B.8}
+\enspace
+\href{https://www.nist.gov/system/files/documents/2025/12/30/appc-26-HB44-20251222.pdf}{NIST HB 44 C (2026)}
+\enspace
+\href{https://www.nist.gov/pml/owm/metric-si/unit-conversion/approximate-conversions-us-customary-measures-metric}{NIST (\localized{rounding}{округления})}
+\enspace
+\href{https://www.legislation.gov.uk/uksi/1995/1804/schedule/made}{UK S.I. 1995/1804}
+\enspace
+\href{https://www.nist.gov/pml/owm/si-units-temperature}{NIST (\localized{temperature}{температура})}
+\end{guidesources}
+\end{document}
