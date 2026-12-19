@@ -1,0 +1,47 @@
+section = "electrical-energy"
+
+[en]
+title = "Earthing systems"
+description = "Compare TN-C, TN-S, TN-C-S, TT and IT in low-voltage AC systems. Follow how the supply and equipment enclosures connect to earth through drawings that distinguish PE, N and PEN."
+alt = """
+Five conceptual AC diagrams use the same source, conductive equipment enclosure and earth symbols. Each shows one line conductor (L). A solid line marks L, short dashes mark the neutral conductor (N), a dash and dot mark the protective conductor (PE), and a double line marks PEN, which combines the PE and N functions.
+In TN-C, the source neutral is earthed. A PEN conductor runs throughout the distribution system and bonds the enclosure to the earthed point of the source.
+In TN-S, the source neutral is earthed. The N and PE conductors leave that point separately, with PE connecting the enclosure back to the earthed point.
+In TN-C-S, the source neutral is earthed. A combined PEN conductor runs to the separation point. Beyond it, PE connects to the enclosure and N serves the load.
+In TT, the source neutral and the enclosure connect to electrically independent earth electrodes. A local PE connects the enclosure to the installation electrode.
+In IT, the live parts of the source are isolated from earth in the example, and a local PE earths the enclosure. The source may also be connected to earth through a high impedance.
+The first letter describes the source. T is a direct earth connection and I is isolation from earth or a connection through high impedance. The second letter describes how exposed conductive parts are earthed. T is a local earth connection and N is a connection to the earthed point of the source. C and S describe whether the protective and neutral functions are combined or separate. Local installation rules determine where each arrangement may be used.
+"""
+
+[ru]
+title = "Системы заземления"
+description = "Сравните TN-C, TN-S, TN-C-S, TT и IT в низковольтных системах переменного тока. Схемы показывают связь источника и корпусов оборудования с землёй и различия между PE, N и PEN."
+alt = """
+На пяти принципиальных схемах переменного тока источник, проводящий корпус оборудования и земля обозначены одинаково. На каждой схеме показан один линейный проводник L. Сплошная линия обозначает L, короткие штрихи — нейтральный проводник N, штрих и точка — защитный проводник PE, двойная линия — PEN, совмещающий функции PE и N.
+В TN-C нейтраль источника заземлена. По всей распределительной системе проложен PEN, который связывает корпус с заземлённой точкой источника.
+В TN-S нейтраль источника заземлена. От этой точки раздельно идут N и PE. PE связывает корпус с заземлённой точкой источника.
+В TN-C-S нейтраль источника заземлена. До точки разделения идёт общий PEN. После неё к корпусу идёт PE, а к нагрузке — N.
+В TT нейтраль источника и корпус заземлены через электрически независимые заземлители. Местный PE связывает корпус с заземлителем электроустановки.
+На схеме IT токоведущие части источника изолированы от земли, а местный PE связывает корпус с заземлителем. Возможен также вариант связи источника с землёй через большое полное сопротивление.
+Первая буква описывает связь источника с землёй. T означает прямое заземление, I — изоляцию от земли или связь через большое полное сопротивление. Вторая буква описывает заземление открытых проводящих частей. T означает местное заземление, N — связь с заземлённой точкой источника. C означает совмещение защитной и нейтральной функций, S — их разделение. Допустимость применения каждой системы определяется местными нормами.
+"""
+
+[[sources]]
+url = "https://webstore.iec.ch/en/publication/63699"
+en = "IEC 60364-1:2025, clauses 1.9.1–1.9.2 · classification and AC systems"
+ru = "IEC 60364-1:2025, пп. 1.9.1–1.9.2 · классификация и системы переменного тока"
+
+[[sources]]
+url = "https://protect.gost.ru/gost/details/da5e15d6-8003-4b6e-8afb-6722364cc236"
+en = "GOST 30331.1-2013, clause 312.2 · earthing arrangements and designations"
+ru = "ГОСТ 30331.1-2013, п. 312.2 · типы заземления и их обозначения"
+
+[[sources]]
+url = "https://protect.gost.ru/gost/details/ea6fcbd7-13d2-4fdd-a653-858a784e4a96"
+en = "GOST 33542-2015, clauses 3 and 7.3 · conductor terminology and identification"
+ru = "ГОСТ 33542-2015, разд. 3 и п. 7.3 · термины и обозначения проводников"
+
+[[sources]]
+url = "https://www.electrical-installation.org/enwiki/Definition_of_standardised_earthing_schemes"
+en = "Schneider Electric Electrical Installation Guide · standardised earthing schemes"
+ru = "Руководство Schneider Electric · стандартные схемы заземления"
