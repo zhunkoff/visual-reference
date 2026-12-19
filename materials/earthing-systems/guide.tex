@@ -1,0 +1,221 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[hmargin=10mm,top=9mm,bottom=9mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{203133}
+\definecolor{muted}{HTML}{425456}
+\definecolor{lineink}{HTML}{6B3028}
+\definecolor{neutralink}{HTML}{264D74}
+\definecolor{protectiveink}{HTML}{245C4B}
+\definecolor{casewash}{HTML}{F1F4F2}
+\definecolor{rule}{HTML}{BBC8C5}
+
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{Earthing systems}{Системы заземления}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+\tikzset{
+  equipment/.style={draw=ink,fill=casewash,line width=.7pt,rounded corners=.9mm},
+  line conductor/.style={draw=lineink,line width=1.05pt},
+  neutral conductor/.style={
+    draw=neutralink,line width=1.05pt,dash pattern=on 2.75pt off 1.65pt
+  },
+  protective conductor/.style={
+    draw=protectiveink,line width=1.15pt,
+    dash pattern=on 5pt off 1.7pt on .7pt off 1.7pt
+  },
+  combined conductor/.style={
+    draw=ink,line width=.65pt,double=white,double distance=1.1pt
+  },
+  conductor label/.style={
+    anchor=south,font=\bfseries\fontsize{10}{12}\selectfont,inner sep=.55mm
+  },
+  panel title/.style={anchor=base west,font=\bfseries\fontsize{21}{24}\selectfont},
+  panel note/.style={
+    anchor=north west,align=left,text=muted,font=\fontsize{10.5}{13}\selectfont
+  },
+  column title/.style={anchor=base west,font=\bfseries\fontsize{11}{13}\selectfont},
+  legend text/.style={anchor=base west,text=ink,font=\fontsize{10}{12}\selectfont},
+}
+
+\newcommand{\junction}[2]{\fill[ink] (#1,#2) circle [radius=.72];}
+
+% Ground symbols in separate positions represent separate connections to earth.
+\newcommand{\earthmark}[2]{%
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[ink,line width=.8pt] (-3.1,0) -- (3.1,0)
+      (-2,1.2) -- (2,1.2) (-.9,2.4) -- (.9,2.4);
+  \end{scope}%
+}
+
+% All panels use the same AC source and enclosure. The paths at y=9 and y=18
+% terminate at the load. The bond to its enclosure is drawn separately.
+\newcommand{\circuitframe}{%
+  \draw[equipment] (0,3) rectangle (24,24);
+  \draw[equipment] (100,3) rectangle (126,26);
+  \draw[ink,line width=.7pt] (12,13.5) circle [radius=5];
+  \draw[ink,line width=.8pt] (8.5,13.5)
+    .. controls (10,9.5) and (11,9.5) .. (12,13.5)
+    .. controls (13,17.5) and (14,17.5) .. (15.5,13.5);
+  \draw[ink,line width=.6pt,fill=white,rounded corners=.5mm]
+    (113,6.6) rectangle (121,20.4);
+  \draw[line conductor] (24,9) -- (113,9);
+  \node[conductor label,text=lineink] at (70,9) {L};
+}
+\newcommand{\sourceearth}{%
+  \draw[ink,line width=.85pt] (31,18) -- (31,30);
+  \earthmark{31}{30}%
+  \junction{31}{18}%
+}
+\newcommand{\localearth}{%
+  \draw[protective conductor] (100,24) -- (87,24) -- (87,30);
+  \node[conductor label,text=protectiveink] at (93.5,24) {PE};
+  \earthmark{87}{30}%
+  \junction{100}{24}%
+}
+\newcommand{\neutralpath}{%
+  \draw[neutral conductor] (24,18) -- (113,18);
+  \node[conductor label,text=neutralink] at (69,18) {N};
+}
+\newenvironment{schemepanel}[3]{%
+  \begin{scope}[shift={(0,#1)}]
+    \draw[rule,line width=.55pt] (0,0) -- (190,0);
+    \node[panel title] at (0,12) {#2};
+    \node[panel note] at (0,15) {#3};
+    \begin{scope}[shift={(55,0)}]
+      \circuitframe
+}{%
+    \end{scope}
+  \end{scope}
+}
+\newcommand{\wirekey}[4]{%
+  \draw[#2] (0,{#1-1}) -- (12,{#1-1});
+  \node[legend text,font=\bfseries\fontsize{10}{12}\selectfont] at (15,#1) {#3};
+  \node[legend text] at (28,#1) {#4};
+}
+\newcommand{\letterkey}[3]{%
+  \node[legend text,font=\bfseries\fontsize{10}{12}\selectfont] at (87,#1) {#2};
+  \node[legend text] at (116,#1) {#3};
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+\sffamily
+
+\begin{tikzpicture}[x=1mm,y=-1mm,every node/.style={inner sep=0pt}]
+  \path[use as bounding box] (0,0) rectangle (190,254);
+  \node[anchor=north west,font=\rmfamily\bfseries\fontsize{33}{36}\selectfont]
+    at (0,0) {\guidetitle};
+  \node[anchor=base west,text=muted,font=\fontsize{11}{14}\selectfont] at (0,19)
+    {\localized{Low-voltage AC. One line conductor shown per diagram.}%
+               {Низковольтные системы переменного тока. Показан один линейный проводник.}};
+  \node[anchor=base,text=muted,font=\bfseries] at (67,30)
+    {\localized{Supply source}{Источник питания}};
+  \node[anchor=base,text=muted,font=\bfseries,align=center] at (168,30)
+    {\localized{Conductive enclosure}{Проводящий корпус}};
+
+  \begin{schemepanel}{34}{TN-C}{\localized{PEN throughout\\the distribution system}{PEN по всей\\распределительной сети}}
+    \draw[combined conductor] (24,18) -- (106,18);
+    \node[conductor label] at (69,18) {PEN};
+    % Inside the load enclosure PEN serves the load and bonds the case.
+    \draw[neutral conductor] (106,18) -- (113,18);
+    \draw[protective conductor] (106,18) -- (106,26);
+    \junction{106}{18}
+    \junction{106}{26}
+    \sourceearth
+  \end{schemepanel}
+
+  \begin{schemepanel}{70}{TN-S}{\localized{Separate PE and N\\from the source}{Раздельные PE и N\\от источника}}
+    \neutralpath
+    \draw[protective conductor] (31,24) -- (100,24);
+    \node[conductor label,text=protectiveink] at (69,24) {PE};
+    \sourceearth
+    \junction{31}{24}
+    \junction{100}{24}
+  \end{schemepanel}
+
+  \begin{schemepanel}{106}{TN-C-S}{\localized{Combined PEN, then\\separate PE and N}{Сначала PEN, затем\\раздельные PE и N}}
+    \draw[combined conductor] (24,18) -- (62,18);
+    \draw[neutral conductor] (62,18) -- (113,18);
+    \draw[protective conductor] (62,18) -- (62,24) -- (100,24);
+    \node[conductor label] at (46,18) {PEN};
+    \node[conductor label,text=neutralink] at (84,18) {N};
+    \node[conductor label,text=protectiveink] at (84,24) {PE};
+    \node[anchor=north,text=muted] at (62,27)
+      {\localized{Separation point}{Точка разделения}};
+    \sourceearth
+    \junction{62}{18}
+    \junction{100}{24}
+  \end{schemepanel}
+
+  \begin{schemepanel}{142}{TT}{\localized{Independent source and\\installation electrodes}{Независимые\\заземлители источника\\и установки}}
+    \neutralpath
+    \sourceearth
+    \localearth
+  \end{schemepanel}
+
+  \begin{schemepanel}{178}{IT}{\localized{Source isolated from\\earth or connected via\\high impedance}%
+    {Изоляция источника\\или связь с землёй\\через большой импеданс}}
+    \neutralpath
+    \localearth
+  \end{schemepanel}
+
+  \draw[rule,line width=.55pt] (0,214) -- (190,214);
+  \node[column title] at (0,220) {\localized{Conductors}{Проводники}};
+  \node[column title] at (87,220) {\localized{How to read the letters}{Как читать обозначения}};
+  \wirekey{226}{line conductor}{L}{\localized{Line}{Линейный (фазный)}}
+  \wirekey{231}{neutral conductor}{N}{\localized{Neutral}{Нейтральный}}
+  \wirekey{236}{protective conductor}{PE}{\localized{Protective}{Защитный}}
+  \wirekey{241}{combined conductor}{PEN}{\localized{Combined PE and N}{Совмещает функции PE и N}}
+  \earthmark{6}{244}
+  \node[legend text] at (15,247) {\localized{Earth connection}{Соединение с землёй}};
+
+  \letterkey{226}{\localized{Source}{Источник}}
+    {\localized{\textbf{T} directly earthed}{\textbf{T} прямое заземление}}
+  \letterkey{231}{}
+    {\localized{\textbf{I} isolated or via high impedance}{\textbf{I} изоляция или большой импеданс}}
+  \letterkey{236}{\localized{Enclosure}{Корпус}}
+    {\localized{\textbf{T} local earth}{\textbf{T} местное заземление}}
+  \letterkey{241}{}
+    {\localized{\textbf{N} to the source’s earthed point}{\textbf{N} к заземлённой точке источника}}
+  \letterkey{246}{\localized{PE and N}{PE и N}}
+    {\localized{\textbf{C} combined \enspace \textbf{S} separate}%
+               {\textbf{C} совмещены \enspace \textbf{S} разделены}}
+  \node[legend text] at (87,251)
+    {\localized{Application depends on local rules.}{Применение определяется местными нормами.}};
+\end{tikzpicture}
+
+\begin{guidesources}
+\href{https://webstore.iec.ch/en/publication/63699}%
+  {\localized{IEC 60364-1:2025, clauses 1.9.1–1.9.2}{IEC 60364-1:2025, пп. 1.9.1–1.9.2}} \enspace • \enspace
+\href{https://protect.gost.ru/gost/details/da5e15d6-8003-4b6e-8afb-6722364cc236}%
+  {\localized{GOST 30331.1-2013, clause 312.2}{ГОСТ 30331.1-2013, п. 312.2}} \enspace • \enspace
+\href{https://protect.gost.ru/gost/details/ea6fcbd7-13d2-4fdd-a653-858a784e4a96}%
+  {\localized{GOST 33542-2015, clauses 3 and 7.3}{ГОСТ 33542-2015, разд. 3 и п. 7.3}}\\
+\href{https://www.electrical-installation.org/enwiki/Definition_of_standardised_earthing_schemes}%
+  {\localized{Schneider Electric, Electrical Installation Guide}{Schneider Electric, руководство по проектированию электроустановок}}
+\end{guidesources}
+
+\end{document}
