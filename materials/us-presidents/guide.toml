@@ -1,0 +1,80 @@
+section = "history"
+
+[en]
+title = "U.S. presidents (1789–present)"
+description = "Follow all 47 numbered U.S. presidencies from George Washington to the incumbent. Compare portraits, dates in office, political parties and consecutive terms, with separate entries for nonconsecutive presidencies."
+alt = """
+An A4 chronological portrait roster of the 47 numbered presidencies held by 45 people, as of 22 December 2026. A time-proportional bar above the roster shows the main party of each president. The three columns read downwards, starting respectively with George Washington (1789), Andrew Johnson (1865) and Harry Truman (1945). Each entry shows the official number, portrait, name, accession and departure dates in day.month.year order, and party affiliation. Colors and text identify unaffiliated, Federalist, Democratic-Republican, National Republican, Democratic, Whig, Republican and National Union affiliations. Symbols represent complete elected terms, succession during a term, death in office, resignation or a current term. Notes distinguish the dates of succession and oath-taking for John Tyler, Millard Fillmore and Chester Arthur, and explain the split of the Democratic-Republicans in John Quincy Adams's presidency, Tyler's expulsion from the Whigs, and the 1864 National Union ticket of Lincoln and Andrew Johnson. Grover Cleveland appears as presidents 22 and 24, Donald Trump as presidents 45 and 47. The final entry starts on 20 January 2025 and is ongoing.
+"""
+
+[ru]
+title = "Президенты США (1789–н. в.)"
+description = "Все 47 президентств США от Джорджа Вашингтона до действующего президента. Портреты, даты пребывания в должности, партийная принадлежность и количество последовательных сроков. Президентства с перерывом показаны отдельно."
+alt = """
+Хронологический справочник A4 с портретами 45 человек, занимавших пост президента США в течение 47 пронумерованных президентств, по состоянию на 22 декабря 2026 г. Пропорциональная шкала времени над списком показывает основную партийную принадлежность каждого президента. Три колонки читаются сверху вниз, начиная с Джорджа Вашингтона (1789), Эндрю Джонсона (1865) и Гарри Трумэна (1945). В каждой строке указаны порядковый номер, портрет, имя, даты вступления и окончания в формате день.месяц.год и партийная принадлежность. Цветом и текстом отмечены беспартийные, федералисты, демократы-республиканцы, национальные республиканцы, демократы, виги, республиканцы и Национальный союз. Символы обозначают полный выборный срок, вступление в ходе срока, смерть в должности, отставку или текущий срок. Примечания различают даты вступления и присяги Джона Тайлера, Милларда Филлмора и Честера Артура, поясняют раскол демократов-республиканцев при Джоне Куинси Адамсе, исключение Тайлера из партии вигов, а также выборы 1864 г., в которых Линкольн и Эндрю Джонсон представляли Национальный союз. Гровер Кливленд показан под номерами 22 и 24, Дональд Трамп — под номерами 45 и 47. Последнее президентство началось 20 января 2025 г. и продолжается.
+"""
+
+[[sources]]
+url = "https://www.archives.gov/research/census/presidents"
+en = "U.S. National Archives — presidential dates in office"
+ru = "Национальный архив США — даты президентств"
+
+[[sources]]
+url = "https://www.archives.gov/presidential-records/research/additional-research-resources"
+en = "U.S. National Archives — indexed succession and party affiliations through Calvin Coolidge"
+ru = "Национальный архив США — номера, преемственность и партии до Калвина Кулиджа включительно"
+
+[[sources]]
+url = "https://millercenter.org/president"
+en = "University of Virginia Miller Center — presidential biographies and elections"
+ru = "Миллеровский центр Университета Вирджинии — биографии президентов и выборы"
+
+[[sources]]
+url = "https://history.house.gov/Institution/Presidents-Coinciding/Presidents-Coinciding/"
+en = "U.S. House of Representatives — terms, succession and Congress sessions"
+ru = "Палата представителей США — сроки, преемственность и созывы Конгресса"
+
+[[sources]]
+url = "https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/3_Federal.pdf#page=8"
+en = "Missouri Official Manual 2025–2026, pp. 88–89 — presidents, parties, terms and succession"
+ru = "Официальный справочник штата Миссури за 2025–2026 гг., с. 88–89 — президенты, партии, сроки и преемственность"
+
+[[sources]]
+url = "https://history.house.gov/People/Other-Office/President-Electoral/"
+en = "U.S. House of Representatives — election of John Quincy Adams and his party designations in 1824 and 1828"
+ru = "Палата представителей США — выборы Джона Куинси Адамса и его партии в 1824 и 1828 гг."
+
+[[sources]]
+url = "https://millercenter.org/president/tyler/domestic-affairs"
+en = "Miller Center — Tyler's accession and expulsion from the Whig Party"
+ru = "Миллеровский центр — вступление Тайлера в должность и исключение из партии вигов"
+
+[[sources]]
+url = "https://millercenter.org/president/john-tyler/key-events"
+en = "Miller Center — Tyler's succession on 4 April 1841"
+ru = "Миллеровский центр — вступление Тайлера в должность 4 апреля 1841 г."
+
+[[sources]]
+url = "https://millercenter.org/president/johnson/campaigns-and-elections"
+en = "Miller Center — the National Union ticket and Andrew Johnson's Democratic affiliation"
+ru = "Миллеровский центр — Национальный союз и партийная принадлежность Эндрю Джонсона"
+
+[[sources]]
+url = "https://www.whitehouse.gov/presidents/donald-j-trump/"
+en = "The White House — incumbent president and official numbering"
+ru = "Белый дом — действующий президент и официальный порядковый номер"
+
+[[sources]]
+url = "https://www.loc.gov/free-to-use/presidential-portraits/"
+en = "Library of Congress, Prints & Photographs Division — Presidential Portraits (Free to Use and Reuse, item credits and rights)"
+ru = "Библиотека Конгресса, отдел эстампов и фотографий — портреты президентов (Free to Use and Reuse, авторство и права по каждому портрету)"
+
+[[sources]]
+url = "https://www.loc.gov/pictures/item/2017645542/"
+en = "Library of Congress — Joe Biden, 2013 portrait by David Lienemann, no known restrictions on publication"
+ru = "Библиотека Конгресса — портрет Джо Байдена 2013 г., Дэвид Линеманн, ограничения на публикацию неизвестны"
+
+[[sources]]
+url = "https://www.loc.gov/item/2004664062/"
+en = "Library of Congress, Prints & Photographs Division, Daguerreotypes Collection — Zachary Taylor portrait by Mathew B. Brady, public domain"
+ru = "Библиотека Конгресса, отдел эстампов и фотографий, коллекция дагеротипов — портрет Закари Тейлора, Мэтью Б. Брейди, общественное достояние"

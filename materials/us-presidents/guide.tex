@@ -1,0 +1,231 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=8mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calendar}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+\input{presidents.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{415957}
+\definecolor{rule}{HTML}{B8C6C1}
+\definecolor{rowshade}{HTML}{EFF3F1}
+\definecolor{unaffiliated}{HTML}{606A6A}
+\definecolor{federalist}{HTML}{655081}
+\definecolor{demrep}{HTML}{32645A}
+\definecolor{nationalrep}{HTML}{7C4D71}
+\definecolor{democratic}{HTML}{325F92}
+\definecolor{whig}{HTML}{89632F}
+\definecolor{republican}{HTML}{963F3C}
+\definecolor{nationalunion}{HTML}{6C5A3F}
+\colorlet{adams}{demrep}
+\colorlet{tyler}{whig}
+\colorlet{lincoln}{republican}
+\colorlet{johnson}{democratic}
+
+\newcommand{\partynames}[3]{\expandafter\newcommand\csname party#1\endcsname{\localized{#2}{#3}}}
+\partynames{unaffiliated}{Unaffiliated}{Беспартийный}
+\partynames{federalist}{Federalist}{Федералист}
+\partynames{demrep}{Democratic-Republican}{Дем.-республиканец}
+\partynames{adams}{Dem.-Rep. / \textcolor{nationalrep}{Nat. Rep.}}{Дем.-респ. / \textcolor{nationalrep}{Нац.-респ.}}
+\partynames{democratic}{Democratic}{Демократ}
+\partynames{whig}{Whig}{Виг}
+\partynames{tyler}{Whig / \textcolor{unaffiliated}{unaffiliated}}{Виг / \textcolor{unaffiliated}{беспартийный}}
+\partynames{republican}{Republican}{Республиканец}
+\partynames{lincoln}{Republican / \textcolor{nationalunion}{N. Union}}{Респ. / \textcolor{nationalunion}{Нац. союз}}
+\partynames{johnson}{Democrat / \textcolor{nationalunion}{N. Union}}{Демократ / \textcolor{nationalunion}{Нац. союз}}
+
+\setlength{\parindent}{0pt}
+\newcommand{\guidetitle}{\localized{U.S. presidents}{Президенты США}}
+\newcommand{\coverageend}{2026-12-22}
+\newcommand{\currentlabel}{\localized{present}{н. в.}}
+\hypersetup{
+  pdftitle={\guidetitle\space (1789–\currentlabel)},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+% Match the historical guides' year-proportional overview. The dates come
+% from the same data as the roster. Color shows the main affiliation on entry.
+\newcount\timelinefirst
+\newcount\timelinelast
+\newcount\timelineday
+\pgfcalendardatetojulian{1789-04-30}{\timelinefirst}
+\pgfcalendardatetojulian{\coverageend}{\timelinelast}
+\newcommand{\timelinepoint}[1]{%
+  \pgfcalendardatetojulian{#1}{\timelineday}%
+  \edef\timelinevalue{\fpeval{round(194*(\the\timelineday-\the\timelinefirst)/(\the\timelinelast-\the\timelinefirst),3)}}%
+}
+\newcommand{\coveragechart}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \def\president##1##2##3##4##5##6##7##8{%
+      \timelinepoint{##5}\edef\startx{\timelinevalue}%
+      \if\relax\detokenize{##6}\relax
+        \timelinepoint{\coverageend}%
+      \else
+        \timelinepoint{##6}%
+      \fi
+      \fill[##7] (\startx,0) rectangle (\timelinevalue,4);
+    }%
+    \presidents
+    \foreach \year in {1829,1869,1909,1949,1989} {%
+      \timelinepoint{\year-01-01}%
+      \draw[rule,line width=.4pt] (\timelinevalue,4) -- (\timelinevalue,5.5);
+      \node[font=\sffamily\fontsize{8.2}{9.2}\selectfont,anchor=south,inner sep=0pt]
+        at (\timelinevalue,6) {\year};
+    }
+    \node[font=\sffamily\fontsize{8.2}{9.2}\selectfont,anchor=south west,inner sep=0pt] at (0,6) {1789};
+    \node[font=\sffamily\fontsize{8.2}{9.2}\selectfont,anchor=south east,inner sep=0pt] at (194,6) {2026};
+  \end{tikzpicture}%
+}
+
+% A cell represents one constitutional presidential term, or the relevant
+% portion of a term. The row contains all successive terms for that president.
+\newcommand{\termcell}[2]{%
+  \begingroup\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.35pt}%
+  \fcolorbox{muted}{#1}{\makebox[1.9mm][c]{\rule{0pt}{1.9mm}#2}}\endgroup
+}
+\newcommand{\termC}{\termcell{muted}{}}
+\newcommand{\termS}{\termcell{white}{\hfill\textcolor{muted}{\rule{.95mm}{1.9mm}}}}
+\newcommand{\termD}{\termcell{white}{\raisebox{.1mm}{\sffamily\bfseries\fontsize{6.8}{7}\selectfont ×}}}
+\newcommand{\termR}{\termcell{white}{\raisebox{.1mm}{\sffamily\bfseries\fontsize{5.7}{6}\selectfont\localized{R}{О}}}}
+\newcommand{\termO}{\termcell{white}{}}
+\ExplSyntaxOn
+\NewDocumentCommand{\termsequence}{m}{%
+  \tl_map_inline:nn {#1}{\use:c {term##1}\kern .35mm}%
+}
+\ExplSyntaxOff
+\newcommand{\termlegend}{%
+  \termC\,\localized{Full elected term}{Полный выборный срок}\quad
+  \termS\,\localized{Succeeded mid-term}{Вступил в ходе срока}\quad
+  \termD\,\localized{Died in office}{Умер в должности}\quad
+  \termR\,\localized{Resigned}{Ушёл в отставку}\quad
+  \termO\,\localized{Ongoing}{Текущий}%
+}
+\def\displaydate#1-#2-#3\relax{#3.#2.#1}
+\newcommand{\daterange}[2]{%
+  \displaydate#1\relax\,–\,%
+  \if\relax\detokenize{#2}\relax\currentlabel\else\displaydate#2\relax\fi
+}
+
+% Crop selected seated or full-length portraits in the layout for a closer
+% view of the faces. The downloaded source images remain unmodified.
+\newcommand{\portraitcrop}[4]{%
+  \expandafter\newcommand\csname portraitcrop#1\endcsname{\portraitframe{#2}{#3}{#4}}%
+}
+\portraitcrop{1}{1.35}{-.4}{-1.1}
+\portraitcrop{3}{1.65}{-1.3}{-1.6}
+\portraitcrop{4}{1.65}{.3}{-1.6}
+\portraitcrop{5}{1.3}{-.6}{-.7}
+\portraitcrop{12}{1.5}{-.9}{-1.9}
+\portraitcrop{13}{1.55}{-1.5}{-2}
+\portraitcrop{14}{1.35}{.4}{-1}
+\portraitcrop{15}{2.1}{-.4}{-4.5}
+\portraitcrop{18}{2}{.4}{-3.4}
+\portraitcrop{22}{1.35}{-.5}{-.7}
+\portraitcrop{23}{1.55}{-1.8}{-2}
+\portraitcrop{24}{1.35}{-.5}{-.7}
+\portraitcrop{32}{1.15}{.1}{-.15}
+\portraitcrop{39}{1.65}{-1.3}{-2.3}
+\portraitcrop{41}{1.25}{-.3}{-.5}
+\portraitcrop{46}{1.65}{-1.9}{-2.4}
+\newcommand{\portrait}[2]{%
+  \begin{scope}
+    \clip (7.2,-12.8) rectangle (17.6,-.4);
+    \def\portraitframe##1##2##3{%
+      \node[inner sep=0pt] at ({12.4+##2},{-6.6+##3})
+        {\scalebox{##1}{\includegraphics[width=10.4mm,height=12.4mm,keepaspectratio]{portraits/#2}}};%
+    }%
+    \ifcsname portraitcrop#1\endcsname
+      \csname portraitcrop#1\endcsname
+    \else
+      \portraitframe{1}{0}{0}%
+    \fi
+  \end{scope}%
+}
+
+% The 47 numbered presidencies read down the three columns. Same portrait file
+% for Cleveland's two nonconsecutive presidencies; separate records for Trump.
+\newcommand{\president}[8]{%
+  \pgfmathtruncatemacro{\column}{div(#1-1,16)}%
+  \pgfmathtruncatemacro{\row}{mod(#1-1,16)}%
+  \begin{scope}[shift={({65.2*\column},{-5.7-13.2*\row})}]
+    \ifodd\row\relax\fill[rowshade] (0,0) rectangle (63.6,-13.2);\fi
+    \fill[#7] (0,0) rectangle (1.1,-13.2);
+    \node[anchor=north,font=\sffamily\bfseries\fontsize{8.6}{9}\selectfont,text=#7,inner sep=0pt]
+      at (3.9,-1.7) {#1};
+    \portrait{#1}{#2}%
+    \node[anchor=base west,font=\sffamily\bfseries\fontsize{9.1}{10}\selectfont,inner sep=0pt]
+      at (18.6,-3.6) {\localized{#3}{#4}};
+    \node[anchor=base west,font=\sffamily\fontsize{8.6}{9.5}\selectfont,inner sep=0pt]
+      at (18.6,-7.3) {\daterange{#5}{#6}};
+    \node[anchor=base west,font=\sffamily\fontsize{7.8}{8.8}\selectfont,text=#7,inner sep=0pt]
+      at (18.6,-11.2) {\csname party#7\endcsname};
+    \node[anchor=base east,inner sep=0pt] at (63,-11.1) {\termsequence{#8}};
+  \end{scope}%
+}
+\newcommand{\columnheading}[3]{%
+  \fill[muted] (#1,0) rectangle ({#1+63.6},-5);
+  \node[anchor=west,text=white,font=\sffamily\bfseries\fontsize{9.1}{10}\selectfont,inner sep=0pt]
+    at ({#1+1.6},-2.5) {#2};
+  \node[anchor=east,text=white,font=\sffamily\fontsize{8.3}{9}\selectfont,inner sep=0pt]
+    at ({#1+62},-2.5) {#3};
+}
+\newcommand{\roster}{%
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \columnheading{0}{1789–1865}{1–16}
+    \columnheading{65.2}{1865–1945}{17–32}
+    \columnheading{130.4}{1945–\currentlabel}{33–47}
+    \presidents
+  \end{tikzpicture}%
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+{\bfseries\fontsize{22}{25}\selectfont\guidetitle\hfill 1789–\currentlabel\par}
+\vspace{.8mm}
+\coveragechart\par
+\vspace{.7mm}
+{\sffamily\fontsize{8.4}{9.6}\selectfont
+  \localized{47 presidencies, 45 people. Dates: day.month.year. The bar shows the main party affiliation.}
+  {47 президентств, 45 человек. Даты: день.месяц.год. Цвет на шкале — основная партия.}\par
+  \termlegend\par}
+\vspace{1.1mm}
+\roster\par
+\vspace{1mm}
+{\sffamily\fontsize{8.1}{9.2}\selectfont\raggedright
+  \localized
+   {Nos. 10, 13, 21 succeed on their predecessors’ deaths, then take an oath on 06.04.1841, 10.07.1850, 20.09.1881. No. 6: Democratic-Republican to National Republican. No. 10: expelled by the Whigs in 1841. Nos. 16–17: Lincoln (Republican) and Johnson (Democrat) run on the National Union ticket in 1864. Cleveland (22, 24) and Trump (45, 47) each serve nonconsecutive terms.}
+   {№ 10, 13, 21 вступили в день смерти предшественника, присяга 06.04.1841, 10.07.1850, 20.09.1881. № 6: от демократов-республиканцев к национальным республиканцам. № 10 исключён из партии вигов в 1841 г. № 16–17: Линкольн (респ.) и Джонсон (дем.) избраны от Национального союза в 1864 г. Кливленд (22, 24) и Трамп (45, 47) занимали пост с перерывом.}\par}
+\vspace{.4mm}
+\begin{guidesources}
+\localized{Sources}{Источники}:
+\href{https://www.archives.gov/research/census/presidents}{\localized{National Archives (NARA)}{Национальный архив США}},
+\href{https://millercenter.org/president}{Miller Center},
+\href{https://history.house.gov/Institution/Presidents-Coinciding/Presidents-Coinciding/}{\localized{U.S. House}{Палата представителей}},
+\href{https://www.sos.mo.gov/cmsimages/bluebook/2025-2026/3_Federal.pdf}{\localized{Missouri Blue Book 2025–26}{Справочник штата Миссури 2025–26}},
+\href{https://www.whitehouse.gov/presidents/donald-j-trump/}{\localized{White House}{Белый дом}}.
+\localized{Portraits:}{Портреты:}
+\href{https://www.loc.gov/free-to-use/presidential-portraits/}{Library of Congress, Prints \& Photographs Division}
+(\href{https://www.loc.gov/pictures/item/2017645542/}{Biden, 2013}),
+\localized{Daguerreotypes Collection (Taylor). Data as of 22.12.2026.}{коллекция дагеротипов (Тейлор). Данные на 22.12.2026.}
+\end{guidesources}
+\end{document}
