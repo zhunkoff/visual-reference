@@ -11,8 +11,8 @@
 \newcommand{\reignregent}{\textsuperscript{\localized{R}{Р}}}
 \newcommand{\reignnominal}{\textsuperscript{\ensuremath{\dagger}}}
 \newcommand{\reignlegend}{\localized
-  {\textbf{?} uncertain \quad \textbf{+} joint rule \quad \textbf{R} regent \quad \textbf{\ensuremath{\dagger}} nominal or claimed rule}
-  {\textbf{?} спорно \quad \textbf{+} соправление \quad \textbf{Р} регент \quad \textbf{\ensuremath{\dagger}} номинальная власть или притязание}}
+  {\textbf{?} uncertain or disputed \quad \textbf{+} joint rule \quad \textbf{R} regent \quad \textbf{\ensuremath{\dagger}} nominal or claimed rule}
+  {\textbf{?} неясно или спорно \quad \textbf{+} соправление \quad \textbf{Р} регент \quad \textbf{\ensuremath{\dagger}} номинальная власть или притязание}}
 
 % A full-width block uses the title and dynastic house as column headings.
 % Individual exceptions may be identified in the ruler label or adjoining note.
@@ -23,8 +23,9 @@
 }
 % The reign dates follow the name on the same line whenever space permits.
 \newcommand{\reignrow}[4]{\localized{#1}{#2}#4\enspace\hfill\allowbreak #3 \\}
+\newcommand{\reigntablefont}{\fontsize{8.1}{8.9}\selectfont}
 \newenvironment{reigntable}{%
-  \par\noindent\sffamily\fontsize{8.1}{8.9}\selectfont
+  \par\noindent\sffamily\reigntablefont
   \setlength{\tabcolsep}{.8mm}%
   \renewcommand{\arraystretch}{1}%
   \rowcolors{2}{white}{rowshade}%

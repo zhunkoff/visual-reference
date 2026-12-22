@@ -1,0 +1,194 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=8mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+\input{../../latex/reign-timeline.tex}
+\input{reigns.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{415957}
+\definecolor{rule}{HTML}{B8C6C1}
+\definecolor{rowshade}{HTML}{EFF3F1}
+\definecolor{saxon}{HTML}{355B70}
+\definecolor{norman}{HTML}{80542D}
+\definecolor{plantagenet}{HTML}{32645A}
+\definecolor{lancaster}{HTML}{84483F}
+\definecolor{york}{HTML}{495963}
+\definecolor{tudor}{HTML}{86433F}
+\definecolor{stuart}{HTML}{574D77}
+\definecolor{republic}{HTML}{616665}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{.65mm}
+\renewcommand{\reigntablefont}{\fontsize{9.2}{10.5}\selectfont}
+\newcommand{\guidetitle}{\localized{Monarchs of England}{Монархи Англии}}
+\hypersetup{
+  pdftitle={\guidetitle\space (927–1707)},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+% A year-proportional overview of the ruling houses; short claims and joint
+% reigns are recorded in the roster. The Plantagenet band includes its branches.
+\newcommand{\houseband}[4]{%
+  \fill[#3] ({#1-927},0) rectangle ({#2-927},5);
+  \node[font=\sffamily\fontsize{8.4}{9.5}\selectfont\bfseries,text=white,inner sep=0pt]
+    at ({(#1+#2)/2-927},2.5) {#4};
+}
+\newcommand{\coveragechart}{%
+  \begin{tikzpicture}[x=.232mm,y=1mm]
+    \houseband{927}{1066}{saxon}{\localized{Saxons / Danes}{Саксы / датчане}}
+    \houseband{1066}{1154}{norman}{\localized{Normans}{Норманны}}
+    \houseband{1154}{1485}{plantagenet}{\localized{Plantagenets (Anjou, Lancaster, York)}{Плантагенеты (Анжу, Ланкастеры, Йорки)}}
+    \houseband{1485}{1603}{tudor}{\localized{Tudors}{Тюдоры}}
+    \houseband{1603}{1707}{stuart}{}
+    \filldraw[fill=republic!12,draw=republic,line width=.3pt] ({1649-927},0) rectangle ({1660-927},5);
+    \node[font=\sffamily\fontsize{8.4}{9.5}\selectfont\bfseries,anchor=south,inner sep=0pt,text=stuart]
+      at ({1655-927},7) {\localized{Stuarts}{Стюарты}};
+    \foreach \year in {927,1066,1154,1485,1603,1707} {
+      \draw[rule,line width=.4pt] ({\year-927},5) -- ({\year-927},6.6);
+      \node[font=\sffamily\fontsize{8.3}{9.4}\selectfont,anchor=south,inner sep=0pt]
+        at ({\year-927},7) {\year};
+    }
+    \draw[republic,line width=.6pt] ({1654.5-927},0) -- ({1654.5-927},-2);
+    \node[font=\sffamily\fontsize{8.1}{9.2}\selectfont,anchor=north east,inner sep=0pt,text=republic]
+      at ({1655-927},-2.5) {\localized{1649–60 Interregnum}{1649–60 Междуцарствие}};
+  \end{tikzpicture}%
+}
+\newcommand{\columnnote}[1]{%
+  \par\vspace{.25mm}{\sffamily\fontsize{8.3}{9.5}\selectfont\raggedright\color{muted}#1\par}\vspace{.6mm}
+}
+\newcommand{\kinglabel}{\localized{Kings}{Короли}}
+\newcommand{\monarchlabel}{\localized{Kings and queens}{Короли и королевы}}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+{\bfseries\fontsize{22}{25}\selectfont\guidetitle\hfill 927–1707\par}
+\vspace{.7mm}
+\noindent\hspace{3mm}\coveragechart\par
+\vspace{.5mm}
+{\sffamily\fontsize{8.6}{10}\selectfont
+  \reignlegend\par
+  \localized{First accession order. Commas separate reigns. Dates: Julian calendar, year starts 1 January (day.month).}
+  {По первому вступлению. Запятые — отдельные правления. Юлианский календарь, год с 1 января (день.месяц).}\par}
+\vspace{1mm}
+
+\noindent\begin{minipage}[t]{.491\linewidth}
+  \vspace{0pt}
+  \reignheading{saxon}{\localized{House of Wessex}{Уэссекская династия}}{\kinglabel{} [1–4,15,16]}
+  \begin{reigntable}\wessexRulers\end{reigntable}
+  \columnnote{\localized
+    {Athelstan: king of Mercia (924), coronation (925), unifies England by taking York (927). Independent Viking rule in the north ends in 954. In 957–59 Edgar rules Mercia and Northumbria, Eadwig the south. Edgar rules alone from 959. His sons’ supporters dispute the crown. Edward is killed (978).}
+    {Этельстан: король Мерсии (924), коронация (925), взятие Йорка и объединение Англии (927). 954: конец независимой власти викингов на севере. 957–59: Эдгар — Мерсия и Нортумбрия, Эдвиг — юг. С 959 Эдгар правит один. Спор о наследнике Эдгара приводит к убийству Эдуарда (978).}}
+  \reignheading{saxon}{\localized{Danish conquest}{Датское завоевание}}{\kinglabel{} [2–4]}
+  \begin{reigntable}\danishConquest\end{reigntable}
+  \columnnote{\localized
+    {Sweyn (Danish house) displaces Æthelred II, who returns in 1014. Edmund (Wessex) and Cnut divide England in 1016; on Edmund’s death, Cnut reigns alone.}
+    {Свен (датская династия) свергает Этельреда II, тот возвращается в 1014 г. Эдмунд (Уэссекс) и Кнуд делят Англию в 1016 г.; с кончины Эдмунда Кнуд правит один.}}
+  \reignheading{saxon}{\localized{Danish house (Knýtlinga)}{Датская династия (Кнютлинги)}}{\kinglabel{} [2–4]}
+  \begin{reigntable}\danishRulers\end{reigntable}
+  \columnnote{\localized
+    {1035–37: Harold holds the north; Harthacnut claims Wessex. Harold gains all England in 1037; Harthacnut returns in 1040.}
+    {1035–37: Гарольд правит севером, Хардекнуд претендует на Уэссекс. С 1037 г. Гарольд правит один; Хардекнуд возвращается в 1040 г.}}
+  \reignheading{saxon}{\localized{Wessex restored}{Возвращение Уэссекса}}{\kinglabel{} [2–4,11]}
+  \begin{reigntable}\saxonRestoration\end{reigntable}
+  \columnnote{\localized
+    {Harold II (Godwin) defeats the claimant Harald Hardrada on 25.09.1066; dies at Hastings. Edgar, elected but uncrowned, submits to William, crowned 25.12.1066.}
+    {Гарольд II (род Годвинов) разбивает претендента Харальда Сурового 25.09.1066; гибнет при Гастингсе. Эдгар избран, но не коронован; уступает Вильгельму, коронованному 25.12.1066.}}
+  \reignheading{norman}{\localized{House of Normandy}{Нормандская династия}}{\kinglabel{} [2,3,5]}
+  \begin{reigntable}\normanRulers\end{reigntable}
+  \columnnote{\localized
+    {Stephen of Blois is captured in 1141. Matilda is recognised as Lady of the English in April; Stephen regains the throne in December. She leaves England in 1148.}
+    {Стефан Блуаский пленён в 1141 г. Матильда признана правительницей англичан в апреле; Стефан возвращает трон в декабре. Она покидает Англию в 1148 г.}}
+  \reignheading{plantagenet}{\localized{Angevins (Plantagenets)}{Анжу (Плантагенеты)}}{\kinglabel{} [2,3,5,12,17]}
+  \begin{reigntable}\angevinRulers\end{reigntable}
+  \columnnote{\localized
+    {Henry II, Matilda’s son, succeeds Stephen. Young Henry is crowned co-king with limited autonomy and acts as regent in 07.1170–11.1172. Louis (Capetian), proclaimed by rebels, renounces his claim to Henry III’s throne in 1217.}
+    {Генрих II, сын Матильды, наследует Стефану. Молодой Генрих коронован соправителем с ограниченной властью, регент в 07.1170–11.1172. Людовик (Капетинг), провозглашённый баронами, отказывается от притязаний на трон Генриха III в 1217~г.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.491\linewidth}
+  \vspace{0pt}
+  \reignheading{plantagenet}{\localized{House of Plantagenet}{Плантагенеты}}{\kinglabel{} [2,3,5]}
+  \begin{reigntable}\plantagenetRulers\end{reigntable}
+  \columnnote{\localized
+    {Richard II is deposed by Henry of Lancaster in 1399.}
+    {Ричард II свергнут Генрихом IV в 1399~г.}}
+  \reignheading{lancaster}{\localized{House of Lancaster}{Ланкастеры}}{\kinglabel{} [2,3,5]}
+  \begin{reigntable}\lancastrianRulers\end{reigntable}
+  \reignheading{york}{\localized{House of York}{Йорки}}{\kinglabel{} [2,3,5]}
+  \begin{reigntable}\yorkistRulers\end{reigntable}
+  \columnnote{\localized
+    {Wars of the Roses: Henry~VI → Edward~IV → Henry~VI → Edward~IV. Edward V is uncrowned; the throne is declared vacant on 25.06.1483. Richard III falls at Bosworth (1485).}
+    {Война Роз: Генрих~VI → Эдуард~IV → Генрих~VI → Эдуард~IV. Эдуард V не коронован; 25.06.1483 престол объявлен вакантным. Ричард III гибнет при Босворте (1485).}}
+  \reignheading{tudor}{\localized{House of Tudor}{Тюдоры}}{\monarchlabel{} [2,3,5,10,18]}
+  \begin{reigntable}\tudorRulers\end{reigntable}
+  \columnnote{\localized
+    {1553: Edward VI dies 06.07; Jane (House of Grey) is proclaimed 10.07, Mary 19.07 (regnal years from 06.07). Philip is king by marriage 25.07.1554–17.11.1558.}
+    {1553: смерть Эдуарда VI — 06.07; провозглашение Джейн (род Греев) — 10.07, Марии — 19.07 (отсчёт правления с 06.07). Филипп — король по браку 25.07.1554–17.11.1558.}}
+  \reignheading{stuart}{\localized{House of Stuart}{Стюарты}}{\kinglabel{} [5,6]}
+  \begin{reigntable}\stuartRulersBefore\end{reigntable}
+  \columnnote{\localized
+    {1603: James VI of Scotland becomes James I of England; two separate kingdoms share a monarch.}
+    {1603: Яков VI Шотландский становится Яковом I Английским; два королевства получают общего монарха.}}
+  \reignheading{republic}{\localized{Interregnum · 1649–60}{Междуцарствие · 1649–60}}{\localized{No monarch [7]}{Без монарха [7]}}
+  \columnnote{\localized
+    {Charles I is executed 30.01.1649. Commonwealth 1649–53 and 1659–60; Protectorate 1653–59.}
+    {Карл I казнён 30.01.1649. Республика 1649–53 и 1659–60; протекторат 1653–59.}}
+  {\sffamily\fontsize{8.3}{9.5}\selectfont\bfseries\localized{Lord Protectors [7,13]}{Лорды-протекторы [7,13]}\par}
+  \begin{reigntable}\protectors\end{reigntable}
+  \reignheading{stuart}{\localized{Stuart Restoration}{Реставрация Стюартов}}{\monarchlabel{} [6–9,19]}
+  \begin{reigntable}\stuartRulersAfter\end{reigntable}
+  \columnnote{\localized
+    {Charles II: regnal years from 1649, restored 1660. [14] James II flees 23.12.1688; Parliament deems him to have abdicated and the throne vacant 06.02.1689. William (Orange-Nassau) and Mary accept the crown 13.02.1689; William alone from 1694.}
+    {Карл II: отсчёт правления с 1649 г., реставрация в 1660 г. [14] Яков II покидает Англию 23.12.1688; 06.02.1689 парламент признаёт отречение и объявляет престол вакантным. Вильгельм (Оранско-Нассауский дом) и Мария принимают корону 13.02.1689; с 1694~г. Вильгельм — один.}}
+  \columnnote{\localized
+    {01.05.1707: England and Scotland unite as Great Britain; Anne remains queen until 1714. [9]}
+    {01.05.1707: Англия и Шотландия объединяются в Великобританию; Анна правит до 1714~г. [9]}}
+\end{minipage}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{.5pt}\par}
+\vspace{.4mm}
+\begin{guidesources}\sffamily\fontsize{8}{10}\selectfont\raggedright
+  [1] \href{https://historicengland.org.uk/listing/the-list/list-entry/1017486}{\localized{Historic England: 927}{Historic England: 927}}\quad
+  [2] \href{https://www.royal.uk/english-monarchs-ad-400-1603}{\localized{Royal Household: to 1603}{Королевский двор: до 1603}}\quad
+  [3] \href{https://www.npg.org.uk/collections/explore/kings-and-queens-a-family-tree}{\localized{National Portrait Gallery}{Нац. портретная галерея}}\quad
+  [16] \href{https://www.asnc.cam.ac.uk/resources/ASHistBib06.pdf}{\localized{Cambridge: Athelstan, p.~128}{Кембридж: Этельстан, с.~128}}\par
+  Archontology:
+  [4] \href{https://www.archontology.org/nations/uk/england/anglosaxon/}{871–1066}\quad
+  [5] \href{https://www.archontology.org/nations/uk/england/king_england/}{1066–1649}\quad
+  [8] \href{https://www.archontology.org/nations/uk/england/king_grbritain/}{1660–1707}\quad
+  [13] \href{https://www.archontology.org/nations/uk/england/lords_protectors/}{\localized{Lord Protectors}{Лорды-протекторы}}\quad
+  [18] \href{https://archontology.org/nations/uk/england/king_england/mary1.php}{\localized{Mary I}{Мария I}}\quad
+  [14] \href{https://hansard.parliament.uk/commons/1937-05-24/debates/e83fe3ac-70da-4192-9d32-5707aeeebdd2/HousesOfParliament%28Inscription%29}{\localized{Hansard: Charles II}{Хансард: Карл II}}\par
+  [6] \href{https://www.royal.uk/stuarts}{\localized{Royal Household: Stuarts}{Королевский двор: Стюарты}}\quad
+  [7] \href{https://www.royal.uk/interregnum-1649-1660}{\localized{Interregnum}{Междуцарствие}}\quad
+  \localized{UK Parliament}{Парламент Великобритании}:
+  [9] \href{https://www.parliament.uk/about/living-heritage/evolutionofparliament/act-of-union-1707/overview/the-articles-constitution-and-trade/}{1707},
+  [19] \href{https://www.parliament.uk/about/living-heritage/evolutionofparliament/parliamentaryauthority/revolution/overview/billofrights/}{1689}\quad
+  [10] \href{https://www.hrp.org.uk/tower-of-london/history-and-stories/lady-jane-grey/}{\localized{HRP: Jane Grey}{HRP: Джейн Грей}}\par
+  \localized{English Heritage}{English Heritage}:
+  [11] \href{https://www.english-heritage.org.uk/visit/places/1066-battle-of-hastings-abbey-and-battlefield/history-and-stories/king-harold/}{\localized{Harold II}{Гарольд II}}\quad
+  [12] \href{https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/becket-henry-dover-castle/}{\localized{Young Henry}{Молодой Генрих}},
+    \href{https://www.english-heritage.org.uk/visit/places/dover-castle/school-visits/dover-castle-through-time/}{\localized{Louis of France}{Людовик Французский}}\quad
+  [15] \href{https://www.english-heritage.org.uk/visit/inspire-me/the-history-of-vikings-in-england/}{\localized{Viking England}{Викинги}}\quad
+  [17] \href{https://doi.org/10.12987/yale/9780300215519.003.0006}{\localized{Strickland (2016), ch.~6}{Стрикленд (2016), гл.~6}}\par
+\end{guidesources}
+\end{document}
