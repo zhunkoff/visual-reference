@@ -1,0 +1,32 @@
+% Shared conventions for chronological reference charts. Dates are reign dates,
+% grouped by first accession; comma-separated intervals are successive reigns.
+% The chart's notes explain the calendar, alternative dates and the periods of
+% shared or nominal rule. Load xcolor with its table option before this file;
+% the guide supplies the localized text macro and rowshade color.
+\usepackage{tabularx}
+\usepackage{colortbl}
+
+\newcommand{\reignuncertain}{\textsuperscript{?}}
+\newcommand{\reignjoint}{\textsuperscript{+}}
+\newcommand{\reignregent}{\textsuperscript{\localized{R}{Р}}}
+\newcommand{\reignnominal}{\textsuperscript{\ensuremath{\dagger}}}
+\newcommand{\reignlegend}{\localized
+  {\textbf{?} uncertain \quad \textbf{+} joint rule \quad \textbf{R} regent \quad \textbf{\ensuremath{\dagger}} nominal or claimed rule}
+  {\textbf{?} спорно \quad \textbf{+} соправление \quad \textbf{Р} регент \quad \textbf{\ensuremath{\dagger}} номинальная власть или притязание}}
+
+% A full-width block uses the title and dynastic house as column headings.
+% Individual exceptions may be identified in the ruler label or adjoining note.
+\newcommand{\reignheading}[3]{%
+  \par\noindent\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+    \sffamily\raggedright\color{white}\fontsize{9.2}{10}\selectfont\bfseries #2\enspace\hfill\allowbreak
+    \mbox{\mdseries\fontsize{7.2}{8.2}\selectfont #3}}}\par\nopagebreak
+}
+% The reign dates follow the name on the same line whenever space permits.
+\newcommand{\reignrow}[4]{\localized{#1}{#2}#4\enspace\hfill\allowbreak #3 \\}
+\newenvironment{reigntable}{%
+  \par\noindent\sffamily\fontsize{8.1}{8.9}\selectfont
+  \setlength{\tabcolsep}{.8mm}%
+  \renewcommand{\arraystretch}{1}%
+  \rowcolors{2}{white}{rowshade}%
+  \tabularx{\linewidth}{@{\hspace{.8mm}}>{\raggedright\arraybackslash}X@{\hspace{.8mm}}}
+}{\endtabularx\par\vspace{.6mm}}

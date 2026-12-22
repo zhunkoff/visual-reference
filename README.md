@@ -84,6 +84,9 @@ which repeats on every PDF page and appears in the SVG preview. See the
 [Moon phases guide](materials/moon-phases/) and its
 [section](sections/space-astronomy/) for examples.
 
+Both catalogs group guides by their localized section names. Guides without a
+section appear under Other guides.
+
 With no `section` field, the header shows only the publication name. If the
 identifier is unknown, the build fails and reports the guide's `guide.toml`
 path. `just build check` builds and checks both languages.

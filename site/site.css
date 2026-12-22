@@ -50,7 +50,7 @@ a:focus-visible {
 
 main { padding-block: clamp(2.5rem, 6vw, 5rem); }
 
-h1, h2 {
+h1, h2, h3 {
   font-family: var(--serif);
   line-height: 1.12;
 }
@@ -61,19 +61,22 @@ h1 {
   letter-spacing: -0.035em;
 }
 
-h2 {
+h2, h3 {
   margin: 0 0 0.65rem;
   font-size: 1.4rem;
 }
 
 p { margin: 0; }
 
+.catalog-section { margin-top: 2rem; }
+.catalog-section h2 { font-size: 1.8rem; }
+
 .guide-list {
   display: grid;
   gap: 1rem;
   max-width: 46rem;
   padding: 0;
-  margin: 2rem 0 0;
+  margin: 0.75rem 0 0;
   list-style: none;
 }
 

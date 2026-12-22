@@ -27,6 +27,7 @@ LANGUAGES = {
         "brand": "The World, Illustrated",
         "switcher": "Language",
         "catalog": "Guides",
+        "uncategorized": "Other guides",
         "pdf": "Download PDF (A4)",
         "svg": "Open SVG",
         "sources": "Sources",
@@ -38,6 +39,7 @@ LANGUAGES = {
         "brand": "Мир в иллюстрациях",
         "switcher": "Язык",
         "catalog": "Справочники",
+        "uncategorized": "Другие справочники",
         "pdf": "Скачать PDF (A4)",
         "svg": "Открыть SVG",
         "sources": "Источники",
@@ -50,6 +52,7 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 
 @dataclass(frozen=True)
 class Section:
+    slug: str
     names: dict[str, str]
     icon: Path
 
@@ -98,7 +101,7 @@ def read_sections() -> dict[str, Section]:
             language: require_text(data.get(language), "name", path).strip()
             for language in LANGUAGES
         }
-        sections[slug] = Section(names, icon)
+        sections[slug] = Section(slug, names, icon)
     return sections
 
 
@@ -185,24 +188,38 @@ def page(title: str, body: str, language: str, base: str, guide: Guide | None = 
 
 
 def catalog_page(guides: list[Guide], language: str, base: str) -> str:
-    title = LANGUAGES[language]["catalog"]
-    cards = []
+    labels = LANGUAGES[language]
+    title = labels["catalog"]
+    groups: dict[str, tuple[str, list[str]]] = {}
     for guide in guides:
+        section = guide.section
+        slug = f"section-{section.slug}" if section else "uncategorized"
+        name = section.names[language] if section else labels["uncategorized"]
+        _, cards = groups.setdefault(slug, (name, []))
         copy = guide.text[language]
         route = f"{base}/{guide.route(language)}"
         svg = guide.filename(language, "svg")
         cards.append(f"""      <li class="guide-card">
         <img src="{route}{svg}" alt="" loading="lazy">
         <div>
-          <h2><a href="{route}">{escape(copy["title"])}</a></h2>
+          <h3><a href="{route}">{escape(copy["title"])}</a></h3>
           <p>{escape(copy["description"])}</p>
         </div>
       </li>""")
-    listing = "\n".join(cards)
-    body = f"""    <h1>{title}</h1>
-    <ul class="guide-list">
+    listings = []
+    for slug, (name, cards) in sorted(
+        groups.items(), key=lambda item: (item[0] == "uncategorized", item[1][0].casefold(), item[0])
+    ):
+        listing = "\n".join(cards)
+        listings.append(f"""    <section class="catalog-section" aria-labelledby="{slug}">
+      <h2 id="{slug}">{escape(name)}</h2>
+      <ul class="guide-list">
 {listing}
-    </ul>"""
+      </ul>
+    </section>""")
+    catalog = "\n".join(listings)
+    body = f"""    <h1>{title}</h1>
+{catalog}"""
     return page(title, body, language, base)
 
 
