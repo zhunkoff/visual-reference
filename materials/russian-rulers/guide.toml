@@ -1,0 +1,100 @@
+section = "history"
+
+[en]
+title = "Rulers of Rus’ and Russia (862–1917)"
+description = "Follow selected lines of succession from the chronicle’s Rurik to the end of the Russian monarchy. Compare the princely seats of early Rus’, Kyiv, Vladimir and Moscow, then the tsars and emperors. Parallel lines show the overlap of the medieval seats."
+alt = """
+An A4 succession chart with a linear overview from 862 to 1917 and three columns of reigns. The northern line begins with the conventional chronicle dates of Rurik and Oleg; Kyiv is followed to Alexander Nevsky’s titular appointment in 1249–1263. The Vladimir line runs from Andrei Bogolyubsky in 1157 to Dmitry Donskoy in 1389. The Moscow column begins with Daniel of Moscow and joins the Vladimir grand-princely line in 1389. Other Rus’ principalities are represented when their rulers held one of these selected seats. A second sequence follows the joint grand princes, the Tsardom from Ivan IV’s coronation in 1547, the Time of Troubles, the Romanovs from 1613, and the Empire from 1721. The reign lists are ordered by first accession and use comma-separated periods for repeated reigns. Symbols identify uncertain dates or claims, joint rule, regents and nominal or claimed rule. Titles and dynastic houses appear in the group headers, with exceptions explained. The last note records Nicholas II’s abdication on 2 (15) March 1917 and Michael’s decision on 3 (16) March to defer acceptance of power until a constituent assembly decided the form of government.
+"""
+
+[ru]
+title = "Правители Руси и России (862–1917)"
+description = "Избранные линии преемственности от летописного Рюрика до конца российской монархии. Сопоставьте княжеские столы ранней Руси, Киева, Владимира и Москвы, затем царей и императоров. Параллельные линии показывают одновременное существование княжеских столов."
+alt = """
+Схема A4 с линейной шкалой 862–1917 и тремя колонками правлений. Северная линия начинается с условных летописных дат Рюрика и Олега. Киевская линия доведена до получения Александром Невским киевского стола в 1249–1263 гг. Владимирская линия идёт от Андрея Боголюбского в 1157 г. до Дмитрия Донского в 1389 г. Московская линия начинается с Даниила Московского и объединяется с владимирской в 1389 г. Правители других княжеств представлены, если они занимали один из выбранных столов. Далее следуют великие князья Москвы и Владимира, Русское царство с венчания Ивана IV в 1547 г., Смутное время, династия Романовых с 1613 г. и Российская империя с 1721 г. Правители расположены по первому вступлению; запятыми разделены отдельные правления. Символы обозначают спорные датировки или притязания, соправление, регентство и номинальную власть. Титулы и династии указаны в заголовках групп, исключения пояснены. В конце отмечено отречение Николая II 2 (15) марта 1917 г. и решение Михаила 3 (16) марта отложить принятие власти до решения Учредительного собрания о форме правления.
+"""
+
+[[sources]]
+url = "https://www.pravenc.ru/text/2661994.html"
+en = "Orthodox Encyclopedia — Rurik and the chronicle tradition"
+ru = "Православная энциклопедия — Рюрик и летописная традиция"
+
+[[sources]]
+url = "https://djvu.online/file/q5SyHqChezcDg"
+en = "E. V. Pchelov, The Rurikids: History of the Dynasty (2003), appendices 1, 3 and 4 — princely succession and chronologies"
+ru = "Е. В. Пчелов, Рюриковичи. История династии (2003), приложения 1, 3 и 4 — преемственность и даты княжений"
+
+[[sources]]
+url = "https://assets.cambridge.org/052181/2275/frontmatter/0521812275_frontmatter.htm"
+en = "The Cambridge History of Russia, volume 1 — chronology"
+ru = "The Cambridge History of Russia, том 1 — хронология"
+
+[[sources]]
+url = "https://www.cambridge.org/core/books/abs/cambridge-history-of-russia/rus-principalities-11251246/E34ACDA963FD2080F778025DDC29C7BD"
+en = "Martin Dimnik, The Rus’ principalities (1125–1246) — succession and competing seats"
+ru = "Мартин Димник, Княжества Руси (1125–1246) — преемственность и соперничество за княжеские столы"
+
+[[sources]]
+url = "https://djvu.online/file/DYtJPPzFmSvDg"
+en = "A. A. Gorsky, Russian lands in the 13th–14th centuries (1996), chapter 1 — alternative chronology of the Kyiv princes"
+ru = "А. А. Горский, Русские земли в XIII–XIV веках (1996), глава 1 — альтернативная хронология киевских князей"
+
+[[sources]]
+url = "https://history.ru/encyclopedia/moskovskoe-knyazhestvo"
+en = "History.ru — Moscow Principality, including Daniel’s accession and first mention"
+ru = "История.РФ — Московское княжество, начало княжения и первое летописное упоминание Даниила"
+
+[[sources]]
+url = "https://old.bigenc.ru/domestic_history/text/3871544"
+en = "Great Russian Encyclopedia — Ivan III and his co-rulers"
+ru = "Большая российская энциклопедия — Иван III и его соправители"
+
+[[sources]]
+url = "https://old.bigenc.ru/text/3042245"
+en = "Great Russian Encyclopedia — the Russian state and the Time of Troubles"
+ru = "Большая российская энциклопедия — Русское государство и Смутное время"
+
+[[sources]]
+url = "https://bigenc.ru/l/sobytiia-smutnogo-vremeni-v-russkom-gosudarstve-214b47"
+en = "Great Russian Encyclopedia — the Seven Boyars and rival claimants during the Time of Troubles"
+ru = "Большая российская энциклопедия — Семибоярщина и претенденты Смутного времени"
+
+[[sources]]
+url = "https://russiahistory.ru/download/library/spravochniki/izmozik-v.s.x-kulikov-yu.s.-i-dr.-otechestvennaya-istoriya.-ix-xx-vv.-spravochnye-materialy.pdf"
+en = "V. S. Izmozik et al., Russian history, 9th–20th centuries (2004), pp. 4–6 — rulers and dates"
+ru = "В. С. Измозик и др., Отечественная история IX–XX вв. (2004), с. 4–6 — правители и даты"
+
+[[sources]]
+url = "https://statearchive.ru/1777"
+en = "State Archive of the Russian Federation — succession from Catherine I to Paul I"
+ru = "Государственный архив Российской Федерации — престолонаследие от Екатерины I до Павла I"
+
+[[sources]]
+url = "https://www.prlib.ru/section/683263?page=3"
+en = "Presidential Library — 1917 succession documents and the court journal"
+ru = "Президентская библиотека — документы о престолонаследии 1917 г. и камер-фурьерский журнал"
+
+[[sources]]
+url = "https://www.pravenc.ru/text/2578361.html"
+en = "Orthodox Encyclopedia — Olga and the approximate dates of her rule"
+ru = "Православная энциклопедия — Ольга и приблизительные даты её правления"
+
+[[sources]]
+url = "https://www.pravenc.ru/text/64418.html"
+en = "Orthodox Encyclopedia — Alexander Nevsky, the Kyiv grant in 1249 and the Vladimir reign from 1252"
+ru = "Православная энциклопедия — Александр Невский, получение киевского стола в 1249 г. и владимирское княжение с 1252 г."
+
+[[sources]]
+url = "https://old.bigenc.ru/domestic_history/text/2219176"
+en = "Great Russian Encyclopedia — Mikhalko Yurievich’s brief reigns in Kyiv and Vladimir"
+ru = "Большая российская энциклопедия — краткие княжения Михалко Юрьевича в Киеве и Владимире"
+
+[[sources]]
+url = "https://history.ru/encyclopedia/mihail-vsevolodovich"
+en = "History.ru — Mikhail of Chernigov, especially his return to Kyiv in 1241"
+ru = "История.РФ — Михаил Черниговский и возвращение в Киев в 1241 г."
+
+[[sources]]
+url = "https://www.prlib.ru/history/619490"
+en = "Presidential Library — Władysław Vasa’s election in 1610 and renunciation of his claim in 1634"
+ru = "Президентская библиотека — избрание Владислава Вазы в 1610 г. и отказ от притязаний в 1634 г."

@@ -1,0 +1,172 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=8mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+\input{../../latex/reign-timeline.tex}
+\input{reigns.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{415957}
+\definecolor{rule}{HTML}{B8C6C1}
+\definecolor{rowshade}{HTML}{EFF3F1}
+\definecolor{kyiv}{HTML}{355B70}
+\definecolor{vladimir}{HTML}{8A5328}
+\definecolor{moscow}{HTML}{32645A}
+\definecolor{tsardom}{HTML}{84483F}
+\definecolor{empire}{HTML}{574D77}
+\setlength{\parindent}{0pt}
+\setlength{\fboxsep}{.65mm}
+\newcommand{\guidetitle}{\localized{Rulers of Rus’ and Russia}{Правители Руси и России}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+
+% Year coordinates use the same linear scale in both languages and all lanes.
+\newcommand{\coverage}[5]{%
+  \fill[#4] ({#1-862},#3) rectangle ({#2-862},{#3+3.4});
+  \node[font=\sffamily\fontsize{8}{9}\selectfont\bfseries,text=white,inner sep=0pt]
+    at ({(#1+#2)/2-862},{#3+1.7}) {#5};
+}
+\newcommand{\coveragechart}{%
+  \begin{tikzpicture}[x=0.174mm,y=1mm]
+    \foreach \year in {862,1157,1263,1389,1547,1721,1917} {
+      \draw[rule,line width=.35pt] ({\year-862},0) -- ({\year-862},12.5);
+      \node[font=\sffamily\fontsize{8}{9}\selectfont,anchor=south,inner sep=0pt]
+        at ({\year-862},12.9) {\year};
+    }
+    \coverage{862}{1263}{8.4}{kyiv}{\localized{Early Rus’ and Kyiv}{Ранняя Русь и Киев}}
+    \coverage{1157}{1389}{4.2}{vladimir}{\localized{Vladimir}{Владимир}}
+    \coverage{1263}{1389}{0}{moscow}{\localized{Moscow}{Москва}}
+    \coverage{1389}{1547}{0}{moscow}{\fontsize{6.7}{8}\selectfont\localized{Moscow \& Vladimir}{Москва и Владимир}}
+    \coverage{1547}{1721}{0}{tsardom}{\localized{Tsardom}{Царство}}
+    \coverage{1721}{1917}{0}{empire}{\localized{Empire}{Империя}}
+    \foreach \year in {1389,1547,1721} {
+      \draw[white,line width=.6pt] ({\year-862},0) -- ({\year-862},3.4);
+    }
+    \draw[moscow,line width=.7pt] ({1389-862},4.2) -- ({1389-862},3.4);
+  \end{tikzpicture}%
+}
+\newcommand{\columnnote}[1]{%
+  \par\vspace{.35mm}{\sffamily\fontsize{7.8}{8.9}\selectfont\raggedright\color{muted}#1\par}\vspace{.5mm}
+}
+\newcommand{\rurikids}{\localized{Rurikids}{Рюриковичи}}
+\newcommand{\romanovs}{\localized{Romanovs}{Романовы}}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+{\bfseries\fontsize{22}{25}\selectfont\guidetitle\hfill 862–1917\par}
+\vspace{.5mm}
+\noindent\hspace{2mm}\coveragechart\par
+\vspace{.5mm}
+{\sffamily\fontsize{8.1}{9.4}\selectfont
+  \reignlegend\par\localized{First accession order. Commas: separate reigns. Slashes: alternative years. Dates Old Style (1917: both).}
+  {По первому вступлению. Запятые — отдельные правления, косая черта — варианты дат. Старый стиль (1917: оба).}\par}
+\vspace{.5mm}
+\noindent\begin{minipage}[t]{.324\linewidth}
+  \vspace{0pt}
+  \reignheading{kyiv}{\localized{Early Rus’}{Ранняя Русь}}{\localized{Princes of the north [1,2]}{Князья Севера [1,2]}}
+  \begin{reigntable}\earlyRus\end{reigntable}
+  \columnnote{\localized
+    {862: the Primary Chronicle places Rurik in Ladoga/Novgorod. Rurik is the dynasty’s traditional founder. His dates and Oleg’s kinship are uncertain.}
+    {862 — летописная дата призвания Рюрика в Ладогу/Новгород. Рюрик — летописный основатель династии. Даты и родство Олега спорны.}}
+  \reignheading{kyiv}{\localized{Kyiv • Early Rus’}{Киев • Древняя Русь}}{\localized{Princes}{Князья} · \rurikids{} [2]}
+  \begin{reigntable}\earlyKyiv\end{reigntable}
+  \columnnote{\localized
+    {882: Oleg takes Kyiv from Askold and Dir in the chronicle. Yaroslav shares Rus’ with Mstislav, 1024–36. Olga was Igor’s widow.}
+    {882: по летописи Олег отбирает Киев у Аскольда и Дира. Ярослав делит Русь с Мстиславом в 1024–36. Ольга — вдова Игоря.}}
+  \reignheading{kyiv}{\localized{Kyiv • Principalities}{Киев • Княжества}}{\localized{Princes}{Князья} · \rurikids{} [2,3]}
+  \begin{reigntable}\kyivPrincipalitiesFirst\end{reigntable}
+  \columnnote{\localized
+    {Viacheslav shares rule with Iziaslav (1150, 1151–54), then Rostislav (1154).}
+    {Вячеслав — соправитель Изяслава (1150, 1151–54), затем Ростислава (1154).}}
+  \reignheading{kyiv}{\localized{Kyiv • 1158}{Киев • 1158}}{\localized{Princes}{Князья} · \rurikids{} [2,4]}
+  \begin{reigntable}\kyivPrincipalitiesSecond\end{reigntable}
+\end{minipage}\hfill
+\begin{minipage}[t]{.324\linewidth}
+  \vspace{0pt}
+  \reignheading{kyiv}{\localized{Kyiv • 1212}{Киев • 1212}}{\localized{Princes}{Князья} · \rurikids{} [2,4]}
+  \begin{reigntable}\kyivPrincipalitiesThird\end{reigntable}
+  \columnnote{\localized
+    {1169: Andrei installs Gleb in Kyiv. Dates in 1201–40 vary. In 1240, the Mongols take Kyiv from Daniel’s deputy Dmytro. Alexander receives Kyiv in 1249 but stays in the north. Later Kyiv rulers are outside the chart.}
+    {1169: Андрей сажает в Киеве Глеба. Даты 1201–40 спорны. В 1240 монголы берут Киев у наместника Даниила Дмитра. Александр получает Киев в 1249, остаётся на Севере. Позднейшие князья Киева вне схемы.}}
+  \reignheading{vladimir}{\localized{Vladimir}{Владимир}}{\localized{(Grand) princes}{(Вел.) князья} · \rurikids{} [2,3]}
+  \begin{reigntable}\vladimirRulers\end{reigntable}
+  \columnnote{\localized
+    {1328–31: Alexander and Ivan divided Vladimir’s domains. 1389: Dmitry bequeathed the grand principality to Vasily.}
+    {1328–31: владимирские земли разделены между Александром и Иваном. 1389: Дмитрий завещал великое княжение Василию.}}
+  \reignheading{moscow}{\localized{Moscow • 1263}{Москва • 1263}}{\localized{Princes}{Князья} · \rurikids{} [2,5]}
+  \begin{reigntable}\moscowRulers\end{reigntable}
+  \columnnote{\localized
+    {1263: conventional start of Daniel’s rule. First mentioned as Moscow prince in 1282.}
+    {1263: условная дата начала княжения Даниила. Первое упоминание князем Москвы — 1282.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.324\linewidth}
+  \vspace{0pt}
+  \reignheading{moscow}{\localized{Moscow and Vladimir}{Москва и Владимир}}{\localized{Grand princes}{Великие князья} · \rurikids{} [2,3,6]}
+  \begin{reigntable}\unitedRulers\end{reigntable}
+  \columnnote{\localized
+    {1502–05: Vasily III co-ruler. 1547: Ivan IV crowned tsar.}
+    {1502–05: Василий III — соправитель. 1547: венчание Ивана IV на царство.}}
+  \reignheading{tsardom}{\localized{Tsardom}{Царство}}{\localized{Tsars}{Цари} · \rurikids{} [2,7]}
+  \begin{reigntable}\tsardomRurikids\end{reigntable}
+  \columnnote{\localized
+    {Simeon (Chinggisid): grand prince under Ivan IV.}
+    {Симеон (Чингизид) — вел. князь при Иване IV.}}
+  \reignheading{tsardom}{\localized{Time of Troubles}{Смута}}{\localized{Tsars and claimants [7,8]}{Цари и претенденты [7,8]}}
+  \begin{reigntable}\timeOfTroubles\end{reigntable}
+  \columnnote{\localized
+    {Shuisky: Rurikid. False Dmitry II: rival, 1607–10. Interregnum 1610–13. Władysław elected in 1610, never crowned.}
+    {Шуйский — Рюрикович. Лжедмитрий II — претендент, 1607–10. Междуцарствие 1610–13. Владислав избран в 1610, не венчан.}}
+  \reignheading{tsardom}{\localized{Tsars • 1613}{Цари • 1613}}{\romanovs{} [8]}
+  \begin{reigntable}\tsardomRomanovs\end{reigntable}
+  \reignheading{empire}{\localized{Empire • 1721}{Империя • 1721}}{\localized{Emperors}{Императоры} · \romanovs{} [8,9]}
+  \begin{reigntable}\empireRomanovs\end{reigntable}
+  \reignheading{empire}{\localized{Empire • 1761}{Империя • 1761}}{\localized{Holstein-Gottorp-Romanov [8,9]}{Гольштейн-Готторп-Романовы [8,9]}}
+  \begin{reigntable}\empireHolstein\end{reigntable}
+  \columnnote{\localized
+    {Catherine I \& II: by marriage. 2 (15) March 1917: Nicholas II abdicates in favour of Michael Alexandrovich. 3 (16) March: Michael defers acceptance to the Constituent Assembly. [10]}
+    {Екатерины I и II — по браку. 2 (15) марта 1917: Николай II отрёкся в пользу Михаила Александровича. 3 (16) марта: Михаил отложил принятие власти до решения Учредительного собрания. [10]}}
+\end{minipage}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{.5pt}\par}
+\vspace{.4mm}
+\begin{guidesources}\sffamily\fontsize{7.6}{8.8}\selectfont\raggedright
+  [1] \href{https://www.pravenc.ru/text/2661994.html}{\localized{Orthodox Enc.: Rurik}{Правосл. энц.: Рюрик}},
+    \href{https://www.pravenc.ru/text/2578361.html}{\localized{Olga}{Ольга}},
+    \href{https://www.pravenc.ru/text/64418.html}{\localized{Nevsky}{Невский}}\quad
+  [2] \href{https://djvu.online/file/q5SyHqChezcDg}{\localized{Pchelov (2003), apps. 1, 3–4}{Пчелов (2003), прил. 1, 3–4}}\quad
+  [3] \href{https://assets.cambridge.org/052181/2275/frontmatter/0521812275_frontmatter.htm}{\localized{Cambridge History, v. 1}{Cambridge History, т. 1}},
+    \href{https://www.cambridge.org/core/books/abs/cambridge-history-of-russia/rus-principalities-11251246/E34ACDA963FD2080F778025DDC29C7BD}{\localized{Rus’ principalities}{княжества Руси}}\par
+  [4] \href{https://djvu.online/file/DYtJPPzFmSvDg}{\localized{Gorsky (1996), ch. 1}{Горский (1996), гл. 1}},
+    \href{https://history.ru/encyclopedia/mihail-vsevolodovich}{\localized{Mikhail of Chernigov}{Михаил Черн.}}\quad
+  [5] \href{https://history.ru/encyclopedia/moskovskoe-knyazhestvo}{\localized{Moscow Principality}{Княжество Москвы}}\quad
+  [6] \href{https://old.bigenc.ru/domestic_history/text/3871544}{\localized{GRE: Ivan III}{БРЭ: Иван III}},
+    \href{https://old.bigenc.ru/domestic_history/text/2219176}{\localized{Mikhalko}{Михалко}}\quad
+  [7] \href{https://old.bigenc.ru/text/3042245}{\localized{GRE: Russian state}{БРЭ: Рус. государство}},
+    \href{https://www.prlib.ru/history/619490}{\localized{PRLib: Vasa}{ПБ: Ваза}}\par
+  [8] \href{https://russiahistory.ru/download/library/spravochniki/izmozik-v.s.x-kulikov-yu.s.-i-dr.-otechestvennaya-istoriya.-ix-xx-vv.-spravochnye-materialy.pdf}{\localized{Izmozik et al. (2004), pp. 4–6}{Измозик и др. (2004), с. 4–6}}\quad
+  [9] \href{https://statearchive.ru/1777}{\localized{State Archive: succession}{ГАРФ: престолонаследие}}\quad
+  [10] \href{https://www.prlib.ru/section/683263?page=3}{\localized{Presidential Library: 1917 documents}{Президентская библиотека: документы 1917}}\par
+\end{guidesources}
+\end{document}
