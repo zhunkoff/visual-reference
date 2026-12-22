@@ -1,0 +1,115 @@
+section = "history"
+
+[en]
+title = "Monarchs of England (927–1707)"
+description = "Follow England's monarchs from Athelstan's unification in 927 to the union with Scotland in 1707. Compare the royal houses, reign dates, disputed accessions, joint reigns and the Interregnum."
+alt = """
+An A4 succession chart with a linear overview of the ruling houses from 927 to 1707 and a two-column chronological roster. The first column covers the House of Wessex, the Danish conquest and dynasty, the return of Wessex, the Norman Conquest and the Angevins. The second follows the Plantagenets, Lancaster, York, Tudor and Stuart dynasties. Royal houses appear in group headings, with exceptions in the entries or notes. The roster is ordered by first accession, with comma-separated intervals for repeated reigns and Julian dates with years beginning on 1 January. Symbols distinguish uncertain or disputed reigns, joint rule, regency and nominal or claimed rule. Notes explain Athelstan's accession in Mercia in 924 and coronation in 925, the divisions of England in 957–59, 1016 and 1035–37, the competing successions of 1066 and 1141, the Young King's joint title and regency in 1170–72, the claim of Louis of France and the alternating reigns of Henry VI and Edward IV. Jane Grey and Mary I's proclamations and the official start of Mary's regnal years clarify the accession crisis of 1553. The notes also record Mary I's joint reign with Philip, James II's flight in December 1688, and the February 1689 settlement establishing William III and Mary II's joint reign. A distinct section identifies the republican Interregnum of 1649–1660 and the two Lord Protectors. Athelstan's rule over unified England begins the coverage in 927. It ends on 1 May 1707 with the union into Great Britain during Anne's reign, which continues until 1714.
+"""
+
+[ru]
+title = "Монархи Англии (927–1707)"
+description = "Проследите череду английских монархов от объединения Англии Этельстаном в 927 году до унии с Шотландией в 1707 году. Сравните династии, даты правления, спорные вступления на престол, соправления и период междуцарствия."
+alt = """
+Справочник A4 с линейной шкалой династий 927–1707 гг. и хронологическим списком в двух колонках. Первая охватывает Уэссекскую династию, датское завоевание и династию, возвращение Уэссекса, нормандское завоевание и Анжуйскую династию. Вторая продолжает историю Плантагенетов, Ланкастеров, Йорков, Тюдоров и Стюартов. Династии указаны в заголовках групп, исключения — в строках или примечаниях. Монархи расположены по первому вступлению; запятыми разделены отдельные правления. Точные даты приведены по юлианскому календарю с началом года 1 января. Символы обозначают неясные или спорные правления, соправление, регентство и номинальную власть или притязания. Примечания поясняют вступление Этельстана на престол Мерсии в 924 г. и его коронацию в 925 г., разделы Англии в 957–59, 1016 и 1035–37 гг., борьбу за престол в 1066 и 1141 гг., соправление Молодого Генриха и его регентство в 1170–72 гг., притязание Людовика Французского и смену правлений Генриха VI и Эдуарда IV. Кризис престолонаследия 1553 г. пояснён датами провозглашения Джейн Грей и Марии I и началом официального отсчёта её правления. Также отмечены соправление Марии I с Филиппом, бегство Якова II в декабре 1688 г. и решение о переходе короны к Вильгельму III и Марии II в феврале 1689 г. Отдельно показан республиканский период междуцарствия 1649–1660 гг. и два лорда-протектора. Отсчёт начинается в 927 г. с правления Этельстана в объединённой Англии и заканчивается 1 мая 1707 г. объединением Англии и Шотландии в Великобританию при Анне, продолжавшей править до 1714 г.
+"""
+
+[[sources]]
+url = "https://historicengland.org.uk/listing/the-list/list-entry/1017486"
+en = "Historic England — Athelstan and the unification of England in 927"
+ru = "Historic England — Этельстан и объединение Англии в 927 г."
+
+[[sources]]
+url = "https://www.royal.uk/english-monarchs-ad-400-1603"
+en = "The Royal Household — English monarchs through 1603"
+ru = "Королевский двор — монархи Англии до 1603 г."
+
+[[sources]]
+url = "https://www.npg.org.uk/collections/explore/kings-and-queens-a-family-tree"
+en = "National Portrait Gallery — genealogy and royal houses"
+ru = "Национальная портретная галерея — родословная и королевские династии"
+
+[[sources]]
+url = "https://www.archontology.org/nations/uk/england/anglosaxon/"
+en = "Archontology — early English kings and exact reign dates, 871–1066"
+ru = "Archontology — ранние английские короли и точные даты правления, 871–1066 гг."
+
+[[sources]]
+url = "https://www.archontology.org/nations/uk/england/king_england/"
+en = "Archontology — monarchs, claimants and royal titles, 1066–1649"
+ru = "Archontology — монархи, претенденты и титулы, 1066–1649 гг."
+
+[[sources]]
+url = "https://www.royal.uk/stuarts"
+en = "The Royal Household — the Stuarts, union of crowns and joint sovereignty"
+ru = "Королевский двор — Стюарты, личная уния и соправление"
+
+[[sources]]
+url = "https://www.royal.uk/interregnum-1649-1660"
+en = "The Royal Household — the Interregnum, 1649–1660"
+ru = "Королевский двор — междуцарствие, 1649–1660 гг."
+
+[[sources]]
+url = "https://www.archontology.org/nations/uk/england/king_grbritain/"
+en = "Archontology — English monarchs, 1660–1707"
+ru = "Archontology — монархи Англии, 1660–1707 гг."
+
+[[sources]]
+url = "https://www.parliament.uk/about/living-heritage/evolutionofparliament/act-of-union-1707/overview/the-articles-constitution-and-trade/"
+en = "UK Parliament — Articles of Union and the formation of Great Britain in 1707"
+ru = "Парламент Великобритании — статьи унии и образование Великобритании в 1707 г."
+
+[[sources]]
+url = "https://www.hrp.org.uk/tower-of-london/history-and-stories/lady-jane-grey/"
+en = "Historic Royal Palaces — Lady Jane Grey and the disputed succession of July 1553"
+ru = "Historic Royal Palaces — леди Джейн Грей и спор о престолонаследии в июле 1553 г."
+
+[[sources]]
+url = "https://www.english-heritage.org.uk/visit/places/1066-battle-of-hastings-abbey-and-battlefield/history-and-stories/king-harold/"
+en = "English Heritage — Harold II's reign in 1066"
+ru = "English Heritage — правление Гарольда II в 1066 г."
+
+[[sources]]
+url = "https://www.english-heritage.org.uk/visit/places/dover-castle/history-and-stories/becket-henry-dover-castle/"
+en = "English Heritage — Henry II and the coronation of the Young King"
+ru = "English Heritage — Генрих II и коронация Молодого Короля"
+
+[[sources]]
+url = "https://www.english-heritage.org.uk/visit/places/dover-castle/school-visits/dover-castle-through-time/"
+en = "English Heritage — the claim of Prince Louis of France, 1216–1217"
+ru = "English Heritage — притязания принца Людовика Французского, 1216–1217 гг."
+
+[[sources]]
+url = "https://www.archontology.org/nations/uk/england/lords_protectors/"
+en = "Archontology — the Lord Protectors, 1653–1659"
+ru = "Archontology — лорды-протекторы, 1653–1659 гг."
+
+[[sources]]
+url = "https://hansard.parliament.uk/commons/1937-05-24/debates/e83fe3ac-70da-4192-9d32-5707aeeebdd2/HousesOfParliament%28Inscription%29"
+en = "Hansard — Charles II's legal and actual reign dates"
+ru = "Хансард — юридическая и фактическая датировка правления Карла II"
+
+[[sources]]
+url = "https://www.english-heritage.org.uk/visit/inspire-me/the-history-of-vikings-in-england/"
+en = "English Heritage — English unification and the end of independent Viking rule in 954"
+ru = "English Heritage — объединение Англии и конец самостоятельной власти викингов в 954 г."
+
+[[sources]]
+url = "https://www.asnc.cam.ac.uk/resources/ASHistBib06.pdf"
+en = "University of Cambridge — Anglo-Saxon England: a bibliographical handbook, p. 128, Athelstan's accession and coronation"
+ru = "Кембриджский университет — библиографический справочник по англосаксонской Англии, с. 128, вступление и коронация Этельстана"
+
+[[sources]]
+url = "https://doi.org/10.12987/yale/9780300215519.003.0006"
+en = "Matthew Strickland, Henry the Young King (2016), ch. 6 — the regency, 1170–1172"
+ru = "Мэтью Стрикленд, Генрих Молодой Король (2016), гл. 6 — регентство в 1170–1172 гг."
+
+[[sources]]
+url = "https://archontology.org/nations/uk/england/king_england/mary1.php"
+en = "Archontology — Mary I's proclamation, regnal years and joint reign with Philip"
+ru = "Archontology — провозглашение Марии I, отсчёт правления и соправление с Филиппом"
+
+[[sources]]
+url = "https://www.parliament.uk/about/living-heritage/evolutionofparliament/parliamentaryauthority/revolution/overview/billofrights/"
+en = "UK Parliament — the Convention and the Bill of Rights, 1689"
+ru = "Парламент Великобритании — Конвент и Билль о правах 1689 г."
