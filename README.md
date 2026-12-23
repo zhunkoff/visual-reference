@@ -23,7 +23,7 @@ docker run --rm --user "$(id -u):$(id -g)" \
 GitHub Actions runs the same build and check commands in this image with the
 default base path and with `BASE_PATH=/preview`. You can also
 run `just build check` directly on macOS or Linux with `just`, Python 3.11 or
-later, LuaLaTeX with PDF metadata support (`\DocumentMetadata`), fontspec,
+later (with Pillow and html5lib), LuaLaTeX with PDF metadata support (`\DocumentMetadata`), fontspec,
 Babel (English and Russian), geometry, fancyhdr, TikZ and hyperref, the DejaVu
 Sans and Serif fonts, and Poppler (`pdftocairo`, `pdfinfo`).
 The [Dockerfile](Dockerfile) lists the Debian packages.
@@ -33,7 +33,13 @@ at [world-illustrated.com](https://world-illustrated.com/). Publish the contents
 of `dist/` in the web server's document root. Opening `/` redirects to the
 English catalog at `/en/`. The Russian catalog is at `/ru/`. The check command
 verifies the root redirect, local links, both versions of each guide, the SVGs,
-and the one-page A4 PDFs.
+the one-page A4 PDFs, and the SEO metadata and crawl files.
+
+Both catalogs and all guide pages have localized descriptions, canonical URLs,
+reciprocal language links (`hreflang`), and Open Graph metadata with PNG previews.
+The build produces `sitemap.xml` with the localized catalog and guide URLs and
+`robots.txt` with the sitemap URL. All these public URLs use the production
+domain and root path, including when `BASE_PATH` is overridden for a preview.
 
 After building with the default configuration, start a local HTTP server.
 
