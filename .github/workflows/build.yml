@@ -16,6 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the Docker image
-        run: docker build --tag visual-reference-build .
+        run: docker build --tag world-illustrated-build .
       - name: Build and check the site
-        run: docker run --rm visual-reference-build just build check
+        run: docker run --rm world-illustrated-build just build check
+      - name: Build and check with a base path override
+        run: docker run --rm --env BASE_PATH=/preview world-illustrated-build just build check

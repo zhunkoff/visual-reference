@@ -15,33 +15,37 @@ See the [roadmap (in Russian)](ROADMAP.md) for proposed guides and how they move
 From a clean checkout, run:
 
 ```sh
-docker build --tag visual-reference-build .
+docker build --tag world-illustrated-build .
 docker run --rm --user "$(id -u):$(id -g)" \
-  --volume "$PWD:/work" visual-reference-build just build check
+  --volume "$PWD:/work" world-illustrated-build just build check
 ```
 
-GitHub Actions runs the same build and check commands in this image. You can also
+GitHub Actions runs the same build and check commands in this image with the
+default base path and with `BASE_PATH=/preview`. You can also
 run `just build check` directly on macOS or Linux with `just`, Python 3.11 or
 later, LuaLaTeX with PDF metadata support (`\DocumentMetadata`), fontspec,
 Babel (English and Russian), geometry, fancyhdr, TikZ and hyperref, the DejaVu
 Sans and Serif fonts, and Poppler (`pdftocairo`, `pdfinfo`).
 The [Dockerfile](Dockerfile) lists the Debian packages.
 
-The site and downloads go to `dist/`. The default base path is
-`/visual-reference/` for the GitHub Pages project site. The English and Russian
-catalogs are at `en/` and `ru/` within that path. The check command verifies
-local links, both versions of each guide, the SVGs, and the one-page A4 PDFs.
+The site and downloads go to `dist/`. The default base path is `/` for hosting
+at [world-illustrated.com](https://world-illustrated.com/). Publish the contents
+of `dist/` in the web server's document root. Opening `/` redirects to the
+English catalog at `/en/`. The Russian catalog is at `/ru/`. The check command
+verifies the root redirect, local links, both versions of each guide, the SVGs,
+and the one-page A4 PDFs.
 
-To serve the site at the root of a local HTTP server, rebuild and check with
-`BASE_PATH=/`:
+After building with the default configuration, start a local HTTP server.
 
 ```sh
-BASE_PATH=/ just build check
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-For Docker, add `--env BASE_PATH=/` before the image name in the command above.
 Open [the local preview](http://127.0.0.1:8000/) after starting the server.
+
+To build for a different URL path, run `BASE_PATH=/preview just build check`
+and serve the contents of `dist/` at `/preview/`. For Docker, add
+`--env BASE_PATH=/preview` before the image name in the `docker run` command above.
 
 ## Add a guide
 
