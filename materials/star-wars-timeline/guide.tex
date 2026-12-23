@@ -1,0 +1,141 @@
+\ifdefined\GuideRussian
+  \DocumentMetadata{lang=ru}
+  \newcommand{\guidelanguage}{russian}
+  \newcommand{\localized}[2]{#2}
+\else
+  \DocumentMetadata{lang=en}
+  \newcommand{\guidelanguage}{english}
+  \newcommand{\localized}[2]{#1}
+\fi
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=9mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\usepackage[english,russian]{babel}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\input{../../latex/guide-layout.tex}
+
+\definecolor{ink}{HTML}{213332}
+\definecolor{muted}{HTML}{455B5A}
+\definecolor{rule}{HTML}{B8C6C1}
+\definecolor{fall}{HTML}{75521E}
+\definecolor{empire}{HTML}{713944}
+\definecolor{rebellion}{HTML}{27655B}
+\definecolor{republic}{HTML}{345C86}
+\definecolor{firstorder}{HTML}{624A77}
+
+\newcommand{\guidetitle}{\localized{Star Wars: The Skywalker Saga}{Звёздные войны: сага Скайуокеров}}
+\hypersetup{
+  pdftitle={\guidetitle},
+  pdfauthor={Sergey Zhunkov},
+  pdfcopyright={Sergey Zhunkov. CC BY 4.0.},
+  pdflicenseurl={https://creativecommons.org/licenses/by/4.0/}
+}
+\setlength{\parindent}{0pt}
+
+\newcommand{\bby}[1]{#1~\localized{BBY}{ДБЯ}}
+\newcommand{\aby}[1]{#1~\localized{ABY}{ПБЯ}}
+\newcommand{\workdetail}[1]{\\{\fontsize{8.8}{10.5}\selectfont #1}}
+
+% Rows form an ordered, schematic timeline. Era bands follow the official
+% classification of the works, and their heights reflect the selected events.
+\newcommand{\rowheight}{16.7}
+\newcommand{\rowstart}{7}
+\newcommand{\eragroup}[4]{%
+  \colorlet{activeera}{#1}%
+  \pgfmathsetmacro{\groupstart}{\rowstart+(#2-1)*\rowheight}%
+  \pgfmathsetmacro{\groupend}{\groupstart+#3*\rowheight}%
+  \fill[activeera!10,rounded corners=1.5mm]
+    (0,{\groupstart+.6}) rectangle (32,{\groupend-.6});
+  \fill[activeera] (0,{\groupstart+2}) rectangle (1.3,{\groupend-2});
+  \node[anchor=west,text width=28mm,align=left,inner sep=0pt,
+    font=\sffamily\bfseries\fontsize{10.5}{12.5}\selectfont,text=activeera]
+    at (3.4,{(\groupstart+\groupend)/2}) {#4};
+  \draw[activeera!45,line width=.65pt]
+    (35,\groupstart) -- (192,\groupstart);
+}
+
+% Row number, episode numeral (empty for a spin-off), date, event, caption,
+% source work, and its official StarWars.com page.
+\newcommand{\timelineevent}[7]{%
+  \pgfmathsetmacro{\rowtop}{\rowstart+(#1-1)*\rowheight}%
+  \pgfmathsetmacro{\rowmiddle}{\rowtop+\rowheight/2}%
+  \draw[rule,line width=.28pt] (70,{\rowtop+\rowheight}) -- (192,{\rowtop+\rowheight});
+  \node[anchor=east,text width=25mm,inner sep=0pt,align=right,
+    font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont,text=activeera]
+    at (58,\rowmiddle) {#3};
+  \if\relax\detokenize{#2}\relax
+    \draw[fill=white,draw=activeera,line width=1.1pt]
+      (64,{\rowmiddle-2.5}) -- (66.5,\rowmiddle) --
+      (64,{\rowmiddle+2.5}) -- (61.5,\rowmiddle) -- cycle;
+  \else
+    \fill[activeera] (64,\rowmiddle) circle[radius=3.55mm];
+    \node[text=white,font=\sffamily\bfseries\fontsize{8}{9}\selectfont,inner sep=0pt]
+      at (64,\rowmiddle) {#2};
+  \fi
+  \node[anchor=west,text width=80mm,inner sep=0pt,align=left,
+    font=\sffamily\fontsize{9.5}{11}\selectfont]
+    at (70,\rowmiddle) {\textbf{\color{ink}#4}\par #5};
+  \node[anchor=west,text width=39mm,inner sep=0pt,align=left,
+    font=\sffamily\fontsize{10}{12}\selectfont,text=activeera]
+    at (153,\rowmiddle) {\href{#7}{#6}};
+}
+
+\begin{document}
+\expandafter\selectlanguage\expandafter{\guidelanguage}
+\color{ink}
+
+{\bfseries\fontsize{23}{27}\selectfont\guidetitle\par}
+\vspace{1mm}
+{\sffamily\bfseries\large
+  \localized{Canon chronology}{Хронология канона}\quad
+  \bby{32}--\aby{35}\par}
+\vspace{1mm}
+{\sffamily\fontsize{9.4}{12}\selectfont\color{muted}
+  \localized
+    {BBY / ABY = years before / after the Battle of Yavin (0). I--IX = saga films. ◇ = other works.}
+    {ДБЯ (BBY) / ПБЯ (ABY) — годы до / после битвы при Явине (0). I--IX — эпизоды. ◇ — другие произведения.}\par
+  \localized{Events run from top to bottom at schematic intervals. Contains plot spoilers.}
+    {События идут сверху вниз, интервалы условные. Содержит спойлеры.}\par}
+\vspace{2mm}
+
+\begin{tikzpicture}[x=1mm,y=-1mm,
+  every node/.style={execute at begin node={\hyphenpenalty=10000\relax}}]
+  \path[use as bounding box] (0,0) rectangle (192,{\rowstart+13*\rowheight});
+  \foreach \x/\labeltext in {
+    0/{\localized{ERA}{ЭПОХА}},
+    35/{\localized{WHEN}{КОГДА}},
+    70/{\localized{EVENT}{СОБЫТИЕ}},
+    153/{\localized{DEPICTED IN}{ПРОИЗВЕДЕНИЕ}}} {
+    \node[anchor=west,inner sep=0pt,font=\sffamily\bfseries\fontsize{8.3}{10}\selectfont,
+      text=muted] at (\x,3) {\labeltext};
+  }
+  \draw[muted,line width=.75pt] (64,{\rowstart+\rowheight/2})
+    -- (64,{\rowstart+12.5*\rowheight});
+
+  \input{events.tex}
+\end{tikzpicture}\par
+
+\vfill
+{\color{rule}\rule{\linewidth}{.5pt}\par}
+\vspace{.5mm}
+\begin{guidesources}\sffamily\raggedright
+  \localized{Sources}{Источники}: StarWars.com —
+  \href{https://www.starwars.com/eras}{\localized{official eras}{официальные эпохи}},
+  \href{https://www.starwars.com/news/star-wars-movies-and-series-guide}{\localized{viewing guide}{порядок просмотра}},
+  \href{https://www.starwars.com/news/the-legendary-star-wars-expanded-universe-turns-a-new-page}{\localized{canon and Legends}{канон и Legends}},
+  \href{https://www.starwars.com/databank/kylo-ren}{\localized{Kylo Ren}{Кайло Рен}}.
+  \localized{Work titles are links.}{Названия — ссылки.}\par
+  \localized{Dates}{Даты}:
+  \href{https://www.starwars.com/news/swce-2023-lucasfilm-publishing-panel}{\textit{Star Wars: Timelines} (2023, \localized{previews}{развороты})},
+  \href{https://thedirect.com/article/darth-vader-timeline-star-wars-official}{The Direct (I--VI, \localized{Ahsoka}{Асока})},
+  \href{https://numidianprime.wordpress.com/2023/04/25/star-wars-timelines-continuity-breakdown/}{Numidian Prime (\localized{Scarif}{Скариф})},
+  \href{https://www.starwars.com/news/andor-season-2-costume-design}{StarWars.com (\localized{Andor}{Андор})},
+  \href{https://www.gamesradar.com/star-wars-timeline/}{GamesRadar+ (VII--IX)}.
+  \localized{Scarif follows the 2023 dating (1 BBY, just before Yavin).}
+    {Скариф датирован по изданию 2023 г. (1 ДБЯ, незадолго до Явина).}
+\end{guidesources}
+\end{document}

@@ -1,0 +1,190 @@
+section = "film-tv"
+
+[en]
+title = "Star Wars: The Skywalker Saga"
+description = "Thirteen turning points in the Star Wars canon, from Anakin’s discovery to the Battle of Exegol. Follow the nine saga episodes and four connecting events from The Clone Wars, Andor, Rogue One and The Mandalorian across five official eras. Dates are given at year-level precision, using the 2023 Star Wars: Timelines convention that places Scarif in 1 BBY, just before Yavin (0). Contains plot spoilers."
+alt = """
+A vertical timeline of thirteen events across five official Star Wars eras. BBY means years before the Battle of Yavin, ABY means years after it and 0 marks the battle. Row spacing is schematic. Filled circles marked I–IX identify saga films and diamonds identify other works.
+In the Fall of the Jedi era, Qui-Gon finds Anakin in 32 BBY and Obi-Wan becomes his teacher. Palpatine becomes chancellor (I, The Phantom Menace). In 22 BBY, the Clone Wars begin on Geonosis and Anakin marries Padmé (II, Attack of the Clones). In 19 BBY, Anakin's falsely accused apprentice Ahsoka leaves the Jedi Order (The Clone Wars, season 5 episode 20). Later that year, the Empire is proclaimed, the Jedi are purged, Anakin becomes Vader and his twins Luke and Leia are born (III, Revenge of the Sith).
+During the Reign of the Empire, Mon Mothma publicly opposes Palpatine in the Senate after the Ghorman massacre in 2 BBY (Andor, season 2 episode 9). In 1 BBY, shortly before the Battle of Yavin, Jyn Erso and Cassian Andor transmit the Death Star plans from Scarif (Rogue One).
+In the Age of Rebellion, Luke destroys the first Death Star at the Battle of Yavin (IV, A New Hope). In 3 ABY, Luke trains with Yoda and Vader reveals he is Luke's father on Bespin (V, The Empire Strikes Back). In 4 ABY, Anakin kills Palpatine and dies saving Luke. The Rebels destroy the second Death Star at Endor (VI, Return of the Jedi).
+In the New Republic era, in 9 ABY, Din Djarin and Luke rescue Grogu from Moff Gideon, and Luke takes Grogu for Jedi training (The Mandalorian, season 2 episode 8).
+During the Rise of the First Order, Starkiller Base destroys the New Republic's capital in 34 ABY, the Resistance destroys the base and Rey finds Luke (VII, The Force Awakens). Later that year, Luke's projection distracts his former pupil Kylo Ren (Ben Solo, son of Leia and Han). The Resistance escapes Crait and Luke dies (VIII, The Last Jedi). In 35 ABY, Ben returns to the light, Rey defeats the returned Palpatine and Ben gives his life to revive her, echoing Anakin's sacrifice for Luke. The Sith fleet is destroyed at Exegol (IX, The Rise of Skywalker).
+"""
+
+[ru]
+title = "Звёздные войны: сага Скайуокеров"
+description = "Тринадцать ключевых событий канона «Звёздных войн» от обнаружения Энакина до битвы при Экзеголе. Девять эпизодов саги и четыре связующих события из «Войн клонов», «Андора», «Изгоя-один» и «Мандалорца» в пяти официальных эпохах. Даты приведены с точностью до года по системе Star Wars: Timelines (2023), в которой Скариф отнесён к 1 ДБЯ, незадолго до Явина (0). Содержит спойлеры."
+alt = """
+Вертикальная хронология тринадцати событий пяти официальных эпох «Звёздных войн». ДБЯ (BBY) — годы до битвы при Явине, ПБЯ (ABY) — после неё, 0 — сама битва. Интервалы условные. Круги с номерами I–IX обозначают эпизоды саги, ромбы — события из других произведений.
+Падение джедаев. В 32 ДБЯ Квай-Гон находит Энакина, Оби-Ван берёт его в ученики, Палпатин становится канцлером (I, «Скрытая угроза»). В 22 ДБЯ на Джеонозисе начинаются Войны клонов, Энакин женится на Падме (II, «Атака клонов»). В 19 ДБЯ ложно обвинённая ученица Энакина Асока покидает орден джедаев («Войны клонов», сезон 5, серия 20). Позже в том же году провозглашается Империя, начинается истребление джедаев, Энакин становится Вейдером, рождаются его дети-близнецы Люк и Лея (III, «Месть ситхов»).
+Правление Империи. В 2 ДБЯ после резни на Гормане Мон Мотма открыто выступает против Палпатина в Сенате («Андор», сезон 2, серия 9). В 1 ДБЯ, незадолго до битвы при Явине, Джин Эрсо и Кассиан Андор передают со Скарифа чертежи Звезды Смерти («Изгой-один»).
+Эпоха Восстания. В битве при Явине Люк уничтожает первую Звезду Смерти (IV, «Новая надежда»). В 3 ПБЯ Люк учится у Йоды, на Беспине Вейдер открывает Люку, что он его отец (V, «Империя наносит ответный удар»). В 4 ПБЯ Энакин убивает Палпатина и погибает, спасая Люка. Повстанцы уничтожают вторую Звезду Смерти у Эндора (VI, «Возвращение джедая»).
+Новая Республика. В 9 ПБЯ Дин Джарин и Люк спасают Грогу от моффа Гидеона, Люк берёт Грогу в ученики («Мандалорец», сезон 2, серия 8).
+Возвышение Первого ордена. В 34 ПБЯ база «Старкиллер» уничтожает столицу Новой Республики, Сопротивление уничтожает базу, Рей находит Люка (VII, «Пробуждение силы»). Позже в том же году проекция Люка отвлекает его бывшего ученика Кайло Рена (Бена Соло, сына Леи и Хана). Сопротивление уходит с Крэйта, Люк погибает (VIII, «Последние джедаи»). В 35 ПБЯ Бен возвращается к свету, Рей побеждает вернувшегося Палпатина, Бен отдаёт жизнь, спасая Рей, как Энакин спас Люка. Флот ситхов уничтожен при Экзеголе (IX, «Скайуокер. Восход»).
+"""
+
+[[sources]]
+url = "https://www.starwars.com/eras"
+en = "StarWars.com — official eras of the Star Wars timeline"
+ru = "StarWars.com — официальные эпохи хронологии «Звёздных войн»"
+
+[[sources]]
+url = "https://www.starwars.com/news/star-wars-movies-and-series-guide"
+en = "StarWars.com — chronological order of films and series"
+ru = "StarWars.com — хронологический порядок фильмов и сериалов"
+
+[[sources]]
+url = "https://www.starwars.com/news/the-legendary-star-wars-expanded-universe-turns-a-new-page"
+en = "Lucasfilm, 25 April 2014 — canon and Legends"
+ru = "Lucasfilm, 25 апреля 2014 г. — канон и Legends («Легенды»)"
+
+[[sources]]
+url = "https://www.starwars.com/news/swce-2023-lucasfilm-publishing-panel"
+en = "Lucasfilm, Star Wars: Timelines (DK, 2023) — published preview spreads, Battle of Yavin (pp. 194–195) and The Mandalorian (pp. 266–267, Luke and Grogu in 9 ABY)"
+ru = "Lucasfilm, Star Wars: Timelines (DK, 2023) — опубликованные развороты: битва при Явине (с. 194–195) и «Мандалорец» (с. 266–267, Люк и Грогу в 9 ПБЯ)"
+
+[[sources]]
+url = "https://www.starwars.com/news/star-wars-timelines-exclusive"
+en = "Lucasfilm — announcement of the official Star Wars: Timelines chronology"
+ru = "Lucasfilm — анонс официальной хронологии Star Wars: Timelines"
+
+[[sources]]
+url = "https://thedirect.com/article/darth-vader-timeline-star-wars-official"
+en = "The Direct, 15 May 2023 — secondary account of Anakin’s chronology in Star Wars: Timelines (Episodes I–VI and Ahsoka’s departure in 19 BBY)"
+ru = "The Direct, 15 мая 2023 г. — обзор хронологии Энакина по Star Wars: Timelines (эпизоды I–VI, уход Асоки в 19 ДБЯ)"
+
+[[sources]]
+url = "https://numidianprime.wordpress.com/2023/04/25/star-wars-timelines-continuity-breakdown/"
+en = "Numidian Prime, 25 April 2023 — analysis of Star Wars: Timelines, including the 1 BBY dating of Rogue One"
+ru = "Numidian Prime, 25 апреля 2023 г. — разбор Star Wars: Timelines, в том числе датировки «Изгоя-один» 1 ДБЯ"
+
+[[sources]]
+url = "https://geekritiquedotcom.wordpress.com/2023/05/19/star-wars-timelines-review-the-greatest-reference-book-ever-printed/"
+en = "Geekritique, 19 May 2023 — review of Star Wars: Timelines corroborating the dating conventions and the sequel era"
+ru = "Geekritique, 19 мая 2023 г. — обзор Star Wars: Timelines, подтверждающий систему датировки и хронологию заключительной трилогии"
+
+[[sources]]
+url = "https://www.gamesradar.com/star-wars-timeline/"
+en = "GamesRadar+, 22 May 2026 — secondary chronology, dates of Episodes VII–IX (34, 34 and 35 ABY)"
+ru = "GamesRadar+, 22 мая 2026 г. — вторичный источник дат эпизодов VII–IX (34, 34 и 35 ПБЯ)"
+
+[[sources]]
+url = "https://www.starwars.com/news/star-wars-episode-vii-set-to-roll-cameras-may-2014"
+en = "Lucasfilm, 18 March 2014 — Episode VII takes place approximately 30 years after Episode VI"
+ru = "Lucasfilm, 18 марта 2014 г. — события эпизода VII происходят примерно через 30 лет после эпизода VI"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-i-the-phantom-menace"
+en = "StarWars.com — Episode I: The Phantom Menace"
+ru = "StarWars.com — эпизод I: «Скрытая угроза»"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-ii-attack-of-the-clones"
+en = "StarWars.com — Episode II: Attack of the Clones"
+ru = "StarWars.com — эпизод II: «Атака клонов»"
+
+[[sources]]
+url = "https://www.starwars.com/news/the-clone-wars-rewatch-the-wrong-jedi"
+en = "StarWars.com — The Clone Wars Rewatch: The Wrong Jedi (season 5, episode 20)"
+ru = "StarWars.com — разбор эпизода «Войн клонов» The Wrong Jedi (сезон 5, серия 20)"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-iii-revenge-of-the-sith"
+en = "StarWars.com — Episode III: Revenge of the Sith"
+ru = "StarWars.com — эпизод III: «Месть ситхов»"
+
+[[sources]]
+url = "https://www.starwars.com/series/andor/season-2-episode-9-episode-guide"
+en = "StarWars.com — Andor, Welcome to the Rebellion (season 2, episode 9)"
+ru = "StarWars.com — «Андор», Welcome to the Rebellion (сезон 2, серия 9)"
+
+[[sources]]
+url = "https://www.starwars.com/news/andor-season-2-episodes-7-8-9"
+en = "StarWars.com — Andor season 2, episodes 7–9 (Ghorman and Mon Mothma)"
+ru = "StarWars.com — «Андор», сезон 2, серии 7–9 (Горман и Мон Мотма)"
+
+[[sources]]
+url = "https://www.starwars.com/news/andor-season-2-costume-design"
+en = "StarWars.com — Andor season 2, dates of episodes 7–9 (2 BBY) and 10–12 (1 BBY)"
+ru = "StarWars.com — «Андор», сезон 2, даты серий 7–9 (2 ДБЯ) и 10–12 (1 ДБЯ)"
+
+[[sources]]
+url = "https://www.starwars.com/films/rogue-one"
+en = "StarWars.com — Rogue One: A Star Wars Story (the Death Star plans, Reign of the Empire era)"
+ru = "StarWars.com — «Изгой-один. Звёздные войны: Истории» (чертежи Звезды Смерти, эпоха Правления Империи)"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-iv-a-new-hope"
+en = "StarWars.com — Episode IV: A New Hope"
+ru = "StarWars.com — эпизод IV: «Новая надежда»"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-v-the-empire-strikes-back"
+en = "StarWars.com — Episode V: The Empire Strikes Back"
+ru = "StarWars.com — эпизод V: «Империя наносит ответный удар»"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-vi-return-of-the-jedi"
+en = "StarWars.com — Episode VI: Return of the Jedi"
+ru = "StarWars.com — эпизод VI: «Возвращение джедая»"
+
+[[sources]]
+url = "https://www.starwars.com/series/the-mandalorian/chapter-16-guide"
+en = "StarWars.com — The Mandalorian, The Rescue (season 2, episode 8)"
+ru = "StarWars.com — «Мандалорец», The Rescue (сезон 2, серия 8)"
+
+[[sources]]
+url = "https://www.starwars.com/news/swcc-2019-9-things-we-learned-from-the-mandalorian-panel"
+en = "StarWars.com — Star Wars Celebration 2019, approximate placement of The Mandalorian five years after Episode VI"
+ru = "StarWars.com — Star Wars Celebration 2019, приблизительная датировка «Мандалорца»: через пять лет после эпизода VI"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-vii-the-force-awakens"
+en = "StarWars.com — Episode VII: The Force Awakens"
+ru = "StarWars.com — эпизод VII: «Пробуждение силы»"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-viii-the-last-jedi"
+en = "StarWars.com — Episode VIII: The Last Jedi"
+ru = "StarWars.com — эпизод VIII: «Последние джедаи»"
+
+[[sources]]
+url = "https://www.starwars.com/films/star-wars-episode-ix-the-rise-of-skywalker"
+en = "StarWars.com — Episode IX: The Rise of Skywalker"
+ru = "StarWars.com — эпизод IX: «Скайуокер. Восход»"
+
+[[sources]]
+url = "https://www.starwars.com/databank/galactic-republic"
+en = "Star Wars Databank — Galactic Republic (Clone Wars and the rise of the Empire)"
+ru = "Star Wars Databank — Галактическая Республика (Войны клонов и установление Империи)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/luke-skywalker"
+en = "Star Wars Databank — Luke Skywalker (Yavin, Bespin, Endor and Crait)"
+ru = "Star Wars Databank — Люк Скайуокер (Явин, Беспин, Эндор и Крэйт)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/hosnian-prime"
+en = "Star Wars Databank — Hosnian Prime (destruction of the Republic’s capital and Starkiller Base)"
+ru = "Star Wars Databank — Хосниан-Прайм (уничтожение столицы Республики и базы «Старкиллер»)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/leia-organa"
+en = "Star Wars Databank — Leia Organa (the Resistance, Crait and Exegol)"
+ru = "Star Wars Databank — Лея Органа (Сопротивление, Крэйт и Экзегол)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/kylo-ren"
+en = "Star Wars Databank — Kylo Ren (Ben Solo’s parents, training with Luke and sacrifice at Exegol)"
+ru = "Star Wars Databank — Кайло Рен (родители Бена Соло, обучение у Люка и жертва на Экзеголе)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/emperor-palpatine-darth-sidious"
+en = "Star Wars Databank — Emperor Palpatine (death at Endor and return on Exegol)"
+ru = "Star Wars Databank — император Палпатин (гибель у Эндора и возвращение на Экзеголе)"
+
+[[sources]]
+url = "https://www.starwars.com/databank/grogu"
+en = "Star Wars Databank — Grogu (capture by Moff Gideon, rescue and Jedi training)"
+ru = "Star Wars Databank — Грогу (пленение моффом Гидеоном, освобождение и обучение у джедаев)"
