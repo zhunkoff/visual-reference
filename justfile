@@ -7,4 +7,5 @@ build:
 
 # Check the generated site and downloads.
 check:
+    {{quote(python)}} -B -m unittest discover -s scripts
     {{quote(python)}} scripts/site.py check

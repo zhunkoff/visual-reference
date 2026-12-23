@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage[paperwidth=120mm,paperheight=63mm,margin=5mm]{geometry}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\setsansfont{DejaVu Sans}
+\definecolor{paper}{HTML}{F7F6F0}
+\definecolor{ink}{HTML}{18312F}
+\definecolor{accent}{HTML}{176658}
+\pagecolor{paper}
+\pagestyle{empty}
+
+\begin{document}
+\sffamily\centering
+{\color{ink}\fontsize{15}{17}\selectfont\bfseries\CatalogBrand\par}
+{\color{accent}\fontsize{10}{12}\selectfont\CatalogTitle\par}
+\vspace{2mm}
+\noindent\makebox[\linewidth][c]{\CatalogSamples}\par
+\end{document}
