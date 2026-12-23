@@ -1,5 +1,5 @@
 python := env_var_or_default("PYTHON", "python3")
-export BASE_PATH := env_var_or_default("BASE_PATH", "/visual-reference")
+export BASE_PATH := env_var_or_default("BASE_PATH", "/")
 
 # Build the bilingual site and downloads.
 build:

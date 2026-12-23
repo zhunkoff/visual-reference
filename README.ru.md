@@ -15,12 +15,13 @@
 В чистой рабочей копии выполните:
 
 ```sh
-docker build --tag visual-reference-build .
+docker build --tag world-illustrated-build .
 docker run --rm --user "$(id -u):$(id -g)" \
-  --volume "$PWD:/work" visual-reference-build just build check
+  --volume "$PWD:/work" world-illustrated-build just build check
 ```
 
-GitHub Actions запускает те же команды сборки и проверки в этом образе.
+GitHub Actions запускает те же команды сборки и проверки в этом образе
+с базовым путём по умолчанию и с `BASE_PATH=/preview`.
 На macOS и Linux можно запустить `just build check` напрямую. Для этого нужны
 `just`, Python 3.11 или новее, LuaLaTeX с поддержкой метаданных PDF
 (`\DocumentMetadata`) и пакетами fontspec, Babel (английский и русский языки),
@@ -28,21 +29,24 @@ geometry, fancyhdr, TikZ и hyperref, шрифты DejaVu Sans и Serif, а та
 (`pdftocairo`, `pdfinfo`). Пакеты Debian перечислены в [Dockerfile](Dockerfile).
 
 Сайт и файлы для скачивания находятся в `dist/`. Базовый путь по умолчанию —
-`/visual-reference/`, путь сайта проекта в GitHub Pages. Внутри него английский
-каталог доступен по адресу `en/`, русский — по адресу `ru/`. Команда `just check`
-проверяет локальные ссылки, файлы обеих языковых версий, SVG и одностраничные
+`/` для размещения на [world-illustrated.com](https://world-illustrated.com/).
+Разместите содержимое `dist/` в корневом каталоге веб-сервера. При открытии
+`/` выполняется переход в английский каталог по адресу `/en/`. Русский каталог
+доступен по адресу `/ru/`. Команда `just check` проверяет переход с корневой
+страницы, локальные ссылки, файлы обеих языковых версий, SVG и одностраничные
 PDF формата A4.
 
-Чтобы открыть сайт в корне локального HTTP-сервера, соберите и проверьте его
-с параметром `BASE_PATH=/`:
+После сборки с настройками по умолчанию запустите локальный HTTP-сервер.
 
 ```sh
-BASE_PATH=/ just build check
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Для сборки в Docker добавьте `--env BASE_PATH=/` перед именем образа в команде выше.
 После запуска сервера откройте [локальный предпросмотр](http://127.0.0.1:8000/).
+
+Для сборки с другим базовым путём выполните `BASE_PATH=/preview just build check`
+и разместите содержимое `dist/` по адресу `/preview/`. Для Docker добавьте
+`--env BASE_PATH=/preview` перед именем образа в команде `docker run` выше.
 
 ## Добавление материала
 

@@ -156,17 +156,21 @@ def read_guides() -> list[Guide]:
     return guides
 
 
-def page(title: str, body: str, language: str, base: str, guide: Guide | None = None) -> str:
+def page(
+    title: str, body: str, language: str, base: str, guide: Guide | None = None,
+    *, redirect: str | None = None,
+) -> str:
     labels = LANGUAGES[language]
     brand = escape(labels["brand"])
     other = "ru" if language == "en" else "en"
     other_path = guide.route(other) if guide else f"{other}/"
+    refresh = f'  <meta http-equiv="refresh" content="0; url={redirect}">\n' if redirect else ""
     return f"""<!doctype html>
 <html lang="{language}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{escape(title)} · {brand}</title>
+{refresh}  <title>{escape(title)} · {brand}</title>
   <link rel="stylesheet" href="{base}/assets/site.css">
 </head>
 <body>
@@ -336,8 +340,13 @@ def build(guides: list[Guide], base: str) -> None:
                 related = by_slug[guide.related] if guide.related is not None else None
                 html = guide_page(guide, language, base, related)
                 (destination / "index.html").write_text(html, encoding="utf-8")
-        shutil.copyfile(site / "en" / "index.html", site / "index.html")
-        (site / ".nojekyll").touch()
+        english_catalog = f"{base}/en/"
+        root = page(
+            LANGUAGES["en"]["catalog"],
+            f'    <p><a href="{english_catalog}">Continue to the English catalog</a></p>',
+            "en", base, redirect=english_catalog,
+        )
+        (site / "index.html").write_text(root, encoding="utf-8")
         validate(site, guides, base)
 
         # Keep the previous output available if generating or replacing the site fails.
@@ -360,11 +369,17 @@ class PageLinks(HTMLParser):
         self.language = None
         self.hrefs = set()
         self.images = set()
+        self.refreshes = []
+        self.language_switches = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         if tag == "html":
             self.language = attributes.get("lang")
+        if tag == "meta" and (attributes.get("http-equiv") or "").lower() == "refresh":
+            self.refreshes.append(attributes.get("content"))
+        if tag == "a" and "hreflang" in attributes:
+            self.language_switches.append((attributes.get("hreflang"), attributes.get("href")))
         if href := attributes.get("href"):
             self.hrefs.add(href)
         if src := attributes.get("src"):
@@ -373,12 +388,19 @@ class PageLinks(HTMLParser):
 
 def check_page(
     site: Path, relative_path: str, language: str, base: str, hrefs: set[str], images: set[str],
+    *, language_switch_href: str, redirect: str | None = None,
 ) -> None:
     path = site / relative_path
     links = PageLinks()
     links.feed(path.read_text(encoding="utf-8"))
     if links.language != language:
         raise ValueError(f"{path}: expected lang={language}")
+    expected_refreshes = [f"0; url={redirect}"] if redirect else []
+    if links.refreshes != expected_refreshes:
+        raise ValueError(f"{path}: invalid meta refresh, expected {expected_refreshes}")
+    other = "ru" if language == "en" else "en"
+    if links.language_switches != [(other, language_switch_href)]:
+        raise ValueError(f"{path}: expected language switch hreflang={other} to {language_switch_href}")
     required = hrefs | {f"{base}/assets/site.css"}
     missing = (required - links.hrefs) | (images - links.images)
     if missing:
@@ -411,9 +433,17 @@ def check_artwork(pdf: Path, svg: Path) -> None:
 
 
 def validate(site: Path, guides: list[Guide], base: str) -> None:
+    if (site / ".nojekyll").exists():
+        raise ValueError(f"{site}: unexpected .nojekyll")
+    english_catalog = f"{base}/en/"
+    check_page(
+        site, "index.html", "en", base,
+        {english_catalog, f"{base}/ru/"}, set(),
+        language_switch_href=f"{base}/ru/", redirect=english_catalog,
+    )
     for language in LANGUAGES:
         other = "ru" if language == "en" else "en"
-        catalog_links = {f"{base}/{other}/"}
+        catalog_links = {f"{base}/{language}/", f"{base}/{other}/"}
         catalog_previews = set()
         for guide in guides:
             route = guide.route(language)
@@ -430,11 +460,14 @@ def validate(site: Path, guides: list[Guide], base: str) -> None:
                 site, f"{route}index.html", language, base,
                 guide_links,
                 {f"{base}/{svg}"},
+                language_switch_href=f"{base}/{guide.route(other)}",
             )
             check_artwork(site / pdf, site / svg)
-        check_page(site, f"{language}/index.html", language, base, catalog_links, catalog_previews)
-        if language == "en":
-            check_page(site, "index.html", language, base, catalog_links, catalog_previews)
+        check_page(
+            site, f"{language}/index.html", language, base,
+            catalog_links, catalog_previews,
+            language_switch_href=f"{base}/{other}/",
+        )
 
 
 def check(guides: list[Guide], base: str) -> None:
@@ -446,9 +479,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("build", "check"))
     args = parser.parse_args()
-    base = os.environ.get("BASE_PATH", "/visual-reference")
+    base = os.environ.get("BASE_PATH", "/")
     if not re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9._~-]*)*/?", base):
-        parser.error("BASE_PATH must be an absolute URL path, such as /visual-reference or /")
+        parser.error("BASE_PATH must be an absolute URL path, such as / or /preview")
     action = build if args.command == "build" else check
     try:
         BUILD.mkdir(exist_ok=True)
