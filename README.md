@@ -35,6 +35,9 @@ English catalog at `/en/`. The Russian catalog is at `/ru/`. The check command
 verifies the root redirect, local links, both versions of each guide, the SVGs,
 the one-page A4 PDFs, and the SEO metadata and crawl files.
 
+See [production hosting](HOSTING.md) for the document root and deployment
+configuration.
+
 Both catalogs and all guide pages have localized descriptions, canonical URLs,
 reciprocal language links (`hreflang`), and Open Graph metadata with PNG previews.
 The build produces `sitemap.xml` with the localized catalog and guide URLs and
