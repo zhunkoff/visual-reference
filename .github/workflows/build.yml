@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
+    outputs:
+      artifact_id:
+        value: ${{ jobs.build.outputs.artifact_id }}
+      site_digest:
+        value: ${{ jobs.build.outputs.site_digest }}
 
 permissions:
   contents: read
@@ -11,13 +17,34 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      site_digest: ${{ steps.checksum.outputs.site_digest }}
     steps:
-      - uses: actions/checkout@v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - name: Build the Docker image
         run: docker build --tag world-illustrated-build .
       - name: Build and check the site
-        run: docker run --rm world-illustrated-build just build check
+        run: |
+          container=world-illustrated-site
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          docker run --name "$container" world-illustrated-build just build check
+          docker cp "$container:/work/dist" dist
       - name: Build and check with a base path override
         run: docker run --rm --env BASE_PATH=/preview world-illustrated-build just build check
+      - name: Record validated production site checksum
+        id: checksum
+        run: |
+          site_digest=$(python3 scripts/deploy_site.py artifact-digest --site dist --commit "$GITHUB_SHA")
+          printf 'site_digest=%s\n' "$site_digest" >> "$GITHUB_OUTPUT"
+      - name: Upload validated production site
+        id: upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90

@@ -25,13 +25,11 @@ apex and `www` names and is renewed automatically by the hosting service.
 
 - Build with `BASE_PATH=/` (the default) and publish the contents of `dist/`
   into the document root.
-- Preserve the host-side `.htaccess` when synchronizing files. The temporary
-  `index.html` with `noindex` will be replaced by the generated site index on
-  first deployment. The hosting provider's default `index.php` can be removed
-  during deployment.
-- Use SFTP with the dedicated CI SSH key on the existing hosting account and
-  target only this site's document root. Store the private key in the
-  protected GitHub `production` environment when implementing #83.
+- Preserve the host-side `.htaccess` and the provider's default `index.php`.
+  The first deployment replaces the temporary `index.html` with `noindex`.
+- Use the dedicated CI SSH key in the protected GitHub `production`
+  environment and target only this site's document root. See the [deployment
+  and recovery procedure](README.md#deploy-and-recover-the-production-site).
 
 Sprinthost support confirmed the following restrictions for shared hosting:
 
@@ -43,9 +41,9 @@ Sprinthost support confirmed the following restrictions for shared hosting:
   FTP.
 
 The provider's standard SFTP profile grants access to the shared account. This
-account-wide file access risk is accepted in #82. The deployment workflow in
-#83 will restrict its operations to the document root and require approval in
-the protected `production` environment.
+account-wide file access risk is accepted in #82. The deployment workflow
+restricts its operations to the document root and requires approval in the
+protected `production` environment.
 
 ## SFTP connection
 
@@ -58,8 +56,9 @@ the protected `production` environment.
 - Host-key algorithm: `ssh-ed25519`.
 - Host-key fingerprint: `SHA256:TUH5JBPA7XOXxV9V1PgGreR7v/Jaey24BRmij/Lr8MU`.
 
-Use the following pinned `known_hosts` entry and enable
-`StrictHostKeyChecking=yes` for deployment:
+Use the following pinned `known_hosts` entry. The deployment SFTP client
+uses `.github/production_known_hosts` and rejects unknown or changed host
+keys. For OpenSSH, use `StrictHostKeyChecking=yes`:
 
 ```text
 world-illustrated.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJosVgTmpKg7T5Gp7461fMfK+Rs1SCsPDcmUN3kZ+FNv
@@ -67,9 +66,10 @@ world-illustrated.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJosVgTmpKg7T5Gp7461fM
 
 The public key is authorized in `~/.ssh/authorized_keys` with the
 `restrict,command="internal-sftp"` options. The directory has mode `700` and
-the file has mode `600`. The private key is held locally in
-`~/.ssh/world-illustrated-ci` with mode `600` until the protected CI environment
-is configured.
+the file has mode `600`. The dedicated private key is stored in the GitHub
+`production` environment secret `SFTP_PRIVATE_KEY`. The original local copy
+is in `~/.ssh/world-illustrated-ci` with mode `600`. The hosting login is
+stored in the environment secret `SFTP_USERNAME`.
 
 To revoke CI access, remove the line for `world-illustrated-ci` from the
 server's `~/.ssh/authorized_keys` and remove its private key from the GitHub

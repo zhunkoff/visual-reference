@@ -1,0 +1,145 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      rollback_run_id:
+        description: Run ID of a deployment whose pre-deployment backup should be restored (empty to deploy main)
+        type: string
+        default: ''
+      rollback_attempt:
+        description: Run attempt of the backup to restore
+        type: string
+        default: '1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.rollback_run_id == ''
+    uses: ./.github/workflows/build.yml
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.rollback_run_id == ''
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://world-illustrated.com/
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Require validated artifact identity
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+          SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
+        run: '[[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ && "$SITE_DIGEST" =~ ^[0-9a-f]{64}$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: dist
+          digest-mismatch: error
+      - name: Install SFTP client library
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-paramiko
+      - name: Back up the published site
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
+        run: |
+          /usr/bin/python3 scripts/deploy_site.py prepare --site dist --backup backup --commit "$GITHUB_SHA" \
+            --artifact-digest "$SITE_DIGEST" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Save recovery backup before changing the site
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: production-backup-${{ github.run_attempt }}
+          path: backup/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 90
+      - name: Publish the validated artifact over SFTP
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
+        run: |
+          /usr/bin/python3 scripts/deploy_site.py publish --site dist --backup backup \
+            --commit "$GITHUB_SHA" --artifact-digest "$SITE_DIGEST"
+      - name: Verify the public site and both catalogs
+        run: python3 scripts/deploy_site.py smoke --site dist --revision "$GITHUB_SHA"
+      - name: Complete the verified publication
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+        run: /usr/bin/python3 scripts/deploy_site.py finish --backup backup --state after
+
+  rollback:
+    if: github.ref == 'refs/heads/main' && inputs.rollback_run_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    environment:
+      name: production
+      url: https://world-illustrated.com/
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Verify the source deployment run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP_RUN_ID: ${{ inputs.rollback_run_id }}
+          BACKUP_ATTEMPT: ${{ inputs.rollback_attempt }}
+        run: |
+          [[ "$BACKUP_RUN_ID" =~ ^[1-9][0-9]*$ && "$BACKUP_ATTEMPT" =~ ^[1-9][0-9]*$ ]]
+          source_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BACKUP_RUN_ID")
+          source_commit=$(jq -er --arg repo "$GITHUB_REPOSITORY" '
+            select(.head_repository.full_name == $repo and .head_branch == "main"
+              and .path == ".github/workflows/deploy.yml"
+              and (.event == "workflow_dispatch" or .event == "push")) | .head_sha' <<< "$source_run")
+          [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
+          backup_name="production-backup-$BACKUP_ATTEMPT"
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BACKUP_RUN_ID/artifacts?name=$backup_name")
+          artifact_id=$(jq -er --arg name "$backup_name" '
+            select(.total_count == 1) | .artifacts[0]
+            | select(.name == $name and .expired == false and (.digest // "" | test("^sha256:[0-9a-f]{64}$")))
+            | .id' <<< "$artifact")
+          [[ "$artifact_id" =~ ^[1-9][0-9]*$ ]]
+          printf 'commit=%s\nartifact_id=%s\n' "$source_commit" "$artifact_id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.source.outputs.artifact_id }}
+          path: backup
+          run-id: ${{ inputs.rollback_run_id }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+      - name: Verify recovery backup identity and completeness
+        env:
+          BACKUP_RUN_ID: ${{ inputs.rollback_run_id }}
+          BACKUP_ATTEMPT: ${{ inputs.rollback_attempt }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          python3 scripts/deploy_site.py verify-backup --backup backup --commit "$SOURCE_COMMIT" \
+            --run-id "$BACKUP_RUN_ID" --run-attempt "$BACKUP_ATTEMPT"
+      - name: Install SFTP client library
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-paramiko
+      - name: Restore the pre-deployment site state
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+        run: /usr/bin/python3 scripts/deploy_site.py restore --backup backup
+      - name: Verify restored public pages
+        run: python3 scripts/deploy_site.py smoke --site backup/files --revision "$GITHUB_RUN_ID" --allow-missing
+      - name: Complete the verified recovery
+        env:
+          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+        run: /usr/bin/python3 scripts/deploy_site.py finish --backup backup --state before
