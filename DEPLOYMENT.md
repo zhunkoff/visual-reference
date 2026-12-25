@@ -93,10 +93,76 @@ and, if the checks succeed, `python3 scripts/deploy_site.py finish --backup <dir
 with the same credentials to verify the restored state and clear its transaction
 marker.
 
-Manual dispatch is the initial production trigger. After the first live
-verification and an explicit decision, automatic publication can be enabled by
+Manual dispatch remains the production trigger following the decision on
+25 December 2026. If the decision changes, automatic publication can be enabled by
 adding a `push` trigger for `main` to `.github/workflows/deploy.yml` and allowing
 its `build` and `deploy` jobs for push events as well as manual non-rollback
 runs. Keep the `main` condition, the build dependency, the protected environment,
 and manual dispatch with recovery inputs. A push-triggered deployment still
 requires manual approval.
+
+## First public deployment verification
+
+The first production deployment was verified on 25 December 2026 for
+[#84](https://github.com/zhunkoff/world-illustrated/issues/84).
+
+- [Deploy production run 51602741049](https://github.com/zhunkoff/world-illustrated/actions/runs/51602741049),
+  attempt 1, succeeded on 24 December 2026. Its source commit was
+  `e57a3ddc5c7ef06ef3bf964af517ad3b629495f0`.
+  The deployed artifact was `site-e57a3ddc5c7ef06ef3bf964af517ad3b629495f0`
+  (ID `17776195715`). The calculated site digest matched the deploy job's
+  `65404caa83858104816e132b3c9839eedd259f76e621b2158e9c165e624c8105`.
+- [The public root](https://world-illustrated.com/) returned HTTP 200 over
+  HTTPS and opened the English catalog in the browser. The HTTP and `www`
+  variants returned HTTP 301 to the canonical HTTPS host, preserving the
+  tested guide path. An absent URL returned HTTP 404.
+- [The English catalog](https://world-illustrated.com/en/),
+  [the Russian catalog](https://world-illustrated.com/ru/) and all 30 localized
+  guide pages were reachable. All 128 files returned HTTP 200 with appropriate
+  media types and matched the deployed artifact byte for byte, including 30
+  PDFs, 30 SVGs and 32 PNGs. All 125 distinct internal link and image targets
+  resolved. Every downloaded PDF contained one A4 page.
+- [The sitemap](https://world-illustrated.com/sitemap.xml) contained exactly
+  the 32 canonical catalog and guide URLs. The corresponding HTML had
+  reciprocal English and Russian language links, consistent canonical URLs,
+  descriptions and Open Graph metadata with reachable preview images.
+  [The robots file](https://world-illustrated.com/robots.txt) allowed crawling
+  and identified the production sitemap. No retrieved response had an
+  `X-Robots-Tag` blocking indexing.
+- Both catalogs and the [English](https://world-illustrated.com/en/abo-rhd-blood-groups/)
+  and [Russian](https://world-illustrated.com/ru/abo-rhd-blood-groups/) blood
+  guides were inspected in the browser at 1440 × 900 and 390 × 844 CSS pixels.
+  Both standalone SVGs opened and rendered, and both downloaded PDFs were
+  rendered and visually inspected. A long Russian heading overlapped the SVG
+  on the desktop guide page. A stylesheet correction was verified locally
+  across both catalogs and all 30 guide pages at widths of 320, 390, 672, 673,
+  768, 1024 and 1440 CSS pixels without heading or page overflow. The local
+  Docker build and check also passed for `/` and `/preview`, with all 43
+  tests passing in each run. Publication and live verification of that
+  correction are still pending.
+
+The decision is to keep manual production deployment with manual approval.
+
+Google Search Console, Yandex Webmaster and Bing Webmaster Tools were selected
+for monitoring. The production sitemap submission results are as follows.
+
+- [Google Search Console](https://search.google.com/search-console?resource_id=sc-domain%3Aworld-illustrated.com)
+  verified the whole domain via a TXT record in the Sprinthost DNS zone on
+  25 December 2026. The submitted sitemap was processed successfully, with
+  32 discovered pages. Indexing reports are still being prepared.
+- [Yandex Webmaster](https://webmaster.yandex.ru/site/https:world-illustrated.com:443/indexing/sitemap/)
+  verified ownership of the canonical HTTPS site via a TXT record in the
+  Sprinthost DNS zone on 25 December 2026. The sitemap was added successfully
+  and queued for processing. The service temporarily keeps submitted files in
+  this queue even after processing, so its processed URL count is not yet
+  available.
+- [Bing Webmaster Tools](https://www.bing.com/webmasters/sitemaps?siteUrl=https://world-illustrated.com/)
+  verified the canonical HTTPS site through a CNAME record in the Sprinthost
+  DNS zone on 25 December 2026. Sitemap submission succeeded. The status was
+  `Processing`, with zero reported errors or warnings and no discovered URL
+  count available yet.
+
+Keep the TXT and CNAME verification records in the domain's DNS zone to retain
+the verified ownership. All three webmaster tools have accepted the production
+sitemap. Completion of the first launch verification remains pending until
+the stylesheet correction is published and verified on the live site.
