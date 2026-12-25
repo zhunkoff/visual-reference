@@ -29,7 +29,7 @@ apex and `www` names and is renewed automatically by the hosting service.
   The first deployment replaces the temporary `index.html` with `noindex`.
 - Use the dedicated CI SSH key in the protected GitHub `production`
   environment and target only this site's document root. See the [deployment
-  and recovery procedure](README.md#deploy-and-recover-the-production-site).
+  and recovery procedure](DEPLOYMENT.md#deploy-and-recover-the-production-site).
 
 Sprinthost support confirmed the following restrictions for shared hosting:
 

@@ -1,5 +1,5 @@
 name: New material
-description: Propose a bilingual infographic for the website and PDF download.
+description: Propose bilingual educational material for the website.
 body:
   - type: textarea
     id: goal
@@ -13,8 +13,10 @@ body:
     attributes:
       label: Scope and outputs
       description: >-
-        Describe the visual approach and the expected web page, SVG, and
-        standalone printable PDF in English and Russian. List open decisions.
+        Describe the presentation and expected web pages in English and Russian.
+        For visual reference guides, include an SVG and standalone printable PDF
+        in both languages. Specify outputs for other material formats and list
+        open decisions.
     validations:
       required: true
   - type: textarea
@@ -37,7 +39,7 @@ body:
     attributes:
       label: Acceptance criteria
       description: >-
-        List verifiable checks for factual accuracy, both languages, the
-        browser preview, and PDF print layout.
+        List verifiable checks for factual accuracy, both languages, desktop and
+        mobile web pages, SVG rendering, and PDF print layout where applicable.
     validations:
       required: true
