@@ -53,6 +53,7 @@ main { padding-block: clamp(2.5rem, 6vw, 5rem); }
 h1, h2, h3 {
   font-family: var(--serif);
   line-height: 1.12;
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -119,6 +120,10 @@ p { margin: 0; }
 
 .guide-intro { grid-area: intro; }
 .guide-details { grid-area: details; }
+
+.guide:not(.guide-landscape) h1 {
+  font-size: clamp(2.4rem, 4.5vw, 3.75rem);
+}
 
 .guide-preview {
   grid-area: preview;
