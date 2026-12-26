@@ -22,6 +22,7 @@ building, checking and publishing the site.
 - [sections/](sections/) — localized section names and icons.
 - [latex/](latex/) — shared guide layouts.
 - [site/](site/) — website styles and catalog artwork.
+- [build-env/](build-env/) — versioned build environment recipe and image reference.
 - [scripts/](scripts/) — build, validation and deployment scripts.
 - [.github/workflows/](.github/workflows/) — CI and deployment workflows.
 
@@ -29,11 +30,11 @@ Generated files are stored in the ignored `build/` and `dist/` directories.
 
 ## Build and preview
 
-From a clean checkout, run:
+From a clean checkout, build with the pinned reference environment:
 
 ```sh
-docker build --tag world-illustrated-build .
-docker run --rm --user "$(id -u):$(id -g)" \
+./scripts/build-image.sh
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
   --volume "$PWD:/work" world-illustrated-build just build check
 ```
 

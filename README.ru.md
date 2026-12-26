@@ -24,6 +24,7 @@
 - [sections/](sections/) — локализованные названия и иконки разделов.
 - [latex/](latex/) — общие шаблоны материалов.
 - [site/](site/) — стили сайта и графика каталога.
+- [build-env/](build-env/) — рецепт версионируемого окружения сборки и ссылка на образ.
 - [scripts/](scripts/) — скрипты сборки, проверки и публикации.
 - [.github/workflows/](.github/workflows/) — процессы CI и публикации.
 
@@ -31,11 +32,11 @@
 
 ## Сборка и предпросмотр
 
-В чистой рабочей копии выполните:
+В чистой рабочей копии выполните сборку в закреплённом окружении:
 
 ```sh
-docker build --tag world-illustrated-build .
-docker run --rm --user "$(id -u):$(id -g)" \
+./scripts/build-image.sh
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
   --volume "$PWD:/work" world-illustrated-build just build check
 ```
 

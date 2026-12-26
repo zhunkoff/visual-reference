@@ -5,6 +5,8 @@ English | [Русский](DEPLOYMENT.ru.md) | [Project overview](README.md)
 Production uses the dedicated SFTP document root and pinned host key described
 in [HOSTING.md](HOSTING.md). The **Deploy production** workflow reuses the CI
 build and deploys its validated root-path artifact for the exact `main` commit.
+Artifact generation uses the same pinned `linux/amd64` toolchain as pull-request
+CI. See [the build environment update procedure](DEVELOPMENT.md#update-the-reference-build-environment).
 The deployment runs in the protected `production` environment, which permits
 only the `main` branch and requires the repository owner's manual approval.
 The environment secrets `SFTP_USERNAME` and `SFTP_PRIVATE_KEY` supply the
