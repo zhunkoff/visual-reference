@@ -1,6 +1,7 @@
 section = "human-health"
 
 [en]
+pdf_document_id = "5f43b481-f2d1-438e-8bed-d054dfd26436"
 title = "Blood: composition, groups, and compatibility"
 description = "A one-page reference to the layers of centrifuged blood, the ABO and RhD groups, and compatibility for red cells and plasma."
 alt = """
@@ -10,6 +11,7 @@ Both compatibility matrices place donors in rows and recipients in columns. Red 
 """
 
 [ru]
+pdf_document_id = "42ac6975-b79e-4eb5-82ce-fdee2c1e8c4c"
 title = "Кровь: состав, группы и совместимость"
 description = "Одностраничный справочник по слоям крови после центрифугирования, группам ABO и RhD и совместимости эритроцитов и плазмы."
 alt = """

@@ -1,6 +1,7 @@
 section = "history"
 
 [en]
+pdf_document_id = "77d25df8-5e40-4e40-8cc7-bbf6b8b97ecd"
 title = "Rulers of Rus’ and Russia (862–1917)"
 description = "Follow selected lines of succession from the chronicle’s Rurik to the end of the Russian monarchy. Compare the princely seats of early Rus’, Kyiv, Vladimir and Moscow, then the tsars and emperors. Parallel lines show the overlap of the medieval seats."
 alt = """
@@ -8,6 +9,7 @@ An A4 succession chart with a linear overview from 862 to 1917 and three columns
 """
 
 [ru]
+pdf_document_id = "88be5344-a5e6-467d-8989-11a1bb5630f7"
 title = "Правители Руси и России (862–1917)"
 description = "Избранные линии преемственности от летописного Рюрика до конца российской монархии. Сопоставьте княжеские столы ранней Руси, Киева, Владимира и Москвы, затем царей и императоров. Параллельные линии показывают одновременное существование княжеских столов."
 alt = """

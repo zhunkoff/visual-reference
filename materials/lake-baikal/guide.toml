@@ -1,11 +1,13 @@
 section = "geography-nature"
 
 [en]
+pdf_document_id = "d16f3793-936e-4c3e-8165-6624187e13fe"
 title = "Lake Baikal depths"
 description = "Baikal’s three basins reach 904 m in the north, 1,642 m in the center near Olkhon Island, and 1,461 m in the south. The map uses seven shades of blue to show depth below the surface. For comparison, Lake Tanganyika reaches 1,470 m, Lake Superior 406 m, and Lake Victoria 79 m."
 alt = "A locator places Baikal in southern Siberia. Pale blue shows the shallows and the darkest blue shows depths over 1,500 meters in the central basin. An orange dot beside Olkhon Island marks the deepest measured point. A horizontal bar chart compares the maximum depths of four lakes."
 
 [ru]
+pdf_document_id = "18679c23-83de-42a2-875e-b0e3f0a56f19"
 title = "Глубины Байкала"
 description = "Глубина Байкала достигает 904 м в Северной котловине, 1 642 м в Средней у острова Ольхон и 1 461 м в Южной. Семь оттенков синего показывают глубину от поверхности озера. Для сравнения, максимальная глубина Танганьики составляет 1 470 м, Верхнего — 406 м, Виктории — 79 м."
 alt = "Обзорная карта показывает Байкал на юге Сибири. Светло-голубым цветом показаны мелководья, тёмно-синим — глубины свыше 1 500 метров в Средней котловине. Оранжевая точка у острова Ольхон отмечает глубочайший промер. Горизонтальные полосы сравнивают максимальные глубины четырёх озёр."

@@ -23,13 +23,13 @@ The reference platform is `linux/amd64`, with locale `C.UTF-8` and timezone
 needs amd64 emulation. Use this same image and platform when comparing output
 files byte for byte.
 
-GitHub Actions runs the same build and check commands in this image with the
-default base path and with `BASE_PATH=/preview`. After both checks succeed, it
+GitHub Actions runs the build, check and reproducibility commands in this image,
+including a build with `BASE_PATH=/preview`. After all checks succeed, it
 retains the validated root-path output as `site-<commit SHA>` in the workflow
 run artifacts, with its artifact ID and a commit-bound checksum of every file.
 You can also
 run `just build check` directly on macOS or Linux with `just`, Python 3.11 or
-later (with Pillow and html5lib), LuaLaTeX with PDF metadata support (`\DocumentMetadata`), fontspec,
+later (with Pillow and html5lib), LuaLaTeX with PDF metadata support (`\DocumentMetadata`) and `texlua`, fontspec,
 Babel (English and Russian), geometry, fancyhdr, TikZ and hyperref, the DejaVu
 Sans and Serif fonts, and Poppler (`pdftocairo`, `pdfinfo`).
 The [toolchain Dockerfile](build-env/Dockerfile) lists the Debian packages.
@@ -70,6 +70,73 @@ Russian, with web pages, SVG previews and downloadable PDFs. For other material
 formats, specify the publication outputs in the issue and extend the site and
 build when necessary.
 
+## Reproducible site artifacts
+
+Identical source inputs, reference build environment and base path produce the
+same public file inventory and SHA-256 hashes in `dist/`, regardless of the
+build time or working directory. A guide's PDF, SVG and PNG retain their hashes
+when unrelated sources, including CSS, change. Shared artwork also has identical
+bytes in root and preview builds. The guarantee applies to the public files,
+while temporary build files and commit-bound deployment manifests may differ.
+
+The site builder supplies LuaLaTeX with the constant `SOURCE_DATE_EPOCH`
+(`946684800`, 2000-01-01 UTC), `FORCE_SOURCE_DATE=1`, and `TZ=UTC`. This
+compiler clock is independent of Git history. LuaTeX's `suppressoptionalinfo`
+flags suppress automatic Info dates. The shared `latex/guide-pdf-metadata.tex`
+adapts the pinned PDF management package to omit automatic Info and XMP dates.
+
+Optional top-level `publication_date` and `update_date` fields in `guide.toml`
+accept calendar dates in `YYYY-MM-DD` format (a TOML date or quoted date).
+They deliberately supply the same dates to both PDF language editions.
+A publication date sets Info `CreationDate`, XMP `CreateDate` and `dc:date`.
+An update date sets Info `ModDate` and XMP `ModifyDate` and `MetadataDate`.
+The update date must be on or after the publication date when both are given.
+The validation compares the raw Info and XMP values with these declarations.
+Absent dates remain absent in the PDF, including when a guide has no dates.
+
+Each localized guide has a persistent `pdf_document_id` UUID under its
+language table in `guide.toml`. The initial 30 values preserve the XMP
+DocumentIDs of the [published site artifact from run 51781526991](https://github.com/zhunkoff/world-illustrated/actions/runs/51781526991).
+Keep the identifiers through content, title and slug changes. A preliminary
+compilation with provisional IDs is hashed
+to derive an instance UUID from the rendered PDF bytes. A second clean
+compilation uses both UUIDs for the PDF trailer and XMP identifiers. This
+preserves document identity across revisions and changes the instance ID when
+the PDF content changes. Both identifiers are independent of Git history and
+unrelated source files.
+The build checks both identifiers, required PDF metadata, the PDF Catalog
+`/Lang` using the PDF parser shipped with LuaTeX (`texlua`), and the A4 page size.
+See the [SOURCE_DATE_EPOCH specification](https://reproducible-builds.org/specs/source-date-epoch/)
+and the [LuaTeX reference manual](https://texdoc.org/serve/LuaTeX/0).
+
+Run the complete regression check with the pinned image:
+
+```sh
+./scripts/build-image.sh
+docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+  --volume "$PWD:/work" world-illustrated-build just build check reproducibility
+```
+
+The `reproducibility` recipe compares the validated root-path `dist/` with five
+independent clean builds in temporary directories under `build/`:
+
+- An unchanged source copy, comparing every public file's SHA-256.
+- A CSS-only change, checking that only the stylesheet and any content-hash
+  stylesheet references change.
+- A visible test mark added to a guide sampled in the current catalog previews, checking its
+  affected PDF, SVG and PNG files and the two catalog previews, while verifying
+  the remaining file hashes and document and instance identities.
+- A `/preview` build, comparing the file inventory and all non-HTML hashes
+  and checking localized links and metadata for that base path.
+- A second independent `/preview` build, comparing the inventory and SHA-256
+  of every public file, including its HTML.
+
+Each build runs the regular site validation. The check reports missing,
+added and unexpectedly changed paths by name and retains the original root
+`dist/` for publication. Temporary source copies and outputs are removed when
+the check completes. Native builds can use the same command with the local
+toolchain; the pinned image defines the reference for byte-for-byte comparison.
+
 ## Update the reference build environment
 
 The editable recipe is in [build-env/](build-env/). The Debian base is pinned
@@ -99,10 +166,7 @@ To update tools or dependencies:
      --tag world-illustrated-build-env:candidate build-env
    ./scripts/build-env-recipe.sh verify world-illustrated-build-env:candidate
    docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-     --volume "$PWD:/work" world-illustrated-build-env:candidate just build check
-   docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-     --volume "$PWD:/work" --env BASE_PATH=/preview \
-     world-illustrated-build-env:candidate just build check
+     --volume "$PWD:/work" world-illustrated-build-env:candidate just build check reproducibility
    ```
 
 2. Make the reviewed recipe available in GitHub and explicitly dispatch
@@ -118,8 +182,8 @@ To update tools or dependencies:
    credentials. Download the run's build-environment artifact with the version tag,
    digest reference (`image.lock`), recipe label and installed package/tool versions.
 4. Replace [build-env/image.lock](build-env/image.lock) with the verified
-   reference from that artifact. Re-run the ordinary build and check commands
-   for `/` and `/preview`. The build refuses an image whose recipe label differs
+   reference from that artifact. Re-run `just build check reproducibility` in
+   the updated image. The build refuses an image whose recipe label differs
    from the current recipe. Review the recipe and digest change together before
    using the environment for releases. Keep all versions referenced by
    published releases in GHCR, including their version tags and digests.
@@ -138,8 +202,12 @@ has its own manually triggered workflow.
 Use the [3-4-5 triangle](materials/right-triangle/) demonstration as a starting
 point. Create `materials/<slug>/` with a lowercase, hyphenated slug and add:
 
-- `guide.toml` with `title`, `description`, and diagram `alt` text under both
-  `[en]` and `[ru]`. Add a `[[sources]]` entry for each source with a `url`
+- `guide.toml` with `pdf_document_id`, `title`, `description`, and diagram `alt`
+  text under both `[en]` and `[ru]`. Generate a unique UUID for each edition
+  once (for example, run `python3 -c 'from uuid import uuid4; print(uuid4())'`
+  twice) and retain those IDs throughout the material's lifecycle. Declare any
+  deliberately included PDF publication or update dates before the language
+  tables, using the optional fields described above. Add a `[[sources]]` entry for each source with a `url`
   and the link text in `en` and `ru`.
 - `guide.tex` with the layout and artwork. Load `../../latex/guide-layout.tex`
   in the preamble after `geometry` and `tikz`. The build defines

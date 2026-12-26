@@ -1,6 +1,7 @@
 section = "electrical-energy"
 
 [en]
+pdf_document_id = "bb69593d-08fe-4d96-887a-e36a5a52fa88"
 title = "Earthing systems"
 description = "Compare TN-C, TN-S, TN-C-S, TT and IT in low-voltage AC systems. Follow how the supply and equipment enclosures connect to earth through drawings that distinguish PE, N and PEN."
 alt = """
@@ -14,6 +15,7 @@ The first letter describes the source. T is a direct earth connection and I is i
 """
 
 [ru]
+pdf_document_id = "8491ec26-7c93-4dac-8077-c13dbae1f7fd"
 title = "Системы заземления"
 description = "Сравните TN-C, TN-S, TN-C-S, TT и IT в низковольтных системах переменного тока. Схемы показывают связь источника и корпусов оборудования с землёй и различия между PE, N и PEN."
 alt = """

@@ -6,6 +6,7 @@ import struct
 import tempfile
 import unittest
 from unittest.mock import patch
+from uuid import UUID
 import zlib
 
 from PIL import Image
@@ -22,7 +23,10 @@ class SeoValidationTests(unittest.TestCase):
         self.guide = site.Guide(Path("example"), {
             "en": {"title": "An example & diagram", "description": "English description", "alt": "Diagram"},
             "ru": {"title": "Пример и схема", "description": "Русское описание", "alt": "Схема"},
-        }, [])
+        }, [], {
+            "en": UUID("5eeddc63-830e-4e94-8370-554c309f1065"),
+            "ru": UUID("156ecfeb-b859-418a-ae85-b7ba3c71395b"),
+        })
         for language in site.LANGUAGES:
             for guide in (None, self.guide):
                 path = self.page_path(language, guide)

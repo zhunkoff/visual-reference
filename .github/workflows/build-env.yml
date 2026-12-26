@@ -37,14 +37,12 @@ jobs:
             --label "org.opencontainers.image.revision=$revision" \
             --label "org.opencontainers.image.version=$version" build-env
           printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
-      - name: Validate the root and preview site builds
+      - name: Validate the root and preview site builds and reproducibility
         env:
           IMAGE: ${{ steps.candidate.outputs.image }}
         run: |
           docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/work" "$IMAGE" just build check
-          docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
-            --volume "$PWD:/work" --env BASE_PATH=/preview "$IMAGE" just build check
+            --volume "$PWD:/work" "$IMAGE" just build check reproducibility
       - name: Publish the validated environment to GHCR
         env:
           IMAGE: ${{ steps.candidate.outputs.image }}

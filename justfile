@@ -9,3 +9,7 @@ build:
 check:
     {{quote(python)}} -B -m unittest discover -s scripts
     {{quote(python)}} scripts/site.py check
+
+# Compare the checked root site with independent clean builds and input changes.
+reproducibility:
+    {{quote(python)}} -B -m scripts.check_reproducibility
