@@ -1,6 +1,7 @@
 section = "history"
 
 [en]
+pdf_document_id = "fe91cb66-5985-4b84-8387-33af84f568c0"
 title = "U.S. presidents (1789–present)"
 description = "Follow all 47 numbered U.S. presidencies from George Washington to the incumbent. Compare portraits, dates in office, political parties and consecutive terms, with separate entries for nonconsecutive presidencies."
 alt = """
@@ -8,6 +9,7 @@ An A4 chronological portrait roster of the 47 numbered presidencies held by 45 p
 """
 
 [ru]
+pdf_document_id = "f81654cb-94f6-4145-88d4-826a19b3cc70"
 title = "Президенты США (1789–н. в.)"
 description = "Все 47 президентств США от Джорджа Вашингтона до действующего президента. Портреты, даты пребывания в должности, партийная принадлежность и количество последовательных сроков. Президентства с перерывом показаны отдельно."
 alt = """

@@ -2,6 +2,7 @@ section = "geography-nature"
 related = "geologic-time-scale"
 
 [en]
+pdf_document_id = "a9b43420-b8d1-4c0d-8c60-ec617973d438"
 title = "History of life on Earth"
 description = "Microbial life was already present about 3.5 billion years ago. Two linked time scales place early microbes, the diversification of animals, mass extinctions, and early Homo sapiens fossils in Earth’s history."
 alt = """
@@ -10,6 +11,7 @@ The second linear scale reads from top to bottom. A geologic band shows the Edia
 """
 
 [ru]
+pdf_document_id = "dc8caeb5-d192-4c41-8154-11e9d5506cea"
 title = "История жизни на Земле"
 description = "Микробная жизнь существовала уже около 3,5 млрд лет назад. Две связанные шкалы показывают, когда жили ранние микробы, когда росло разнообразие животных, когда происходили массовые вымирания и к какому времени относятся ранние находки Homo sapiens."
 alt = """

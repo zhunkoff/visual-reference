@@ -1,6 +1,7 @@
 section = "physics-measurement"
 
 [en]
+pdf_document_id = "88bf7e89-b73c-4722-8500-82663eb3a79b"
 title = "Measures on a line"
 description = "Read metric and U.S. customary units on paired scales for length, mass, liquid volume, temperature, area, speed, and pressure."
 alt = """
@@ -13,6 +14,7 @@ The small scales pair 1 and 2 ft² with about 0.093 and 0.186 m², 30 and 60 mi/
 """
 
 [ru]
+pdf_document_id = "cfc33014-50b6-4532-8995-eae9f3c9319c"
 title = "Меры на шкале"
 description = "Парные шкалы метрических и американских единиц для длины, массы, жидкого объёма, температуры, площади, скорости и давления."
 alt = """

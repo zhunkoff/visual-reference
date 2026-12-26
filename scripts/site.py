@@ -4,9 +4,10 @@
 import argparse
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
 import fcntl
+from hashlib import sha256
 from html import escape
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import subprocess
 import tempfile
 import tomllib
 from urllib.parse import urlsplit
+from uuid import RFC_4122, UUID, uuid5
 from xml.etree import ElementTree
 
 import html5lib
@@ -28,6 +30,8 @@ DIST = ROOT / "dist"
 PUBLIC_SITE_URL = "https://world-illustrated.com/"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
+# An invariant compiler clock, independent of the checkout and publication dates.
+SOURCE_DATE_EPOCH = "946684800"
 LANGUAGES = {
     "en": {
         "name": "English",
@@ -75,9 +79,12 @@ class Guide:
     directory: Path
     text: dict[str, dict[str, str]]
     sources: list[dict[str, str]]
+    document_ids: dict[str, UUID]
     section: Section | None = None
     related: str | None = None
     landscape: bool = False
+    publication_date: date | None = None
+    update_date: date | None = None
 
     @property
     def slug(self) -> str:
@@ -161,6 +168,20 @@ def require_text(fields, key: str, path: Path) -> str:
     return value
 
 
+def optional_date(fields: dict, key: str, path: Path) -> date | None:
+    if key not in fields:
+        return None
+    value = fields[key]
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    raise ValueError(f"{path}: {key} must be a valid YYYY-MM-DD date")
+
+
 def read_sections() -> dict[str, Section]:
     sections = {}
     for path in sorted((ROOT / "sections").glob("*/section.toml")):
@@ -185,6 +206,7 @@ def read_sections() -> dict[str, Section]:
 def read_guides() -> list[Guide]:
     sections = read_sections()
     guides = []
+    document_owners: dict[UUID, str] = {}
     for path in sorted((ROOT / "materials").glob("*/guide.toml")):
         if not SLUG.fullmatch(path.parent.name):
             raise ValueError(f"{path}: use a lowercase hyphenated directory name")
@@ -202,11 +224,24 @@ def read_guides() -> list[Guide]:
                 raise ValueError(f"{path}: unknown section {slug!r}")
 
         translations = {}
+        document_ids = {}
         for language in LANGUAGES:
             fields = data.get(language)
             translations[language] = {
                 key: require_text(fields, key, path) for key in ("title", "description", "alt")
             }
+            value = require_text(fields, "pdf_document_id", path)
+            owner = f"{path} [{language}]"
+            try:
+                document = UUID(value)
+            except ValueError as error:
+                raise ValueError(f"{owner}: pdf_document_id must be a UUID") from error
+            if document.variant != RFC_4122 or str(document) != value:
+                raise ValueError(f"{owner}: pdf_document_id must be a canonical UUID")
+            if document in document_owners:
+                raise ValueError(f"{owner}: duplicate pdf_document_id already used by {document_owners[document]}")
+            document_owners[document] = owner
+            document_ids[language] = document
 
         sources = data.get("sources")
         if not isinstance(sources, list) or not sources:
@@ -222,7 +257,12 @@ def read_guides() -> list[Guide]:
         landscape = data.get("landscape", False)
         if not isinstance(landscape, bool):
             raise ValueError(f"{path}: landscape must be a boolean")
-        guides.append(Guide(path.parent, translations, sources, section, related, landscape))
+        publication_date = optional_date(data, "publication_date", path)
+        update_date = optional_date(data, "update_date", path)
+        if publication_date and update_date and update_date < publication_date:
+            raise ValueError(f"{path}: update_date must be on or after publication_date")
+        guides.append(Guide(path.parent, translations, sources, document_ids, section, related,
+                            landscape, publication_date, update_date))
 
     if not guides:
         raise ValueError("No guides found under materials/*/guide.toml")
@@ -376,10 +416,46 @@ def render_png(pdf: Path, png: Path) -> None:
     command(["pdftocairo", "-png", "-singlefile", "-scale-to", "1200", str(pdf), str(png.with_suffix(""))])
 
 
+def document_id(guide: Guide, language: str) -> UUID:
+    return guide.document_ids[language]
+
+
+def pdf_date(value: date | None) -> str | None:
+    return "D:" + value.isoformat().replace("-", "") if value else None
+
+
+def compile_guide(
+    guide: Guide, setup: list[str], output: Path, env, document: UUID, instance: UUID,
+) -> Path:
+    output.mkdir(parents=True)
+    metadata = [f"pdfdocumentid={{uuid:{document}}}", f"pdfinstanceid={{uuid:{instance}}}"]
+    publication = pdf_date(guide.publication_date)
+    updated = pdf_date(guide.update_date)
+    if publication:
+        metadata.extend([f"pdfcreationdate={{{publication}}}", f"pdfdate={{{publication}}}"])
+    if updated:
+        metadata.extend([f"pdfmoddate={{{updated}}}", f"pdfmetadate={{{updated}}}"])
+    source = output / "source.tex"
+    source.write_text("\n".join([
+        *setup,
+        rf"\pdfvariable trailerid {{[<{document.hex}> <{instance.hex}>]}}",
+        r"\AddToHook{package/hyperref/after}{",
+        r"  \input{../../latex/guide-pdf-metadata.tex}",
+        rf"  \hypersetup{{{','.join(metadata)}}}",
+        r"}",
+        r"\input{guide.tex}", "",
+    ]), encoding="utf-8")
+    command(
+        ["lualatex", "-halt-on-error", "-interaction=nonstopmode", "-no-shell-escape",
+         "-jobname=guide", f"-output-directory={output}", str(source)],
+        cwd=guide.directory, env=env,
+    )
+    return output / "guide.pdf"
+
+
 def build_artwork(guide: Guide, language: str, work: Path, destination: Path, env) -> None:
     print(f"Building {guide.slug} ({language})", flush=True)
     output = work / "tex" / guide.slug / language
-    output.mkdir(parents=True)
     setup = []
     if language == "ru":
         setup.append(r"\def\GuideRussian{1}")
@@ -388,17 +464,21 @@ def build_artwork(guide: Guide, language: str, work: Path, destination: Path, en
         icon = os.path.relpath(guide.section.icon, guide.directory)
         setup.append(rf"\def\GuideSectionName{{{name}}}")
         setup.append(rf"\def\GuideSectionIcon{{{icon}}}")
-    source = output / "source.tex"
-    source.write_text("\n".join([*setup, r"\input{guide.tex}", ""]), encoding="utf-8")
-    command(
-        ["lualatex", "-halt-on-error", "-interaction=nonstopmode", "-no-shell-escape",
-         "-jobname=guide", f"-output-directory={output}", str(source)],
-        cwd=guide.directory, env=env,
-    )
+    document = document_id(guide, language)
+    # Hash an independently compiled PDF with provisional identifiers. This
+    # covers exactly the rendered document, including its transitive inputs
+    # and metadata, without hashing unrelated repository files or paths.
+    provisional = compile_guide(guide, setup, output / "provisional", env, document, document)
+    instance = uuid5(document, sha256(provisional.read_bytes()).hexdigest())
+    compiled = compile_guide(guide, setup, output / "final", env, document, instance)
     pdf = destination / guide.filename(language, "pdf")
-    shutil.copyfile(output / "guide.pdf", pdf)
+    shutil.copyfile(compiled, pdf)
     command(["pdftocairo", "-svg", str(pdf), str(destination / guide.filename(language, "svg"))])
     render_png(pdf, destination / guide.filename(language, "png"))
+
+
+def catalog_preview_guides(guides: list[Guide]) -> list[Guide]:
+    return guides[:3]
 
 
 def build_catalog_preview(guides: list[Guide], language: str, work: Path, destination: Path, env) -> None:
@@ -407,7 +487,7 @@ def build_catalog_preview(guides: list[Guide], language: str, work: Path, destin
     output.mkdir(parents=True)
     samples = r"\hspace{3mm}".join(
         rf"\includegraphics[width=32mm,height=37mm,keepaspectratio]{{{guide.slug}/{guide.filename(language, 'pdf')}}}"
-        for guide in guides[:3]
+        for guide in catalog_preview_guides(guides)
     )
     source = output / "source.tex"
     layout = (ROOT / "site" / "catalog-preview.tex").read_text(encoding="utf-8")
@@ -446,7 +526,10 @@ def write_crawl_files(site: Path, guides: list[Guide]) -> None:
 def build(guides: list[Guide], base: str) -> None:
     cache = BUILD / "texmf-cache"
     cache.mkdir(exist_ok=True)
-    env = os.environ | {"TEXMFVAR": str(cache), "TEXMFCACHE": str(cache)}
+    env = os.environ | {
+        "TEXMFVAR": str(cache), "TEXMFCACHE": str(cache),
+        "SOURCE_DATE_EPOCH": SOURCE_DATE_EPOCH, "FORCE_SOURCE_DATE": "1", "TZ": "UTC",
+    }
     by_slug = {guide.slug: guide for guide in guides}
 
     with tempfile.TemporaryDirectory(prefix="site-", dir=BUILD) as directory:
@@ -682,13 +765,103 @@ def check_page(
     return links
 
 
-def check_artwork(pdf: Path, svg: Path) -> None:
-    info = command(["pdfinfo", str(pdf)], env=os.environ | {"LC_ALL": "C"})
+def pdf_trailer_ids(pdf: Path) -> tuple[UUID, UUID]:
+    data = pdf.read_bytes()
+    start = re.search(rb"startxref\s+(\d+)\s+%%EOF\s*$", data)
+    trailer = data[int(start[1]):].split(b"stream", 1)[0] if start else b""
+    ids = re.search(rb"/ID\s*\[\s*<([0-9a-fA-F]{32})>\s*<([0-9a-fA-F]{32})>\s*\]", trailer)
+    if not ids:
+        raise ValueError(f"{pdf}: missing PDF trailer IDs")
+    return UUID(ids[1].decode()), UUID(ids[2].decode())
+
+
+def pdf_fields(pdf: Path) -> tuple[str | None, str | None, str | None]:
+    """Read the actual Catalog language and raw Info dates with LuaTeX's PDF parser."""
+    try:
+        output = command(["texlua", str(ROOT / "scripts" / "pdf-fields.lua"), str(pdf)])
+        language, created, modified = output.splitlines()
+        values = []
+        for field in (language, created, modified):
+            if field == "-":
+                values.append(None)
+            else:
+                value = bytes.fromhex(field)
+                encoding = "utf-16" if value.startswith((b"\xfe\xff", b"\xff\xfe")) else "ascii"
+                values.append(value.decode(encoding))
+        return values[0], values[1], values[2]
+    except ValueError as error:
+        raise ValueError(f"{pdf}: invalid PDF Catalog or Info fields ({error})") from error
+
+
+def check_pdf_dates(pdf: Path, guide: Guide, created: str | None, modified: str | None,
+                    metadata: ElementTree.Element, namespaces: dict[str, str]) -> None:
+    if (created, modified) != (pdf_date(guide.publication_date), pdf_date(guide.update_date)):
+        raise ValueError(f"{pdf}: PDF Info dates must match declared material dates")
+    publication = guide.publication_date.isoformat() if guide.publication_date else None
+    updated = guide.update_date.isoformat() if guide.update_date else None
+    for name, expected in (("CreateDate", publication), ("ModifyDate", updated), ("MetadataDate", updated)):
+        tag = f"{{{namespaces['xmp']}}}{name}"
+        values = [element.text for element in metadata.iter(tag)]
+        values.extend(element.attrib[tag] for element in metadata.iter() if tag in element.attrib)
+        if values != ([expected] if expected else []):
+            raise ValueError(f"{pdf}: XMP {name} must match declared material dates")
+    dc_date = f"{{{namespaces['dc']}}}date"
+    dates = metadata.findall(".//dc:date", namespaces)
+    values = metadata.findall(".//dc:date/rdf:Seq/rdf:li", namespaces)
+    if (len(dates) != (1 if publication else 0)
+            or [value.text for value in values] != ([publication] if publication else [])
+            or any(dc_date in element.attrib for element in metadata.iter())):
+        raise ValueError(f"{pdf}: XMP dc:date must match declared publication date")
+
+
+def check_pdf_metadata(pdf: Path, info: str, guide: Guide, language: str) -> None:
+    namespaces = {
+        "dc": "http://purl.org/dc/elements/1.1/",
+        "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+        "xmp": "http://ns.adobe.com/xap/1.0/",
+        "xmpMM": "http://ns.adobe.com/xap/1.0/mm/",
+        "xmpRights": "http://ns.adobe.com/xap/1.0/rights/",
+    }
+    try:
+        metadata = ElementTree.fromstring(command(["pdfinfo", "-meta", str(pdf)]))
+    except ElementTree.ParseError as error:
+        raise ValueError(f"{pdf}: invalid XMP metadata ({error})") from error
+    title = re.search(r"^Title:[ \t]*(\S[^\n]*)$", info, re.MULTILINE)
+    if (not title or metadata.findtext(".//dc:title/rdf:Alt/rdf:li", namespaces=namespaces) != title[1]
+            or not re.search(r"^Author:[ \t]*Sergey Zhunkov$", info, re.MULTILINE)
+            or metadata.findtext(".//dc:creator/rdf:Seq/rdf:li", namespaces=namespaces) != "Sergey Zhunkov"
+            or metadata.findtext(".//dc:rights/rdf:Alt/rdf:li", namespaces=namespaces) != "Sergey Zhunkov. CC BY 4.0."
+            or metadata.findtext(".//xmpRights:WebStatement", namespaces=namespaces) != CC_BY_URL
+            or metadata.findtext(".//dc:language/rdf:Bag/rdf:li", namespaces=namespaces) != language):
+        raise ValueError(f"{pdf}: invalid title, author, copyright, license or language metadata")
+    catalog_language, created, modified = pdf_fields(pdf)
+    if catalog_language != language:
+        raise ValueError(f"{pdf}: PDF Catalog language must be {language}")
+    check_pdf_dates(pdf, guide, created, modified, metadata, namespaces)
+
+    document = document_id(guide, language)
+    document_value = metadata.findtext(".//xmpMM:DocumentID", namespaces=namespaces)
+    instance_value = metadata.findtext(".//xmpMM:InstanceID", namespaces=namespaces) or ""
+    if document_value != f"uuid:{document}" or not instance_value.startswith("uuid:"):
+        raise ValueError(f"{pdf}: missing or invalid document or instance ID")
+    try:
+        instance = UUID(instance_value.removeprefix("uuid:"))
+    except ValueError as error:
+        raise ValueError(f"{pdf}: invalid instance ID") from error
+    if instance.version != 5 or instance == document:
+        raise ValueError(f"{pdf}: invalid instance ID")
+    if pdf_trailer_ids(pdf) != (document, instance):
+        raise ValueError(f"{pdf}: trailer IDs must match document and instance metadata")
+
+
+def check_artwork(pdf: Path, svg: Path, guide: Guide, language: str) -> None:
+    info = command(["pdfinfo", "-enc", "UTF-8", str(pdf)], env=os.environ | {"LC_ALL": "C"})
     size = re.search(r"^Page size:\s*([\d.]+) x ([\d.]+) pts", info, re.MULTILINE)
     short, long = sorted(map(float, size.groups())) if size else (0, 0)
     a4 = abs(short - 595.28) < 0.5 and abs(long - 841.89) < 0.5
     if not a4 or not re.search(r"^Pages:\s*1\s*$", info, re.MULTILINE):
         raise ValueError(f"{pdf}: expected a single A4 page")
+    check_pdf_metadata(pdf, info, guide, language)
     image = ElementTree.parse(svg).getroot()
     if image.tag != "{http://www.w3.org/2000/svg}svg" or not len(image):
         raise ValueError(f"{svg}: expected a nonempty SVG")
@@ -765,7 +938,7 @@ def validate(site: Path, guides: list[Guide], base: str) -> None:
                 language_switch_href=f"{base}/{guide.route(other)}",
                 guide=guide,
             )
-            check_artwork(site / pdf, site / svg)
+            check_artwork(site / pdf, site / svg, guide, language)
         pages[f"{PUBLIC_SITE_URL}{language}/"] = check_page(
             site, f"{language}/index.html", language, base,
             catalog_links, catalog_previews,

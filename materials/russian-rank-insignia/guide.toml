@@ -3,11 +3,13 @@ related = "russian-military-ranks"
 landscape = true
 
 [en]
+pdf_document_id = "8319c849-e211-4b34-8701-a9feb2f6d154"
 title = "Russian military rank insignia"
 description = "Identify Russian Armed Forces ranks from selected shoulder boards of the Ground Forces and the Navy’s shipboard personnel. Compare the sleeve stars and stripes worn by shipboard officers on specified jackets. The guide uses the regulations in force on 14 December 2026."
 alt = "Reference chart of Ground Forces and shipboard Navy shoulder boards with Russian rank names and transliterations. The left panel compares blank boards, stripes and stars by rank. The right panel shows eleven Navy officer sleeve patterns, from a single medium stripe to one broad and four medium stripes."
 
 [ru]
+pdf_document_id = "00c1f337-a179-4000-8ff9-6c0ce9dcf1a3"
 title = "Знаки различия воинских званий России"
 description = "Определитель воинских званий по образцам погон Сухопутных войск и корабельного состава ВМФ. Отдельная панель показывает нарукавные звёзды и галуны корабельных офицеров и поясняет, на какой одежде их носят. Нормы приведены по состоянию на 14 декабря 2026 года."
 alt = "Слева — погоны Сухопутных войск и корабельного состава ВМФ с подписями званий: от погон без знаков звания до погон со звёздами адмиралов, генералов и маршала. Справа — одиннадцать нарукавных знаков корабельных офицеров, от одного среднего галуна до одного широкого и четырёх средних."

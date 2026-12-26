@@ -1,0 +1,28 @@
+% LuaTeX otherwise writes dates even when the Info dictionary omits them.
+\pdfvariable suppressoptionalinfo \numexpr32+64\relax
+
+% The pinned LaTeX PDF management package (TeX Live 2025) uses the
+% compilation date as a fallback for every missing XMP date property.
+% Its public date keys cannot disable that fallback. Keep explicit dates,
+% but leave absent dates empty in both XMP and Info.
+\ExplSyntaxOn
+\cs_new_eq:NN \guide_xmp_date_get:nNN \__pdfmeta_xmp_date_get:nNN
+\cs_set_protected:Npn \__pdfmeta_xmp_date_get:nNN #1#2#3
+  {
+    \tl_if_blank:eTF { \GetDocumentProperties{#1} }
+      { \tl_clear:N #2 \seq_clear:N #3 }
+      { \guide_xmp_date_get:nNN {#1} #2 #3 }
+  }
+\cs_new_eq:NN \guide_xmp_print_date:N \__pdfmeta_xmp_print_date:N
+\cs_set:Npn \__pdfmeta_xmp_print_date:N #1
+  { \seq_if_empty:NF #1 { \guide_xmp_print_date:N #1 } }
+\cs_new_eq:NN \guide_xmp_build: \__pdfmeta_xmp_build_xmp:
+\cs_set_protected:Npn \__pdfmeta_xmp_build_xmp:
+  {
+    \guide_xmp_build:
+    \tl_if_blank:eT { \GetDocumentProperties{document/creationdate} }
+      { \pdfmanagement_remove:nn {Info}{CreationDate} }
+    \tl_if_blank:eT { \GetDocumentProperties{document/moddate} }
+      { \pdfmanagement_remove:nn {Info}{ModDate} }
+  }
+\ExplSyntaxOff

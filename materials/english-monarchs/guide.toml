@@ -1,6 +1,7 @@
 section = "history"
 
 [en]
+pdf_document_id = "bc46ad67-6f5f-4f09-84bd-3ab4043413cc"
 title = "Monarchs of England (927–1707)"
 description = "Follow England's monarchs from Athelstan's unification in 927 to the union with Scotland in 1707. Compare the royal houses, reign dates, disputed accessions, joint reigns and the Interregnum."
 alt = """
@@ -8,6 +9,7 @@ An A4 succession chart with a linear overview of the ruling houses from 927 to 1
 """
 
 [ru]
+pdf_document_id = "e8a46758-a4f8-4f28-83de-c27b9df14cbc"
 title = "Монархи Англии (927–1707)"
 description = "Проследите череду английских монархов от объединения Англии Этельстаном в 927 году до унии с Шотландией в 1707 году. Сравните династии, даты правления, спорные вступления на престол, соправления и период междуцарствия."
 alt = """

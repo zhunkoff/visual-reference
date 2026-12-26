@@ -1,6 +1,7 @@
 section = "film-tv"
 
 [en]
+pdf_document_id = "996fb245-aead-48f7-8098-cfa1074cca75"
 title = "Star Wars: The Skywalker Saga"
 description = "Thirteen turning points in the Star Wars canon, from Anakin’s discovery to the Battle of Exegol. Follow the nine saga episodes and four connecting events from The Clone Wars, Andor, Rogue One and The Mandalorian across five official eras. Dates are given at year-level precision, using the 2023 Star Wars: Timelines convention that places Scarif in 1 BBY, just before Yavin (0). Contains plot spoilers."
 alt = """
@@ -13,6 +14,7 @@ During the Rise of the First Order, Starkiller Base destroys the New Republic's 
 """
 
 [ru]
+pdf_document_id = "aaccd2cc-bb81-452d-8c33-cc06248e35e5"
 title = "Звёздные войны: сага Скайуокеров"
 description = "Тринадцать ключевых событий канона «Звёздных войн» от обнаружения Энакина до битвы при Экзеголе. Девять эпизодов саги и четыре связующих события из «Войн клонов», «Андора», «Изгоя-один» и «Мандалорца» в пяти официальных эпохах. Даты приведены с точностью до года по системе Star Wars: Timelines (2023), в которой Скариф отнесён к 1 ДБЯ, незадолго до Явина (0). Содержит спойлеры."
 alt = """

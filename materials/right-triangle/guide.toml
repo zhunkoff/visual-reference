@@ -1,9 +1,11 @@
 [en]
+pdf_document_id = "c568bec8-0dcc-423e-8577-ee89df06fe3b"
 title = "The 3-4-5 triangle"
 description = "The Pythagorean theorem gives a hypotenuse of 5 units when the legs of a right triangle measure 3 and 4 units."
 alt = "A right triangle with legs labeled 3 and 4, a hypotenuse labeled 5, and a square marking the right angle."
 
 [ru]
+pdf_document_id = "8a8a9e48-8df7-40f5-8b84-38831688618e"
 title = "Треугольник 3-4-5"
 description = "По теореме Пифагора, если катеты прямоугольного треугольника равны 3 и 4 единицам, его гипотенуза равна 5 единицам."
 alt = "Прямоугольный треугольник с катетами 3 и 4, гипотенузой 5 и квадратной отметкой прямого угла."

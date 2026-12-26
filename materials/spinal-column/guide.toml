@@ -1,6 +1,7 @@
 section = "human-health"
 
 [en]
+pdf_document_id = "6a8c11da-9100-42a0-8495-05970f5bcac9"
 title = "The human spine"
 description = "A side view of the five spinal regions and their curves, with vertebral labels and a close-up of the disc between L4 and L5."
 alt = """
@@ -12,6 +13,7 @@ There are usually 23 intervertebral discs, from C2–C3 to L5–S1. C1, the atla
 """
 
 [ru]
+pdf_document_id = "cbadba37-d55c-49c7-8234-c75b7cf7e78e"
 title = "Позвоночник человека"
 description = "Пять отделов позвоночника и его изгибы на виде сбоку, обозначения позвонков и увеличенный разрез диска между L4 и L5."
 alt = """

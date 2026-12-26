@@ -26,14 +26,12 @@ jobs:
           persist-credentials: false
       - name: Build the Docker image
         run: ./scripts/build-image.sh
-      - name: Build and check the site
+      - name: Build, check and verify reproducibility of the site
         run: |
           container=world-illustrated-site
           trap 'docker rm -f "$container" >/dev/null' EXIT
-          docker run --platform linux/amd64 --name "$container" world-illustrated-build just build check
+          docker run --platform linux/amd64 --name "$container" world-illustrated-build just build check reproducibility
           docker cp "$container:/work/dist" dist
-      - name: Build and check with a base path override
-        run: docker run --rm --platform linux/amd64 --env BASE_PATH=/preview world-illustrated-build just build check
       - name: Record validated production site checksum
         id: checksum
         run: |
