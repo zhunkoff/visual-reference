@@ -2,6 +2,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from http.client import HTTPException
@@ -10,7 +11,9 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import time
+import zipfile
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -25,6 +28,7 @@ else:
 RECORD_ENVIRONMENT = "production-release"
 BASELINE_ENVIRONMENT = "production-release-baseline"
 RECORD_TASK = "production-integrity"
+RECORD_SCHEMA = 2
 # Initial release verified against production-backup-1 of successful run
 # 51781526991, before the durable release records were introduced.
 BASELINE_DEPLOYMENT = 8842868888
@@ -74,8 +78,46 @@ class GitHub:
                     return
                 yield record["id"]
             if len(records) < 100:
+                if anchor is None:
+                    return
                 raise Inconclusive("The trusted release's production deployment is missing")
             page += 1
+
+    def require_archived_plan(self, plan):
+        """Authenticate a legacy plan when its old record lacks a plan digest."""
+        run_id, attempt = plan["run_id"], plan["run_attempt"]
+        run = self.api(f"actions/runs/{run_id}")
+        if (run.get("id") != int(run_id) or run.get("head_sha") != plan["commit"]
+                or run.get("head_branch") != "main" or run.get("path") != ".github/workflows/deploy.yml"
+                or run.get("event") not in {"workflow_dispatch", "push"}
+                or (run.get("head_repository") or {}).get("full_name") != self.repo):
+            raise ValueError("Legacy recovery backup does not match the source deployment run")
+        name = f"production-backup-{attempt}"
+        response = self.api(f"actions/runs/{run_id}/artifacts?name={name}")
+        if response.get("total_count") != 1 or len(response.get("artifacts", [])) != 1:
+            raise ValueError("Cannot authenticate legacy recovery plan: its original artifact is unavailable")
+        artifact = response["artifacts"][0]
+        artifact_digest = artifact.get("digest") or ""
+        if (artifact.get("name") != name or artifact.get("expired") is not False
+                or type(artifact.get("id")) is not int or artifact["id"] <= 0
+                or not re.fullmatch(r"sha256:[0-9a-f]{64}", artifact_digest)):
+            raise ValueError("Cannot authenticate legacy recovery plan: invalid original artifact identity")
+        with tempfile.TemporaryFile() as archive:
+            subprocess.run(["gh", "api", f"repos/{self.repo}/actions/artifacts/{artifact['id']}/zip"],
+                           stdout=archive, stderr=subprocess.PIPE, check=True, timeout=300)
+            archive.seek(0)
+            checksum = sha256()
+            while chunk := archive.read(1024 * 1024):
+                checksum.update(chunk)
+            if f"sha256:{checksum.hexdigest()}" != artifact_digest:
+                raise ValueError("Legacy recovery archive checksum mismatch")
+            archive.seek(0)
+            with zipfile.ZipFile(archive) as saved:
+                if saved.namelist().count("plan.json") != 1:
+                    raise ValueError("Invalid legacy recovery archive plan")
+                original = json.loads(saved.read("plan.json"), object_pairs_hook=deploy.unique_object)
+            if deploy.plan_digest(original) != deploy.plan_digest(plan):
+                raise ValueError("Legacy recovery plan differs from the original authenticated artifact")
 
     def require_idle(self):
         for status in ACTIVE_STATUSES:
@@ -91,21 +133,23 @@ def deployment_id(deployment):
 def deployment_payload(record):
     payload = record["payload"]
     if isinstance(payload, str):
-        payload = json.loads(payload)
+        payload = json.loads(payload, object_pairs_hook=deploy.unique_object)
     if not isinstance(payload, dict):
         raise ValueError("Invalid production deployment payload")
     return payload
 
 
-def require_recorded_production(github, anchor, latest):
+def require_recorded_production(github, anchor, latest, current=None):
     if anchor == latest:
         return
     # A rejected or failed job that never reached begin() has no release
     # record. It cannot replace the last verified release. A pending marker
     # or a newer release record is checked independently by the auditor.
-    if anchor is None or latest is None:
+    if latest is None:
         raise Inconclusive("The latest production deployment has no matching trusted release record")
     for attempt in github.previous_production_attempts(anchor, latest):
+        if attempt == current:
+            continue
         status = github.latest_status(attempt)
         if status is None or status["state"] not in {"failure", "error"}:
             raise Inconclusive(f"Production deployment {attempt} has no matching trusted release record")
@@ -120,10 +164,9 @@ def target_release(backup, state):
     return plan, commit, checksum
 
 
-def record_payload(backup, state, production_id):
-    plan, commit, checksum = target_release(backup, state)
-    return {
-        "schema": 1,
+def target_record_payload(plan, commit, checksum, state, production_id, schema):
+    payload = {
+        "schema": schema,
         "commit": commit,
         "manifest_sha256": checksum,
         "state": state,
@@ -132,7 +175,17 @@ def record_payload(backup, state, production_id):
         "operation_run_id": os.environ.get("GITHUB_RUN_ID"),
         "operation_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
         "production_deployment_id": production_id,
-    }, plan["commit"]
+    }
+    if schema == RECORD_SCHEMA:
+        payload["plan_sha256"] = deploy.plan_digest(plan)
+    elif schema != 1 or plan.get("schema") == deploy.DELTA_SCHEMA:
+        raise ValueError("A legacy release record cannot authenticate an incremental recovery plan")
+    return payload
+
+
+def record_payload(backup, state, production_id, schema=RECORD_SCHEMA):
+    plan, commit, checksum = target_release(backup, state)
+    return target_record_payload(plan, commit, checksum, state, production_id, schema), plan["commit"]
 
 
 def create_record(github, environment, payload, source_commit):
@@ -154,8 +207,10 @@ def create_record(github, environment, payload, source_commit):
     return record
 
 
-def begin_record(github, backup, state):
-    payload, source_commit = record_payload(backup, state, deployment_id(github.latest_deployment("production")))
+def begin_record(github, backup, state, production_id, plan):
+    payload, source_commit = record_payload(backup, state, production_id)
+    if payload["plan_sha256"] != deploy.plan_digest(plan):
+        raise ValueError("Recovery plan changed before starting the transaction")
     record = create_record(github, RECORD_ENVIRONMENT, payload, source_commit)
     # Creating the record itself is the durable in-progress indication, even
     # if the runner is interrupted before it can post a deployment status.
@@ -175,78 +230,265 @@ def mark_record_verified(github, environment, record_id, payload):
         raise ValueError("GitHub did not acknowledge the successful release status")
 
 
-def require_record_for_completion(github, backup, state, record_id):
-    record = github.latest_deployment(RECORD_ENVIRONMENT)
-    if deployment_id(record) != record_id or record["task"] != RECORD_TASK:
-        raise ValueError("Production operation no longer matches the latest release record")
-    recorded = deployment_payload(record)
-    # Preserve the deployment associated with the original operation. A later
-    # failed attempt that never created a new record cannot supersede it.
-    anchor = recorded["production_deployment_id"]
-    require_recorded_production(github, anchor, deployment_id(github.latest_deployment("production")))
-    payload, source_commit = record_payload(backup, state, anchor)
-    if payload["operation_run_id"] is None:
-        # An authorized manual recovery can complete the original workflow's
-        # record after repeating the verification steps while production is idle.
-        payload["operation_run_id"] = recorded.get("operation_run_id")
-        payload["operation_run_attempt"] = recorded.get("operation_run_attempt")
-    if recorded != payload or record["sha"] != (payload["commit"] or source_commit):
-        raise ValueError("Production operation no longer matches the latest release record")
+def trusted_payload(record):
+    payload = deployment_payload(record)
+    if (record.get("task") != RECORD_TASK or type(payload.get("schema")) is not int
+            or payload["schema"] not in {1, RECORD_SCHEMA}
+            or not {"production_deployment_id", "commit", "manifest_sha256"} <= payload.keys()):
+        raise ValueError("Invalid trusted production release record")
+    production_id = payload["production_deployment_id"]
+    if production_id is not None and (type(production_id) is not int or production_id <= 0):
+        raise ValueError("Invalid trusted production deployment identity")
+    if payload["schema"] == RECORD_SCHEMA:
+        plan_hash = payload.get("plan_sha256")
+        if not isinstance(plan_hash, str) or not deploy.DIGEST.fullmatch(plan_hash):
+            raise ValueError("Invalid trusted recovery plan identity")
+    if not isinstance(record.get("sha"), str) or not deploy.SHA.fullmatch(record["sha"]):
+        raise ValueError("Invalid trusted production source commit")
+    commit, checksum = payload["commit"], payload["manifest_sha256"]
+    if commit is not None or checksum is not None:
+        if (not isinstance(commit, str) or not deploy.SHA.fullmatch(commit) or record["sha"] != commit
+                or not isinstance(checksum, str) or not deploy.DIGEST.fullmatch(checksum)):
+            raise ValueError("Invalid trusted production release identity")
     return payload
 
 
-def complete_record(github, backup, state, record_id):
-    payload = require_record_for_completion(github, backup, state, record_id)
+def latest_release_snapshot(github):
+    record = github.latest_deployment(RECORD_ENVIRONMENT)
+    if record is None:
+        record = github.latest_deployment(BASELINE_ENVIRONMENT)
+    return record, github.latest_status(record["id"]) if record is not None else None
+
+
+def matching_record_payload(record, backup, state, previous_operation=False):
+    recorded = trusted_payload(record)
+    plan, commit, checksum = target_release(backup, state)
+    payload = target_record_payload(plan, commit, checksum, state, recorded["production_deployment_id"], recorded["schema"])
+    if payload["operation_run_id"] is None or previous_operation:
+        payload["operation_run_id"] = recorded.get("operation_run_id")
+        payload["operation_run_attempt"] = recorded.get("operation_run_attempt")
+    if recorded != payload or record["sha"] != (payload["commit"] or plan["commit"]):
+        raise ValueError("Production operation no longer matches the latest release record or recovery plan")
+    return payload, plan
+
+
+def require_record_for_completion(github, backup, state, record_id, expected_plan=None):
+    record = github.latest_deployment(RECORD_ENVIRONMENT)
+    if deployment_id(record) != record_id:
+        raise ValueError("Production operation no longer matches the latest release record")
+    payload, plan = matching_record_payload(record, backup, state)
+    if expected_plan is not None and plan != expected_plan:
+        raise ValueError("Recovery plan changed during completion")
+    require_recorded_production(github, payload["production_deployment_id"],
+                                deployment_id(github.latest_deployment("production")))
+    return payload, plan
+
+
+def complete_record(github, backup, state, record_id, expected_plan=None):
+    payload, _ = require_record_for_completion(github, backup, state, record_id, expected_plan)
     status = github.latest_status(record_id)
     if status is None or status["state"] != "success":
         mark_record_verified(github, RECORD_ENVIRONMENT, record_id, payload)
 
 
-def run_release_operation(github, remote, backup, state, apply_release, smoke_site):
+def protected_production_id(github, job_name):
+    """Resolve the exact protected deployment of this run, attempt and job."""
+    production = github.latest_deployment("production")
+    identifier = deployment_id(production)
+    run_id = os.environ.get("GITHUB_RUN_ID")
+    if not run_id:
+        return identifier
+    attempt = os.environ.get("GITHUB_RUN_ATTEMPT")
+    commit = os.environ.get("GITHUB_SHA")
+    deploy.validate_run(run_id, attempt)
+    if (os.environ.get("GITHUB_REF") != "refs/heads/main"
+            or os.environ.get("GITHUB_JOB") != job_name
+            or os.environ.get("GITHUB_WORKFLOW_REF") != f"{github.repo}/.github/workflows/deploy.yml@refs/heads/main"
+            or not isinstance(commit, str) or not deploy.SHA.fullmatch(commit)
+            or production is None or type(identifier) is not int or identifier <= 0
+            or production.get("sha") != commit or production.get("ref") != "main"
+            or production.get("environment") != "production" or production.get("task") != "deploy"):
+        raise ValueError("Current protected production deployment identity does not match the workflow run")
+    status = github.latest_status(identifier)
+    prefix = f"https://github.com/{github.repo}/actions/runs/{run_id}/job/"
+    log_url = status.get("log_url") if status else None
+    if (status is None or status.get("state") not in ACTIVE_STATUSES
+            or status.get("environment") != "production" or not isinstance(log_url, str)
+            or not log_url.startswith(prefix) or not deploy.POSITIVE_INTEGER.fullmatch(log_url[len(prefix):])):
+        raise ValueError("Current protected production deployment belongs to a different workflow run")
+    job_id = int(log_url[len(prefix):])
+    job = github.api(f"actions/jobs/{job_id}")
+    if (job.get("id") != job_id or job.get("run_id") != int(run_id) or job.get("run_attempt") != int(attempt)
+            or job.get("name") != job_name or job.get("head_sha") != commit or job.get("head_branch") != "main"
+            or job.get("status") != "in_progress" or job.get("workflow_name") != "Deploy production"):
+        raise ValueError("Current protected production deployment belongs to a different workflow job or attempt")
+    return identifier
+
+
+def require_same_production(github, production_id, job_name):
+    if protected_production_id(github, job_name) != production_id:
+        raise ValueError("Protected production deployment changed during the operation")
+
+
+def current_attempt(production_id):
+    return production_id if os.environ.get("GITHUB_RUN_ID") else None
+
+
+def require_manifest_identity(payload, manifest):
+    previous_commit = None if manifest is None else json.loads(manifest)["commit"]
+    if payload["commit"] != previous_commit or payload["manifest_sha256"] != deploy.digest(manifest):
+        raise ValueError("Published manifest differs from the trusted previous release")
+
+
+def require_previous_release(github, manifest, production_id, snapshot):
+    record, status = snapshot
+    if record is None:
+        if manifest is not None:
+            raise ValueError("Published manifest has no trusted release record")
+        require_recorded_production(github, None, production_id, current_attempt(production_id))
+        return
+    if status is None or status["state"] != "success":
+        raise ValueError("Previous release record is incomplete; recover or complete the operation")
+    payload = trusted_payload(record)
+    require_manifest_identity(payload, manifest)
+    require_recorded_production(github, payload["production_deployment_id"], production_id, current_attempt(production_id))
+
+
+def require_recovery_release(github, remote, backup, plan, production_id, snapshot):
+    pending = deploy.require_transaction(remote, {None, deploy.transaction_marker(plan)})
+    manifest = remote.read(deploy.MANIFEST)
+    record, status = snapshot
+    legacy_plan = plan.get("schema") != deploy.DELTA_SCHEMA
+    if record is None:
+        # A matching marker from a deployment predating trusted release records
+        # still authenticates its full recovery plan.
+        if pending is not None and legacy_plan:
+            return manifest, pending
+        if pending is not None or manifest is not None:
+            raise ValueError("Recovery has no matching trusted release record")
+        require_recorded_production(github, None, production_id, current_attempt(production_id))
+        return manifest, pending
+    payload = trusted_payload(record)
+    require_recorded_production(github, payload["production_deployment_id"], production_id, current_attempt(production_id))
+    if status is not None and status["state"] == "success":
+        if pending is None:
+            require_manifest_identity(payload, manifest)
+        elif not (legacy_plan and payload["schema"] == 1 and payload["manifest_sha256"] in {
+                plan["before"][deploy.MANIFEST], plan["after"][deploy.MANIFEST]}):
+            raise ValueError("Pending transaction conflicts with the completed trusted release record")
+        return manifest, pending
+    # An interrupted publication or recovery created its record before changing
+    # live content. Its exact backup must be used even if marker creation/removal
+    # was interrupted and the marker is absent.
+    if payload.get("state") not in {"before", "after"}:
+        raise ValueError("Incomplete trusted release record has no recovery state")
+    _, recorded_plan = matching_record_payload(record, backup, payload["state"], previous_operation=True)
+    if recorded_plan != plan:
+        raise ValueError("Recovery plan changed while authorizing recovery")
+    if payload["schema"] == 1 and pending is None:
+        github.require_archived_plan(plan)
+    return manifest, pending
+
+
+@contextmanager
+def exclusive_release_operation(github, remote, job_name):
     manual = not os.environ.get("GITHUB_RUN_ID")
     if manual:
         github.require_idle()
     with remote.operation_lock():
         if manual:
             github.require_idle()
+        yield protected_production_id(github, job_name)
+
+
+def require_source_run(commit, run_id, attempt):
+    if os.environ.get("GITHUB_RUN_ID") and (commit, run_id, attempt) != (
+            os.environ.get("GITHUB_SHA"), os.environ["GITHUB_RUN_ID"], os.environ.get("GITHUB_RUN_ATTEMPT")):
+        raise ValueError("Recovery backup does not match the current deployment run")
+
+
+def prepare_release(github, remote, site, backup, commit, artifact_digest, run_id, run_attempt):
+    require_source_run(commit, run_id, run_attempt)
+    with remote.metrics.phase("preparation_backup"), exclusive_release_operation(github, remote, "deploy") as production_id:
+        deploy.prepare(remote, site, backup, commit, artifact_digest, run_id, run_attempt,
+                       verify_previous=lambda manifest: require_previous_release(
+                           github, manifest, production_id, latest_release_snapshot(github)))
+
+
+def run_release_operation(github, remote, backup, state, authorize, apply_release):
+    job_name = "deploy" if state == "after" else "rollback"
+    with exclusive_release_operation(github, remote, job_name) as production_id:
+        with remote.metrics.phase("preparation_backup"):
+            plan, contents = deploy.load_backup(backup)
+            snapshot = latest_release_snapshot(github)
+            manifest, pending = authorize(plan, contents, production_id, snapshot)
         record_id = None
 
-        def begin():
+        def begin(applied_plan):
             nonlocal record_id
-            record_id = begin_record(github, backup, state)
+            if applied_plan != plan:
+                raise ValueError("Recovery plan changed during staging")
+            if latest_release_snapshot(github) != snapshot:
+                raise ValueError("Trusted release record changed during staging")
+            if remote.read(deploy.MANIFEST) != manifest or remote.read(deploy.PENDING) != pending:
+                raise ValueError("Production transaction state changed during staging")
+            require_same_production(github, production_id, job_name)
+            record_id = begin_record(github, backup, state, production_id, plan)
             print(f"Production release record: {record_id}", flush=True)
+            require_same_production(github, production_id, job_name)
+            require_record_for_completion(github, backup, state, record_id, plan)
 
-        apply_release(begin)
+        with remote.metrics.phase("staging_publish"):
+            apply_release(begin)
         if record_id is None:
             raise ValueError("Missing production release record for completed file operation")
-        deploy.smoke(smoke_site, uuid4().hex, allow_missing=state == "before")
+        with remote.metrics.phase("verification"):
+            require_record_for_completion(github, backup, state, record_id, plan)
+            verify_target_public(backup, state)
+            require_same_production(github, production_id, job_name)
+            require_record_for_completion(github, backup, state, record_id, plan)
         deploy.finish(remote, backup, state)
-        complete_record(github, backup, state, record_id)
+        with remote.metrics.phase("finalization"):
+            require_same_production(github, production_id, job_name)
+            complete_record(github, backup, state, record_id, plan)
 
 
 def publish_release(github, remote, site, backup, commit, artifact_digest):
+    def authorize(plan, contents, production_id, snapshot):
+        require_source_run(commit, plan["run_id"], plan["run_attempt"])
+        require_previous_release(github, contents[deploy.MANIFEST], production_id, snapshot)
+        return contents[deploy.MANIFEST], None
+
     def apply_release(begin):
         deploy.publish(remote, site, backup, commit, artifact_digest, before_apply=begin)
-    run_release_operation(github, remote, backup, "after", apply_release, site)
+    run_release_operation(github, remote, backup, "after", authorize, apply_release)
 
 
 def restore_release(github, remote, backup):
+    def authorize(plan, contents, production_id, snapshot):
+        return require_recovery_release(github, remote, backup, plan, production_id, snapshot)
+
     def apply_release(begin):
         deploy.restore(remote, backup, before_apply=begin)
-    run_release_operation(github, remote, backup, "before", apply_release, backup / "files")
+    run_release_operation(github, remote, backup, "before", authorize, apply_release)
 
 
 def resume_release(github, remote, backup, state, record_id):
-    manual = not os.environ.get("GITHUB_RUN_ID")
-    if manual:
-        github.require_idle()
-    with remote.operation_lock():
-        if manual:
-            github.require_idle()
-        require_record_for_completion(github, backup, state, record_id)
-        verify_target_public(backup, state)
+    job_name = "deploy" if state == "after" else "rollback"
+    with exclusive_release_operation(github, remote, job_name) as production_id:
+        with remote.metrics.phase("preparation_backup"):
+            payload, plan = require_record_for_completion(github, backup, state, record_id)
+            pending = deploy.require_transaction(remote, {None, deploy.transaction_marker(plan)})
+            if payload["schema"] == 1 and pending is None:
+                github.require_archived_plan(plan)
+        with remote.metrics.phase("verification"):
+            verify_target_public(backup, state)
+            require_same_production(github, production_id, job_name)
+            require_record_for_completion(github, backup, state, record_id, plan)
         deploy.finish(remote, backup, state)
-        complete_record(github, backup, state, record_id)
+        with remote.metrics.phase("finalization"):
+            require_same_production(github, production_id, job_name)
+            complete_record(github, backup, state, record_id, plan)
 
 
 @dataclass(frozen=True)
@@ -273,17 +515,14 @@ def active_release(github):
     status = github.latest_status(record["id"])
     if status is None or status["state"] != "success":
         raise Inconclusive(f"Production release record {record['id']} is incomplete; recover or complete the operation")
-    payload = deployment_payload(record)
-    if (record["task"] != RECORD_TASK or payload.get("schema") != 1
-            or "production_deployment_id" not in payload):
-        raise Inconclusive("The latest production deployment has no matching trusted release record")
+    try:
+        payload = trusted_payload(record)
+    except ValueError as error:
+        raise Inconclusive(str(error)) from error
     require_recorded_production(github, payload["production_deployment_id"], production_id)
     commit, checksum = payload.get("commit"), payload.get("manifest_sha256")
     if commit is None and checksum is None:
         raise Inconclusive("Recovery restored a state before the first managed release")
-    if (not isinstance(commit, str) or not deploy.SHA.fullmatch(commit) or record["sha"] != commit
-            or not isinstance(checksum, str) or not deploy.DIGEST.fullmatch(checksum)):
-        raise Inconclusive("Invalid trusted production release identity")
     return Release(record["id"], status["id"], production_id, commit, checksum)
 
 
@@ -305,20 +544,11 @@ def verified_baseline(github):
     return Release(BASELINE_DEPLOYMENT, status["id"], production_id, BASELINE_COMMIT, BASELINE_DIGEST)
 
 
-def unique_object(items):
-    result = {}
-    for key, value in items:
-        if key in result:
-            raise ValueError(f"Duplicate manifest key: {key!r}")
-        result[key] = value
-    return result
-
-
 def manifest_files(data, release):
     actual = deploy.digest(data)
     if actual != release.manifest_sha256:
         raise ValueError(f"Manifest SHA-256 mismatch: expected {release.manifest_sha256}, observed {actual}")
-    manifest = json.loads(data, object_pairs_hook=unique_object)
+    manifest = json.loads(data, object_pairs_hook=deploy.unique_object)
     if not isinstance(manifest, dict) or manifest.keys() != {"commit", "files"}:
         raise ValueError("Invalid manifest structure")
     if manifest["commit"] != release.commit:
@@ -415,27 +645,55 @@ def checked_manifest(response, release):
     return manifest_files(response.body, release)
 
 
-def verify_target_public(backup, state, fetch=fetch_public):
-    _, commit, checksum = target_release(backup, state)
-    if commit is None:
-        deploy.smoke(backup / "files", uuid4().hex, allow_missing=True)
-        response = fetch(deploy.MANIFEST)
-        if response.status != 404:
-            raise ValueError(f"Expected no public release manifest: {http_problem(response)}")
-        return
-    target = Release(0, 0, None, commit, checksum)
-    files = checked_manifest(fetch(deploy.MANIFEST, include_body=True), target)
+def fetch_release(path, *, include_body=False):
+    # Preserve the deployment smoke check's retries on transient HTTP failures.
+    for delay in (1, 2, 4, None):
+        response = fetch_public(path, include_body=include_body)
+        if delay is None or response.status not in {None, 408, 429, 500, 502, 503, 504}:
+            return response
+        time.sleep(delay)
+
+
+def verify_target_public(backup, state, fetch=None):
+    if fetch is None:
+        fetch = fetch_release
+    plan, commit, checksum = target_release(backup, state)
+    expected = plan[state]
+    target = Release(0, 0, None, commit, checksum) if commit is not None else None
+
+    def verify_manifest():
+        response = fetch(deploy.MANIFEST, include_body=True)
+        if target is None:
+            if response.status != 404:
+                raise ValueError(f"Expected no public release manifest: {http_problem(response)}")
+        else:
+            checked_manifest(response, target)
+
+    verify_manifest()
+    # Always check the canonical root and both catalog pages when present,
+    # including catalogs whose content did not change in the release.
     for path in ("index.html", "en/index.html", "ru/index.html"):
-        if path in files:
+        if expected.get(path) is not None:
             route = path.removesuffix("index.html")
-            _, problem = check_file((route, files[path]), fetch)
+            _, problem = check_file((route, expected[path]), fetch)
             if problem:
                 raise ValueError(f"Canonical page /{problem}")
+
+    def check_path(path):
+        if expected[path] is None:
+            response = fetch(path)
+            if response.status != 404:
+                return f"{path}: expected HTTP 404, observed {http_problem(response)}"
+            return None
+        _, problem = check_file((path, expected[path]), fetch)
+        return problem
+
+    paths = deploy.affected_paths(plan) - {deploy.MANIFEST}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for _, problem in pool.map(lambda item: check_file(item, fetch), sorted(files.items())):
+        for problem in pool.map(check_path, sorted(paths)):
             if problem:
                 raise ValueError(problem)
-    checked_manifest(fetch(deploy.MANIFEST, include_body=True), target)
+    verify_manifest()
 
 
 @dataclass

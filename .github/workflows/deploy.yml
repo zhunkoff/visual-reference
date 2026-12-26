@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       deployments: write
     environment:
       name: production
@@ -50,15 +51,18 @@ jobs:
           digest-mismatch: error
       - name: Install SFTP client library
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-paramiko
-      - name: Back up the published site
+      - name: Prepare and validate the incremental recovery backup
         env:
+          GH_TOKEN: ${{ github.token }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
           SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
         run: |
           /usr/bin/python3 scripts/deploy_site.py prepare --site dist --backup backup --commit "$GITHUB_SHA" \
-            --artifact-digest "$SITE_DIGEST" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+            --artifact-digest "$SITE_DIGEST" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --metrics-file "$RUNNER_TEMP/production-metrics.json"
       - name: Save recovery backup before changing the site
+        id: recovery_backup
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: production-backup-${{ github.run_attempt }}
@@ -66,6 +70,16 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 90
+      - name: Require saved recovery artifact identity
+        env:
+          BACKUP_ARTIFACT_ID: ${{ steps.recovery_backup.outputs.artifact-id }}
+        run: '[[ "$BACKUP_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - name: Download the saved recovery backup for publication
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.recovery_backup.outputs.artifact-id }}
+          path: saved-backup
+          digest-mismatch: error
       - name: Publish and verify the release under the production operation lock
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,8 +87,9 @@ jobs:
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
           SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
         run: |
-          /usr/bin/python3 scripts/deploy_site.py publish --site dist --backup backup \
-            --commit "$GITHUB_SHA" --artifact-digest "$SITE_DIGEST"
+          /usr/bin/python3 scripts/deploy_site.py publish --site dist --backup saved-backup \
+            --commit "$GITHUB_SHA" --artifact-digest "$SITE_DIGEST" \
+            --metrics-file "$RUNNER_TEMP/production-metrics.json"
 
   rollback:
     if: github.ref == 'refs/heads/main' && inputs.rollback_run_id != ''
@@ -90,6 +105,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - name: Start active recovery timing
+        run: python3 scripts/deploy_site.py start-recovery-metrics --metrics-file "$RUNNER_TEMP/production-metrics.json"
       - name: Verify the source deployment run
         id: source
         env:
@@ -134,4 +151,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
-        run: /usr/bin/python3 scripts/deploy_site.py restore --backup backup
+        run: |
+          /usr/bin/python3 scripts/deploy_site.py restore --backup backup \
+            --metrics-file "$RUNNER_TEMP/production-metrics.json"

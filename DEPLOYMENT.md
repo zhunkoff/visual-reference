@@ -24,15 +24,26 @@ To publish a release:
 2. Review the build result and source commit, then approve the `production`
    deployment in GitHub. The job downloads the exact artifact ID and requires
    matching archive and site checksums. It checks the SFTP server's pinned
-   Ed25519 host key, backs up the files it is about to replace or remove, and
-   saves `production-backup-<run attempt>` before changing the site.
-3. Before staging files, the job exclusively creates the SFTP operation lock
-   `.world-illustrated-operation.json`.
-   Publication and recovery share this lock, including manual recovery from a
-   saved backup. The job uploads and verifies the new files in a temporary
-   directory within the document root. It rechecks the entire planned remote
-   state after staging, creates the release verification record in GitHub
-   Deployments, then uses atomic SFTP overwrites for individual files.
+   Ed25519 host key and acquires the exclusive SFTP operation lock
+   `.world-illustrated-operation.json`. It verifies that the protected deployment
+   belongs to the exact `main` commit, workflow run, attempt and job. It verifies
+   the current release manifest against the last successful trusted release
+   record in GitHub Deployments.
+   Comparing that manifest with the new artifact's manifest by SHA-256 classifies
+   files as added, changed, removed or unchanged. The job reads and backs up the
+   original bytes of files to be replaced or removed, checks new paths for
+   conflicts, records affected directories, and validates the recovery plan.
+   It saves `production-backup-<run attempt>` and downloads it by its exact
+   artifact ID with checksum verification before publication.
+3. The publication step reacquires the same operation lock, which is also
+   used by recovery from saved backups. It verifies the saved plan, the exact
+   build and the previous release identity again, and stages and verifies only
+   added and changed files and the new manifest in a temporary directory within
+   the document root. Unchanged file contents are neither read over SFTP,
+   backed up, staged nor replaced. It rechecks affected paths and directories
+   after staging, rechecks the protected deployment ID and the trusted record,
+   creates the release verification record in GitHub Deployments, then uses
+   atomic SFTP overwrites for individual files.
    The hosting configuration and other unmanaged files are preserved. The
    release manifest records the commit and checksums of the managed files;
    obsolete managed files are removed. Before the first live file replacement,
@@ -41,26 +52,49 @@ To publish a release:
    two releases, but another deployment is blocked until recovery completes.
 4. Check the deployment result and the HTTP smoke checks for `/`, `/en/`, and
    `/ru/`. Each must return HTTP 200 with a response body matching the validated
-   artifact. The transaction marker is removed only after these checks and
-   verification of the full published file set. The job then marks the release
-   record as successful. The record contains the source commit and expected manifest SHA-256.
+   artifact. The job also checks the public manifest, the affected content and
+   the absence of removed paths. After verifying the affected files and manifest
+   over SFTP and completing the HTTP checks, it removes the transaction marker
+   and marks the release record as successful. The record contains the source
+   commit, expected manifest SHA-256, exact recovery plan SHA-256 and the
+   associated protected deployment ID.
    The job releases the operation lock after recording completion.
 
 The first release replaces the temporary `noindex` index and preserves the
-host's `.htaccess` and default `index.php`. A conflicting unmanaged file, a
-symlink on a managed path, a changed release manifest or missing atomic rename
-support stops deployment. The SFTP client checks the canonical parent path before
+host's `.htaccess` and default `index.php`. A release with identical content
+still publishes its commit-bound manifest and records the new release identity.
+A conflicting unmanaged file, a symlink on an affected path, a changed release
+manifest or missing atomic rename support stops deployment. Managed assets
+under `assets/` use explicitly allowed static file types and safe directory and
+file names. Server-side executable extensions, including intermediate
+extensions such as `.php.jpg`, are rejected before publication. The SFTP
+client checks the canonical parent path before
 uploads, renames, deletions and staging cleanup. Avoid changing the document root,
 its ancestors or managed files through the hosting panel or other SFTP sessions
 while a production job is running. SFTP path checks and individual file operations
 are separate server requests.
 
+The job logs and Actions summary report classification counts, phase wall times
+(preparation and backup, staging and publication, verification, finalization),
+SFTP content and control-file bytes transferred by completed reads and writes, and operation
+counts by client call (including metadata calls such as `lstat` and `normalize`).
+The publication summary combines both scripts and includes the elapsed time
+between preparation and publication for the recovery artifact handoff. The
+recovery summary includes the time from source-run verification through archive
+download, backup verification and restoration. It reports counts in the reverse
+direction, from the intended release to the previous one. The independent daily
+audit performs full public content verification.
+
 ## Recover a failed deployment or roll back
 
-The pre-deployment recovery artifact contains the previous published files,
-release manifest when present, the presence of directories used by either
-release, and checksums of both the previous and intended states. The validated
-site and recovery artifacts have a 90-day retention
+The incremental pre-deployment recovery artifact contains `plan.json` with
+both complete checksum inventories, the source commit, run ID and attempt,
+and the presence of affected directories. The `files/` directory contains the
+original bytes of updated and removed files and the exact prior release manifest
+when present. `manifest-after.json` contains the exact intended release manifest,
+including its commit. A metadata-only release needs only the two manifests and
+plan. Legacy full-backup artifacts remain recoverable with the current scripts.
+The validated site and recovery artifacts have a 90-day retention
 period. Download and retain the relevant artifacts for longer-term recovery.
 
 1. If publication fails or the site's smoke checks fail, find the run ID (the
@@ -70,11 +104,16 @@ period. Download and retain the relevant artifacts for longer-term recovery.
 2. Run **Deploy production** manually on `main` with `rollback_run_id` and
    `rollback_attempt` set to those values. Approve the `production` job.
    It verifies the recovery artifact checksum, source run and attempt, and the
-   completeness of its previous and intended release manifests. It acquires
-   the same exclusive operation lock and restores
-   the backed-up files and removes only managed files that were absent before
-   deployment. It verifies the restored files and checks publicly served
-   backed-up pages before removing the transaction marker and marking the new
+   completeness of its previous and intended release manifests and backup
+   inventory. It acquires the same exclusive operation lock and verifies the
+   exact protected recovery job and trusted release record. With a completed
+   release and no pending marker, the live manifest must match that record.
+   An incomplete record must identify the selected recovery plan even if its
+   transaction marker is already absent. The job restores the affected original
+   files and removes managed files that were absent before
+   deployment. It checks the affected files and directories, the restored
+   manifest, removed paths and the publicly served canonical pages before
+   removing the transaction marker and marking the new
    release record as successful. The record describes the restored release,
    including its original source commit. Recovery removes
    directories absent before publication only if they are empty, starting with
@@ -82,8 +121,11 @@ period. Download and retain the relevant artifacts for longer-term recovery.
    unrelated files are preserved.
 3. Verify the outcome before rerunning deployment. Recovery can be repeated
    after an interrupted restoration. It refuses to overwrite a state that
-   differs from both recorded versions; for a subsequent successful release,
-   roll back releases in reverse order. If a transaction is pending, the workflow
+   differs from both recorded versions. Without a pending marker, it requires
+   the affected paths to match the complete recorded before or after state.
+   With the matching marker, a mixture of the two states is expected after an
+   interrupted operation. For a subsequent successful release, roll back releases
+   in reverse order. If a transaction is pending, the workflow
    accepts only its matching recovery backup. Use the run ID and attempt reported
    in the error message. Keep the transaction marker until verified recovery.
 
@@ -94,8 +136,8 @@ by the interrupted run from this site's document root
 through SFTP or the hosting control panel. Keep host-managed files and backup
 artifacts intact. For an older saved backup whose GitHub artifact has expired,
 perform the following approved recovery while production workflows are idle.
-Use the current scripts, an authenticated `gh` with deployment write access,
-Paramiko, the dedicated key and the pinned host. The SFTP commands require
+Use the current scripts, an authenticated `gh` with deployment write and Actions
+artifact read access, Paramiko, the dedicated key and the pinned host. The SFTP commands require
 `SFTP_USERNAME` and `SFTP_PRIVATE_KEY`. Set `backup` to the saved directory.
 The restore command holds the operation lock throughout restoration, HTTP and
 SFTP verification, and release recording.
@@ -108,9 +150,14 @@ If recording completion fails, retain the record ID from the log in `record`
 and the backup directory in `backup`.
 While production is idle, retry completion with the same record. Use `--state after`
 for publication or `--state before` for recovery. The command reacquires the lock,
-checks the record identity, verifies the full target state over HTTPS and SFTP,
-and completes the transaction and record. A subsequent failed attempt that
-never created a new release record does not prevent this retry.
+checks the record identity and exact recovery plan SHA-256, verifies the affected
+target paths, manifest and canonical pages over HTTPS and SFTP, and completes the
+transaction and record. For a legacy full backup it verifies the complete target
+inventory. A legacy incomplete record without a plan digest requires either the
+matching transaction marker or an available original GitHub backup artifact; in
+the latter case the archive SHA-256 and the original plan are checked before
+completion or recovery. A subsequent failed attempt that never created a new
+release record does not prevent this retry.
 
 ```sh
 python3 scripts/deploy_site.py finish --repo zhunkoff/world-illustrated --backup "$backup" --state before --record-id "$record"
@@ -142,8 +189,10 @@ concurrency group so it cannot replace a queued production deployment.
 The expected release identity is stored in GitHub Deployments under the
 `production-release` environment. A new record is created from the verified
 recovery plan after acquiring the exclusive operation lock, staging and verifying
-the planned remote state, and before any live file changes. It receives a successful
-status only after SFTP and HTTP checks
+the planned remote state, and before any live file changes. New records include
+the recovery plan digest and the verified protected deployment ID. The audit
+continues to accept the historical baseline and older full-backup release
+records. A record receives a successful status only after SFTP and HTTP checks
 and transaction completion.
 These records do not expire with build and recovery artifacts. Keep them while
 the corresponding release is active. The initial baseline is the successful
@@ -182,9 +231,9 @@ or a production deployment has no corresponding completed release record.
 A failed deployment before creation of a new release record can leave the
 previous release verifiable if no transaction is pending. Rerun after the
 operation is verified and production is stable.
-Only `VERIFIED` confirms the complete public file set. The current deployment
-continues to perform its existing full verification until incremental checks
-are implemented separately.
+Only `VERIFIED` confirms the complete public file set. Publication and recovery
+verify their affected file sets and canonical pages synchronously. A successful
+release record supplies the trusted identity for the next independent full audit.
 
 Use the following command to run the same read-only audit locally with an authenticated `gh`.
 
