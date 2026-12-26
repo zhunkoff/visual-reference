@@ -1,0 +1,44 @@
+name: Audit production integrity
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+
+# An audit must not replace a waiting deployment in its concurrency group.
+concurrency:
+  group: production-integrity
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      result: ${{ steps.audit.outputs.result }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check the active release and all public files
+        id: audit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=0
+          python3 scripts/production_integrity.py audit || result=$?
+          if [[ "$result" == 2 ]]; then
+            echo 'result=inconclusive' >> "$GITHUB_OUTPUT"
+            echo '::warning::Production integrity audit INCONCLUSIVE. See the job summary and rerun when production is stable.'
+          elif [[ "$result" == 0 ]]; then
+            echo 'result=verified' >> "$GITHUB_OUTPUT"
+          else
+            echo 'result=failed' >> "$GITHUB_OUTPUT"
+            exit "$result"
+          fi

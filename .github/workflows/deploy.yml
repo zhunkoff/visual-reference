@@ -28,6 +28,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.rollback_run_id == ''
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
     environment:
       name: production
       url: https://world-illustrated.com/
@@ -63,21 +66,15 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 90
-      - name: Publish the validated artifact over SFTP
+      - name: Publish and verify the release under the production operation lock
         env:
+          GH_TOKEN: ${{ github.token }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
           SITE_DIGEST: ${{ needs.build.outputs.site_digest }}
         run: |
           /usr/bin/python3 scripts/deploy_site.py publish --site dist --backup backup \
             --commit "$GITHUB_SHA" --artifact-digest "$SITE_DIGEST"
-      - name: Verify the public site and both catalogs
-        run: python3 scripts/deploy_site.py smoke --site dist --revision "$GITHUB_SHA"
-      - name: Complete the verified publication
-        env:
-          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
-          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
-        run: /usr/bin/python3 scripts/deploy_site.py finish --backup backup --state after
 
   rollback:
     if: github.ref == 'refs/heads/main' && inputs.rollback_run_id != ''
@@ -85,6 +82,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      deployments: write
     environment:
       name: production
       url: https://world-illustrated.com/
@@ -131,15 +129,9 @@ jobs:
             --run-id "$BACKUP_RUN_ID" --run-attempt "$BACKUP_ATTEMPT"
       - name: Install SFTP client library
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-paramiko
-      - name: Restore the pre-deployment site state
+      - name: Restore and verify the release under the production operation lock
         env:
+          GH_TOKEN: ${{ github.token }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
         run: /usr/bin/python3 scripts/deploy_site.py restore --backup backup
-      - name: Verify restored public pages
-        run: python3 scripts/deploy_site.py smoke --site backup/files --revision "$GITHUB_RUN_ID" --allow-missing
-      - name: Complete the verified recovery
-        env:
-          SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
-          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
-        run: /usr/bin/python3 scripts/deploy_site.py finish --backup backup --state before

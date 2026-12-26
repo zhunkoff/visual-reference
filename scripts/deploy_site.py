@@ -20,6 +20,7 @@ HOST = "world-illustrated.com"
 DOCUMENT_ROOT = "domains/world-illustrated.com/public_html"
 MANIFEST = ".world-illustrated-release.json"
 PENDING = ".world-illustrated-pending.json"
+OPERATION_LOCK = ".world-illustrated-operation.json"
 KNOWN_HOSTS = Path(__file__).resolve().parents[1] / ".github" / "production_known_hosts"
 FIXED_FILES = {
     "index.html", "robots.txt", "sitemap.xml", "assets/site.css",
@@ -187,7 +188,7 @@ class RemoteSite:
         return parent
 
     def destination(self, path, create=False):
-        relative = PurePosixPath(path if path == PENDING else managed_path(path))
+        relative = PurePosixPath(path if path in {PENDING, OPERATION_LOCK} else managed_path(path))
         parent = self.directory(str(relative.parent), create)
         return None if parent is None else parent / relative.name
 
@@ -238,6 +239,26 @@ class RemoteSite:
             self.require_parent(path)
             self.sftp.remove(str(path))
 
+    @contextmanager
+    def operation_lock(self):
+        # Exclusive SFTP creation is atomic. Keep this lock through release
+        # recording, all live changes and verification, including manual recovery.
+        path = self.root / OPERATION_LOCK
+        owner = json_bytes({"id": uuid.uuid4().hex,
+                            "run_id": os.environ.get("GITHUB_RUN_ID"),
+                            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT")})
+        print(f"Acquiring production operation lock {OPERATION_LOCK}: {owner.decode().strip()}", flush=True)
+        self.regular_file(path)
+        # An interrupted acquisition can leave a stale lock. Never remove a lock
+        # whose creation or ownership is uncertain, even after losing the connection.
+        self.stage_file(path, owner)
+        try:
+            yield
+        finally:
+            if self.read_file(path) != owner:
+                raise ValueError("Production operation lock no longer belongs to this process")
+            self.remove_file(path)
+
     def verify_directories(self, expected):
         for path, states in expected.items():
             if self.directory_present(path) not in states:
@@ -269,7 +290,7 @@ class RemoteSite:
             if not existed and directory is not None and not self.directory_entries(directory):
                 raise ValueError(f"Empty directory remains after recovery: {path}")
 
-    def apply(self, files, expected, marker, allowed_pending, expected_directories):
+    def apply(self, files, expected, marker, allowed_pending, expected_directories, before_apply=None):
         # All new contents are uploaded and verified before changing any live file.
         stage = self.root / f".world-illustrated-stage-{uuid.uuid4().hex}"
         print(f"Staging files in {stage.name}", flush=True)
@@ -301,6 +322,9 @@ class RemoteSite:
             # A conflict already present at the end of staging must stop the
             # operation before it records a new transaction or changes live files.
             self.verify_expected(expected, expected_directories)
+            if before_apply is not None:
+                require_transaction(self, allowed_pending)
+                before_apply()
             if require_transaction(self, allowed_pending) is None:
                 self.rename(marker_file, self.root / PENDING, overwrite=False)
             require_transaction(self, {marker})
@@ -348,6 +372,7 @@ def connect():
         client.connect(HOST, port=22, username=os.environ["SFTP_USERNAME"], pkey=key,
                        allow_agent=False, look_for_keys=False, timeout=30,
                        banner_timeout=30, auth_timeout=30)
+        client.get_transport().set_keepalive(15)
         with client.open_sftp() as sftp:
             sftp.get_channel().settimeout(60)
             yield RemoteSite(sftp)
@@ -449,7 +474,7 @@ def verify_backup_source(backup, commit, run_id, run_attempt):
         raise ValueError("Recovery backup does not match the requested deployment run")
 
 
-def publish(remote, site, backup, commit, artifact_digest):
+def publish(remote, site, backup, commit, artifact_digest, before_apply=None):
     plan, _ = load_backup(backup)
     new, manifest = verified_artifact(site, commit, artifact_digest)
     new[MANIFEST] = manifest
@@ -463,11 +488,11 @@ def publish(remote, site, backup, commit, artifact_digest):
     expected_directories = {path: {existed} for path, existed in plan["directories"].items()}
     remote.verify_directories(expected_directories)
     remote.apply(after, {path: {checksum} for path, checksum in plan["before"].items()},
-                 transaction_marker(plan), {None}, expected_directories)
+                 transaction_marker(plan), {None}, expected_directories, before_apply)
     print(f"Published and verified {commit}; awaiting HTTP verification")
 
 
-def restore(remote, backup):
+def restore(remote, backup, before_apply=None):
     plan, contents = load_backup(backup)
     marker = transaction_marker(plan)
     require_transaction(remote, {None, marker})
@@ -479,7 +504,7 @@ def restore(remote, backup):
     expected_directories = {path: {True} if existed else {False, True}
                             for path, existed in directories.items()}
     remote.verify_directories(expected_directories)
-    remote.apply(contents, expected, marker, {None, marker}, expected_directories)
+    remote.apply(contents, expected, marker, {None, marker}, expected_directories, before_apply)
     remote.remove_created_directories(directories)
     remote.verify_restored_directories(directories)
     print(f"Restored the site state before deployment of {plan['commit']}; awaiting HTTP verification")
@@ -541,6 +566,10 @@ def main():
             command.add_argument("--run-attempt", required=True)
         if name == "finish":
             command.add_argument("--state", choices=("before", "after"), required=True)
+            command.add_argument("--record-id", type=int, required=True)
+        if name in ("publish", "restore", "finish"):
+            command.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"),
+                                 required=not os.environ.get("GITHUB_REPOSITORY"))
         if name == "smoke":
             command.add_argument("--revision", required=True)
             command.add_argument("--allow-missing", action="store_true")
@@ -558,12 +587,21 @@ def main():
         if args.command == "prepare":
             prepare(remote, args.site, args.backup, args.commit, args.artifact_digest,
                     args.run_id, args.run_attempt)
-        elif args.command == "publish":
-            publish(remote, args.site, args.backup, args.commit, args.artifact_digest)
-        elif args.command == "restore":
-            restore(remote, args.backup)
         else:
-            finish(remote, args.backup, args.state)
+            # Keep the mutating CLI entry points bound to the same exclusive
+            # operation lifecycle for CI and manually saved recovery backups.
+            if __package__:
+                from . import production_integrity as integrity
+            else:
+                import production_integrity as integrity
+            github = integrity.GitHub(args.repo)
+            if args.command == "publish":
+                integrity.publish_release(github, remote, args.site, args.backup,
+                                          args.commit, args.artifact_digest)
+            elif args.command == "restore":
+                integrity.restore_release(github, remote, args.backup)
+            else:
+                integrity.resume_release(github, remote, args.backup, args.state, args.record_id)
 
 
 if __name__ == "__main__":

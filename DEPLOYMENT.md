@@ -26,10 +26,13 @@ To publish a release:
    matching archive and site checksums. It checks the SFTP server's pinned
    Ed25519 host key, backs up the files it is about to replace or remove, and
    saves `production-backup-<run attempt>` before changing the site.
-3. The job uploads and verifies the new files in a temporary directory within
-   the document root. It rechecks the entire planned remote state after staging
-   and before changing any published file, then uses atomic SFTP overwrites for
-   individual files.
+3. Before staging files, the job exclusively creates the SFTP operation lock
+   `.world-illustrated-operation.json`.
+   Publication and recovery share this lock, including manual recovery from a
+   saved backup. The job uploads and verifies the new files in a temporary
+   directory within the document root. It rechecks the entire planned remote
+   state after staging, creates the release verification record in GitHub
+   Deployments, then uses atomic SFTP overwrites for individual files.
    The hosting configuration and other unmanaged files are preserved. The
    release manifest records the commit and checksums of the managed files;
    obsolete managed files are removed. Before the first live file replacement,
@@ -39,7 +42,9 @@ To publish a release:
 4. Check the deployment result and the HTTP smoke checks for `/`, `/en/`, and
    `/ru/`. Each must return HTTP 200 with a response body matching the validated
    artifact. The transaction marker is removed only after these checks and
-   verification of the full published file set.
+   verification of the full published file set. The job then marks the release
+   record as successful. The record contains the source commit and expected manifest SHA-256.
+   The job releases the operation lock after recording completion.
 
 The first release replaces the temporary `noindex` index and preserves the
 host's `.htaccess` and default `index.php`. A conflicting unmanaged file, a
@@ -65,10 +70,13 @@ period. Download and retain the relevant artifacts for longer-term recovery.
 2. Run **Deploy production** manually on `main` with `rollback_run_id` and
    `rollback_attempt` set to those values. Approve the `production` job.
    It verifies the recovery artifact checksum, source run and attempt, and the
-   completeness of its previous and intended release manifests. It restores
+   completeness of its previous and intended release manifests. It acquires
+   the same exclusive operation lock and restores
    the backed-up files and removes only managed files that were absent before
    deployment. It verifies the restored files and checks publicly served
-   backed-up pages before removing the transaction marker. Recovery removes
+   backed-up pages before removing the transaction marker and marking the new
+   release record as successful. The record describes the restored release,
+   including its original source commit. Recovery removes
    directories absent before publication only if they are empty, starting with
    their deepest children. Pre-existing directories and directories containing
    unrelated files are preserved.
@@ -85,15 +93,36 @@ deployment or recovery running, remove only the staging subdirectory identified
 by the interrupted run from this site's document root
 through SFTP or the hosting control panel. Keep host-managed files and backup
 artifacts intact. For an older saved backup whose GitHub artifact has expired,
-use `python3 scripts/deploy_site.py restore --backup <directory>` with
-Paramiko installed, the dedicated key and pinned host, while production
-workflows are idle.
-The script requires the `SFTP_USERNAME` and `SFTP_PRIVATE_KEY` environment
-variables and validates the recorded state before restoring it. Then run
-`python3 scripts/deploy_site.py smoke --site <directory>/files --revision recovery --allow-missing`
-and, if the checks succeed, `python3 scripts/deploy_site.py finish --backup <directory> --state before`
-with the same credentials to verify the restored state and clear its transaction
-marker.
+perform the following approved recovery while production workflows are idle.
+Use the current scripts, an authenticated `gh` with deployment write access,
+Paramiko, the dedicated key and the pinned host. The SFTP commands require
+`SFTP_USERNAME` and `SFTP_PRIVATE_KEY`. Set `backup` to the saved directory.
+The restore command holds the operation lock throughout restoration, HTTP and
+SFTP verification, and release recording.
+
+```sh
+python3 scripts/deploy_site.py restore --repo zhunkoff/world-illustrated --backup "$backup"
+```
+
+If recording completion fails, retain the record ID from the log in `record`
+and the backup directory in `backup`.
+While production is idle, retry completion with the same record. Use `--state after`
+for publication or `--state before` for recovery. The command reacquires the lock,
+checks the record identity, verifies the full target state over HTTPS and SFTP,
+and completes the transaction and record. A subsequent failed attempt that
+never created a new release record does not prevent this retry.
+
+```sh
+python3 scripts/deploy_site.py finish --repo zhunkoff/world-illustrated --backup "$backup" --state before --record-id "$record"
+```
+
+A hard interruption can leave `.world-illustrated-operation.json`. Its owner
+ID and, for GitHub Actions, run and attempt are printed when acquiring the lock.
+Before removing a stale lock through SFTP or the hosting panel, confirm that the
+owner has stopped and no production workflow or manual recovery is running.
+Remove only that verified lock from this site's document root and retain any
+pending transaction marker and recovery backup. Then resume the approved recovery
+or completion. Locks have no automatic expiration.
 
 Manual dispatch remains the production trigger following the decision on
 25 December 2026. If the decision changes, automatic publication can be enabled by
@@ -102,6 +131,70 @@ its `build` and `deploy` jobs for push events as well as manual non-rollback
 runs. Keep the `main` condition, the build dependency, the protected environment,
 and manual dispatch with recovery inputs. A push-triggered deployment still
 requires manual approval.
+
+## Daily public integrity audit
+
+The **Audit production integrity** workflow runs daily at 01:17 UTC and can
+be dispatched manually on `main` from GitHub Actions. Its repository token has
+read-only permissions, and it uses HTTPS exclusively. It has a separate
+concurrency group so it cannot replace a queued production deployment.
+
+The expected release identity is stored in GitHub Deployments under the
+`production-release` environment. A new record is created from the verified
+recovery plan after acquiring the exclusive operation lock, staging and verifying
+the planned remote state, and before any live file changes. It receives a successful
+status only after SFTP and HTTP checks
+and transaction completion.
+These records do not expire with build and recovery artifacts. Keep them while
+the corresponding release is active. The initial baseline is the successful
+deployment `8842868888` from
+[run 51781526991](https://github.com/zhunkoff/world-illustrated/actions/runs/51781526991),
+whose expected manifest digest was verified against its recovery artifact.
+The historical release was registered as deployment `8867124521` in the separate
+`production-release-baseline` environment. To repeat the registration if necessary,
+use an authenticated `gh` with deployment write access and the validated
+`production-backup-1` directory from that run. Registration performs a
+full public audit before writing the record and uses HTTPS only. The audit uses
+the historical record until the first regular release record exists, with the
+manifest checksum stored in GitHub in both cases. A rollback records the
+restored manifest and its actual commit, even if it differs from the workflow's commit.
+
+```sh
+python3 scripts/production_integrity.py --repo zhunkoff/world-illustrated register-baseline --backup "$backup"
+```
+
+The audit verifies the public release manifest's structure, safe paths,
+SHA-256 and source commit against the trusted record. Then it checks every
+listed file with up to eight parallel HTTPS requests. Each request uses a
+fresh query parameter and cache-revalidation headers to obtain current content,
+and hashes the received body. The audit checks the production workflow, the
+operation lock, transaction marker, release record and manifest at both ends of the scan.
+
+The Actions job summary reports the release, checked files, downloaded bytes,
+elapsed time and affected paths with HTTP status or expected and observed
+checksums. `FAILED` means a stable release has integrity discrepancies or HTTP
+verification errors and fails the workflow. A failed manifest request is reported
+along with any already detected discrepancies. Use the approved recovery procedure
+to remediate confirmed integrity failures.
+`INCONCLUSIVE` is explicitly reported with a workflow warning when publication
+or recovery is active, the operation lock or transaction marker is present, the release changed,
+or a production deployment has no corresponding completed release record.
+A failed deployment before creation of a new release record can leave the
+previous release verifiable if no transaction is pending. Rerun after the
+operation is verified and production is stable.
+Only `VERIFIED` confirms the complete public file set. The current deployment
+continues to perform its existing full verification until incremental checks
+are implemented separately.
+
+Use the following command to run the same read-only audit locally with an authenticated `gh`.
+
+```sh
+python3 scripts/production_integrity.py --repo zhunkoff/world-illustrated audit
+```
+
+The script exits with code 0 for `VERIFIED`, 1 for `FAILED` and 2 for
+`INCONCLUSIVE`. The scheduled workflow records an inconclusive result as a
+warning with an explicit summary.
 
 ## First public deployment verification
 
