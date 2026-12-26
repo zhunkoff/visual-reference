@@ -1,0 +1,84 @@
+name: Publish build environment
+
+on:
+  workflow_dispatch:
+  # Temporary trigger for the first GHCR publication, before the workflow is on main.
+  push:
+    tags: [build-env-bootstrap-v1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-build-environment
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'zhunkoff/world-illustrated' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && github.event.created))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build the reference environment
+        id: candidate
+        run: |
+          revision=$(git rev-parse HEAD)
+          version="sha-${revision}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          image="ghcr.io/zhunkoff/world-illustrated-build-env:$version"
+          recipe_label=$(./scripts/build-env-recipe.sh label)
+          docker build --platform linux/amd64 --tag "$image" \
+            --label "$recipe_label" \
+            --label "org.opencontainers.image.revision=$revision" \
+            --label "org.opencontainers.image.version=$version" build-env
+          printf 'image=%s\n' "$image" >> "$GITHUB_OUTPUT"
+      - name: Validate the root and preview site builds
+        env:
+          IMAGE: ${{ steps.candidate.outputs.image }}
+        run: |
+          docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/work" "$IMAGE" just build check
+          docker run --rm --platform linux/amd64 --user "$(id -u):$(id -g)" \
+            --volume "$PWD:/work" --env BASE_PATH=/preview "$IMAGE" just build check
+      - name: Publish the validated environment to GHCR
+        env:
+          IMAGE: ${{ steps.candidate.outputs.image }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./scripts/build-env-recipe.sh verify "$IMAGE"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE" | tee "$RUNNER_TEMP/build-env-push.log"
+          digest=$(sed -nE 's/.*digest: (sha256:[0-9a-f]{64}) size: [0-9]+.*/\1/p' "$RUNNER_TEMP/build-env-push.log")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          pinned="${IMAGE%:*}@$digest"
+          docker pull --platform linux/amd64 "$pinned"
+          ./scripts/build-env-recipe.sh verify "$pinned"
+
+          mkdir -p "$RUNNER_TEMP/build-env-record"
+          printf '%s\n' "$pinned" > "$RUNNER_TEMP/build-env-record/image.lock"
+          printf '%s\n' "$IMAGE" > "$RUNNER_TEMP/build-env-record/version.txt"
+          ./scripts/build-env-recipe.sh label > "$RUNNER_TEMP/build-env-record/recipe-label.txt"
+          docker run --rm --platform linux/amd64 "$pinned" \
+            cat /usr/local/share/world-illustrated-build-env/packages.tsv > "$RUNNER_TEMP/build-env-record/packages.tsv"
+          docker run --rm --platform linux/amd64 "$pinned" \
+            cat /usr/local/share/world-illustrated-build-env/tools.txt > "$RUNNER_TEMP/build-env-record/tools.txt"
+          printf 'Published version: %s\n\nImmutable reference: %s\n' "$IMAGE" "$pinned" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the image identity and dependency versions
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-environment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/build-env-record/
+          if-no-files-found: error
+          retention-days: 90
