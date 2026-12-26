@@ -9,9 +9,10 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts import deploy_site as deploy
+from scripts import production_integrity as integrity
 
 
 class LocalSFTPFile:
@@ -142,8 +143,15 @@ class DeploymentTests(unittest.TestCase):
 
     def test_publish_update_and_rollback(self):
         self.publish_first()
+        self.assertEqual(integrity.target_release(self.backup1, "before")[1:], (None, None))
+        self.assertEqual(integrity.target_release(self.backup1, "after")[1:],
+                         (self.first_commit, self.digest1))
         (self.root / "en/old-guide/host.txt").write_bytes(b"keep")
         self.prepare_second()
+        self.assertEqual(integrity.target_release(self.backup2, "before")[1:],
+                         (self.first_commit, self.digest1))
+        self.assertEqual(integrity.target_release(self.backup2, "after")[1:],
+                         (self.second_commit, self.digest2))
         self.publish_second()
         deploy.finish(self.remote, self.backup2, "after")
         self.assert_release(self.second, self.second_commit)
@@ -163,6 +171,183 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(directories, {"en", "en/old-guide"})
         self.assertEqual((self.root / "en/old-guide/host.txt").read_bytes(), b"keep")
         self.assert_host_preserved()
+
+    def test_locked_restore_cannot_be_superseded_by_another_manual_recovery(self):
+        self.publish_first()
+        self.prepare_second()
+        self.publish_second()
+        deploy.finish(self.remote, self.backup2, "after")
+        third = self.directory / "backup3"
+        commit = "3" * 40
+        checksum = deploy.digest(deploy.release(deploy.file_map(self.second), commit))
+        deploy.prepare(self.remote, self.second, third, commit, checksum, "103", "1")
+        github = Mock(spec=integrity.GitHub)
+        records = []
+        github.latest_deployment.side_effect = lambda environment: ({"id": 12} if environment == "production"
+                                                                    else records[-1] if records else None)
+        github.latest_status.return_value = None
+
+        def api(path, body):
+            owner = self.remote.read(deploy.OPERATION_LOCK)
+            self.assertIsNotNone(owner)
+            if path == "deployments":
+                record = {"id": 45, "task": body["task"], "sha": body["ref"],
+                          "environment": body["environment"], "payload": body["payload"]}
+                records.append(record)
+                # Another recovery pauses here in the original regression.
+                # It must now stop before creating a record or changing files.
+                with self.assertRaises(FileExistsError):
+                    integrity.restore_release(github, deploy.RemoteSite(self.sftp), third)
+                self.assertEqual(self.remote.read(deploy.OPERATION_LOCK), owner)
+                self.assertEqual(len(records), 1)
+                return record
+            self.assertEqual(path, "deployments/45/statuses")
+            self.assertEqual(body["state"], "success")
+            self.assertIsNone(self.remote.read(deploy.PENDING))
+            self.assertEqual(deploy.digest(self.remote.read(deploy.MANIFEST)), self.digest1)
+            return {"id": 46, "state": "success", "environment": body["environment"]}
+
+        github.api.side_effect = api
+        with patch.object(deploy, "smoke") as smoke:
+            smoke.side_effect = lambda *args, **kwargs: self.assertIsNotNone(self.remote.read(deploy.OPERATION_LOCK))
+            integrity.restore_release(github, self.remote, self.backup2)
+            smoke.assert_called_once()
+        self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+        self.assert_release(self.first, self.first_commit)
+        self.assertEqual(github.api.call_count, 2)
+
+    def test_locked_publish_and_failed_record_completion_can_be_resumed(self):
+        self.publish_first()
+        self.prepare_second()
+        github = Mock(spec=integrity.GitHub)
+        production = {"id": 12}
+        records = []
+        github.latest_deployment.side_effect = lambda environment: (production if environment == "production"
+                                                                    else records[-1] if records else None)
+        github.previous_production_attempts.side_effect = lambda anchor, latest: [latest]
+        github.latest_status.side_effect = lambda identifier: {"id": 13, "state": "failure"} if identifier == 13 else None
+        fail_status = True
+
+        def api(path, body):
+            self.assertIsNotNone(self.remote.read(deploy.OPERATION_LOCK))
+            if path == "deployments":
+                record = {"id": 45, "task": body["task"], "sha": body["ref"],
+                          "environment": body["environment"], "payload": body["payload"]}
+                records.append(record)
+                return record
+            self.assertEqual(path, "deployments/45/statuses")
+            self.assertIsNone(self.remote.read(deploy.PENDING))
+            if fail_status:
+                raise OSError("simulated GitHub status write failure")
+            self.assertEqual(body["state"], "success")
+            return {"id": 46, "state": "success", "environment": body["environment"]}
+
+        github.api.side_effect = api
+        with patch.object(deploy, "smoke") as smoke:
+            smoke.side_effect = lambda *args, **kwargs: self.assertIsNotNone(self.remote.read(deploy.OPERATION_LOCK))
+            with self.assertRaisesRegex(OSError, "status write failure"):
+                integrity.publish_release(github, self.remote, self.second, self.backup2, self.second_commit, self.digest2)
+        self.assert_release(self.second, self.second_commit)
+        self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+        production["id"] = 13
+        fail_status = False
+        checked = []
+
+        def fetch(path, **kwargs):
+            self.assertIsNotNone(self.remote.read(deploy.OPERATION_LOCK))
+            checked.append(path)
+            relative = f"{path}index.html" if not path or path.endswith("/") else path
+            data = self.remote.read(relative)
+            return (integrity.Response(404) if data is None else
+                    integrity.Response(200, deploy.digest(data), len(data), data if kwargs.get("include_body") else None))
+
+        verify = integrity.verify_target_public
+        with patch.object(integrity, "verify_target_public", side_effect=lambda backup, state: verify(backup, state, fetch)):
+            changed = self.root / "robots.txt"
+            original = changed.read_bytes()
+            changed.write_bytes(b"corrupt")
+            with self.assertRaisesRegex(ValueError, "robots.txt"):
+                integrity.resume_release(github, self.remote, self.backup2, "after", 45)
+            self.assertEqual(github.api.call_count, 2)
+            self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+            changed.write_bytes(original)
+            integrity.resume_release(github, self.remote, self.backup2, "after", 45)
+        self.assertEqual(github.api.call_count, 3)
+        self.assertEqual(records[0]["payload"]["production_deployment_id"], 12)
+        self.assertTrue({"", "en/", "ru/"} <= set(checked))
+        self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+
+    def test_uncertain_lock_acquisition_never_removes_owner(self):
+        original = self.remote.stage_file
+
+        def lost_ack(path, data):
+            original(path, data)
+            if path.name == deploy.OPERATION_LOCK:
+                raise OSError("lost lock acknowledgement")
+
+        with patch.object(self.remote, "stage_file", side_effect=lost_ack):
+            with self.assertRaisesRegex(OSError, "lost lock acknowledgement"):
+                with self.remote.operation_lock():
+                    self.fail("uncertain lock ownership allowed an operation")
+        owner = self.remote.read(deploy.OPERATION_LOCK)
+        self.assertIsNotNone(owner)
+        with self.assertRaises(FileExistsError):
+            with self.remote.operation_lock():
+                self.fail("stale lock was overwritten")
+        self.assertEqual(self.remote.read(deploy.OPERATION_LOCK), owner)
+
+    def test_failed_staging_preserves_previous_verified_record(self):
+        self.publish_first()
+        self.prepare_second()
+        github = Mock(spec=integrity.GitHub)
+        original = self.remote.stage_file
+
+        def fail_staging(path, data):
+            if path.name == "pending":
+                raise OSError("staging failure before any live changes")
+            original(path, data)
+
+        with patch.object(self.remote, "stage_file", side_effect=fail_staging):
+            with self.assertRaisesRegex(OSError, "staging failure"):
+                integrity.publish_release(github, self.remote, self.second, self.backup2,
+                                          self.second_commit, self.digest2)
+        github.api.assert_not_called()
+        self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+        self.assert_release(self.first, self.first_commit)
+
+    def test_unacknowledged_release_identity_cannot_change_live_files(self):
+        self.publish_first()
+        self.prepare_second()
+        github = Mock(spec=integrity.GitHub)
+        github.latest_deployment.return_value = {"id": 12}
+        github.api.return_value = {"id": 45, "task": integrity.RECORD_TASK,
+                                   "environment": integrity.RECORD_ENVIRONMENT, "sha": self.first_commit}
+        with self.assertRaisesRegex(ValueError, "unexpected identity"):
+            integrity.publish_release(github, self.remote, self.second, self.backup2,
+                                      self.second_commit, self.digest2)
+        self.assertEqual(github.api.call_count, 1)
+        self.assertIsNone(self.remote.read(deploy.OPERATION_LOCK))
+        self.assert_release(self.first, self.first_commit)
+
+    def test_cli_mutating_commands_enter_managed_release_lifecycle(self):
+        github = Mock(spec=integrity.GitHub)
+        repo = "zhunkoff/world-illustrated"
+        cases = (
+            ("publish", ["--site", str(self.first), "--commit", self.first_commit,
+                         "--artifact-digest", self.digest1], "publish_release",
+             (github, self.remote, self.first, self.backup1, self.first_commit, self.digest1)),
+            ("restore", [], "restore_release", (github, self.remote, self.backup1)),
+            ("finish", ["--state", "before", "--record-id", "45"], "resume_release",
+             (github, self.remote, self.backup1, "before", 45)),
+        )
+        for command, extra, method, expected in cases:
+            argv = ["deploy_site.py", command, "--repo", repo, "--backup", str(self.backup1), *extra]
+            with (self.subTest(command=command), patch("sys.argv", argv),
+                  patch.object(deploy, "connect", return_value=contextlib.nullcontext(self.remote)),
+                  patch.object(integrity, "GitHub", return_value=github),
+                  patch.object(integrity, method) as operation):
+                deploy.main()
+                operation.assert_called_once_with(*expected)
 
     def test_conflict_after_staging_stops_before_publication_or_marker(self):
         self.publish_first()
