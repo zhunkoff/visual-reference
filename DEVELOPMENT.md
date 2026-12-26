@@ -105,19 +105,17 @@ To update tools or dependencies:
      world-illustrated-build-env:candidate just build check
    ```
 
-2. Make the reviewed recipe available in GitHub. For the first publication,
-   follow the bootstrap tag procedure below. For subsequent updates, explicitly
-   dispatch **Publish build environment** on the recipe's ref. The workflow
+2. Make the reviewed recipe available in GitHub and explicitly dispatch
+   **Publish build environment** on the recipe's ref. The workflow
    builds the amd64 image, checks both site variants, and publishes a unique
    version to `ghcr.io/zhunkoff/world-illustrated-build-env`. Only this workflow has
    package write permissions. Its version tag includes the recipe commit,
    run ID and attempt. The OCI source label associates the package with this
    repository.
-3. For the initial publication, make the GHCR package public in its settings
-   so local developers and pull-request CI can pull without credentials.
-   Verify the exact digest from the workflow summary using an independent
-   `docker pull --platform linux/amd64 <immutable-reference>` with no GHCR
-   login. Download the run's build-environment artifact with the version tag,
+3. Keep the GHCR package public so local developers and pull-request CI can
+   pull without credentials. Verify the exact digest from the workflow summary
+   using `docker pull --platform linux/amd64 <immutable-reference>` without GHCR
+   credentials. Download the run's build-environment artifact with the version tag,
    digest reference (`image.lock`), recipe label and installed package/tool versions.
 4. Replace [build-env/image.lock](build-env/image.lock) with the verified
    reference from that artifact. Re-run the ordinary build and check commands
@@ -126,23 +124,14 @@ To update tools or dependencies:
    using the environment for releases. Keep all versions referenced by
    published releases in GHCR, including their version tags and digests.
 
-For the first publication, the workflow temporarily accepts creation of the
-exact Git tag `build-env-bootstrap-v1`. After committing and reviewing the
-complete recipe and workflow, create this tag at the reviewed commit and push
-it to the canonical repository. GitHub runs the workflow from the tagged commit
-before it is merged into `main`. An ordinary branch push cannot publish the
-environment. Tag updates and deletions do not start a publication job. If a
-run fails transiently, rerun it while retaining the original tag and commit.
-
-After the image has been published, made public and independently verified,
-record the digest as described above. Remove the temporary `push` tag trigger
-and its job condition, retaining `workflow_dispatch` and the repository guard
-for future updates. The final change can then pass ordinary CI and be merged
-into `main` with the published digest in `image.lock`.
+The initial environment was published from Git tag `build-env-bootstrap-v1`
+in [workflow run 51969831470](https://github.com/zhunkoff/world-illustrated/actions/runs/51969831470).
+The tag identifies the source commit of the first image. Subsequent toolchain
+updates use the manually dispatched workflow.
 
 The protected production deployment continues to call the same CI site build,
 which uses the pinned image of the selected source commit. Toolchain publication
-has its own explicitly triggered workflow.
+has its own manually triggered workflow.
 
 ## Add a guide
 

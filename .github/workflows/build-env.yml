@@ -2,9 +2,6 @@ name: Publish build environment
 
 on:
   workflow_dispatch:
-  # Temporary trigger for the first GHCR publication, before the workflow is on main.
-  push:
-    tags: [build-env-bootstrap-v1]
 
 permissions:
   contents: read
@@ -19,10 +16,7 @@ defaults:
 
 jobs:
   publish:
-    if: >-
-      github.repository == 'zhunkoff/world-illustrated' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && github.event.created))
+    if: github.repository == 'zhunkoff/world-illustrated'
     runs-on: ubuntu-latest
     permissions:
       contents: read
